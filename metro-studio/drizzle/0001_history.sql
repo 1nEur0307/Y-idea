@@ -1,0 +1,3 @@
+ALTER TABLE projects ADD COLUMN seq INTEGER NOT NULL DEFAULT 1;
+--> statement-breakpoint
+CREATE TABLE history (owner TEXT NOT NULL,id TEXT NOT NULL,revision TEXT NOT NULL,seq INTEGER NOT NULL,updated INTEGER NOT NULL,bytes INTEGER NOT NULL,PRIMARY KEY(owner,id,seq));

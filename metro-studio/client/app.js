@@ -30,7 +30,7 @@ function help(){
  ['T 换乘','先点车站，再点另一站或线路。交叉不自动换乘。'],
  ['A 文字','在画布上单击放置文本。'],
  ['H 平移','按空格拖动或用鼠标中键平移，滚轮缩放。F 适应画布，Tab 切换专注模式。'],
- ['编辑','Delete 删除，Ctrl Z 撤销，Ctrl Shift Z 重做，Ctrl S 保存工程。']
+ ['编辑','Delete 删除，Ctrl Z 撤销，Ctrl Shift Z 重做，Ctrl S 保存工程，Ctrl Shift S 管理云端版本。']
  ].map(([a,b])=>'<b>'+a+'</b><span>'+b+'</span>').join('')+'</div>')
 }
 function saveFile(data,ext){
@@ -106,7 +106,7 @@ function action(a,ds={}){
  case 'import':filePicker();break;
  case 'image':filePicker(true);break;
  case 'export':exportDialog();break;
- case 'json':json();break;
+ case 'save':quickSave();break; case 'json':json();break;
  case 'size':sizeControls();break;
  case 'geo':case 'diagram':boxing=false;swapMode(a==='geo');break;
  case 'box':setTool('select');boxing=!boxing;chrome();if(boxing)show('在地图上拖出矩形，确定绘制与导出范围');break;
@@ -155,7 +155,9 @@ document.addEventListener('click',e=>{
  }
 });
 window.addEventListener('keydown',e=>{
- if(modal.open||e.isComposing)return;if(e.ctrlKey&&e.shiftKey&&e.key.toLowerCase()==='s'){e.preventDefault();cloudHome();return}
+ if(e.isComposing)return;
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();if(!modal.open&&!e.repeat&&!drag){if(e.target.matches('input,textarea'))e.target.blur();e.shiftKey?cloudHome():quickSave()}return}
+ if(modal.open)return;
  const k=e.key.toLowerCase(),ctrl=e.ctrlKey||e.metaKey;
  if(e.target.matches('input,select,textarea')){
   if(k==='enter'||k==='escape')e.target.blur();return
@@ -166,7 +168,7 @@ window.addEventListener('keydown',e=>{
  }
  if(drag)return;
  if(ctrl){
-  if(['z','y','s','o'].includes(k)){e.preventDefault();action(k==='s'?'json':k==='o'?'import':k==='z'&&!e.shiftKey?'undo':'redo')}return
+  if(['z','y','s','o'].includes(k)){e.preventDefault();action(k==='s'?'save':k==='o'?'import':k==='z'&&!e.shiftKey?'undo':'redo')}return
  }
  if(k===' '){e.preventDefault();space=true;paper.setAttribute('class','pan');return}
  if(k==='enter'&&e.target.dataset.layer){e.target.click();return}
@@ -420,7 +422,7 @@ function arrangeNetwork(opt){
  }
  sel=null;
 }
-const releases=[["2026-12-29","3.0","新增独立账号、登录注册和个人云端工程。每个账号最多保存 10 个工程。"],["2026-12-29","2.11","首次进入可选桂林、江州案例或空白画布，已有草稿自动恢复。"],
+const releases=[["2026-12-29","3.1","新增云端自动保存、Ctrl S 快速保存与带时间的历史版本。普通工程保留最近三个版本，VIP 不限工程和版本数量。"],["2026-12-29","3.0","新增独立账号、登录注册和个人云端工程。每个账号最多保存 10 个工程。"],["2026-12-29","2.11","首次进入可选桂林、江州案例或空白画布，已有草稿自动恢复。"],
  [
   "2026-12-29",
   "2.10",

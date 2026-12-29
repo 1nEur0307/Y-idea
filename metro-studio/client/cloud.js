@@ -1,6 +1,42 @@
 'use strict';
 let currentCloud=null,account=null,authToken='',cloudBusy=false;
 try{authToken=sessionStorage.getItem('metro-session')||''}catch{}
+let cloudContext={},autoTimer,cloudDirty=false,queue=Promise.resolve(),pending=0;
+function planCloud(){
+ clearTimeout(autoTimer);cloudContext.latest=null;
+ if(!authToken||currentCloud&&currentCloud.name!==account&&account!=='已登录')return;
+ cloudDirty=true;autoTimer=setTimeout(autoCloud,8000)
+}
+function autoCloud(){
+ if(!cloudDirty||!authToken)return;
+ if(modal.open||drag||cloudBusy){autoTimer=setTimeout(autoCloud,1500);return}
+ quickSave(true)
+}
+window.addEventListener('online',()=>{if(cloudDirty)autoCloud()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&cloudDirty&&!pending)autoCloud()});
+function linkCloud(link){cloudContext.link=currentCloud=link;cloudDirty=false;clearTimeout(autoTimer);persist()}
+function quickSave(auto=false){
+ clearTimeout(autoTimer);
+ if(!authToken){persist();show('已请求本机保存 · 登录后可同步云端');return}
+ const ctx=cloudContext,token=authToken,doc=clone(D);
+ cloudDirty=true;pending++;saved(false,'同步中');
+ queue=queue.then(async()=>{
+  if(token!==authToken)return;
+  if(account==='已登录'){const info=await cloudRequest('list');rememberCloud(token,info.name)}
+  const old=ctx.link;
+  if(old&&old.name!==account)throw Error('此草稿来自其他账号，请另存为新工程');
+  const data=await cloudRequest('save',{doc,id:old?.id,revision:old?.revision});
+  ctx.link={...data,name:account};
+  if(ctx===cloudContext){
+   currentCloud=ctx.link;
+   if(ctx.latest===serial){cloudDirty=false;clearTimeout(autoTimer)}
+   persist();if(!auto)show('已同步云端 · '+slot(data,data.vip)+' · '+dateTime(data.updated))
+  }
+ }).catch(e=>{if(ctx===cloudContext){cloudDirty=true;persist();show('云端未同步 · '+(e instanceof TypeError?'网络连接失败，请重试':e.message),5000)}}).finally(()=>{pending--});
+ const serial=ctx.latest=Symbol()
+}
+function dateTime(t){return new Date(t).toLocaleString('zh-CN',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false})}
+function slot(v,vip){return vip?'版本 '+v.seq:'槽位 '+((v.seq-1)%3+1)}
 const cloudBtn=$('#cloudBtn');
 function rememberCloud(token,name){
  authToken=token;account=name;
@@ -29,7 +65,7 @@ function authForm(register=false){
  '<label class="field">用户名<input name="username" required minlength="2" maxlength="24" autocomplete="username" placeholder="2–24 个字符，支持中文"></label>'+
  '<label class="field">密码<input type="password" name="password" required minlength="10" maxlength="128" autocomplete="'+(register?'new-password':'current-password')+'"></label>'+
  (register?'<p class="hint">10–128 位，同时包含大写字母、小写字母、数字和特殊字符。无需邮箱，请妥善保管密码，目前无法自助找回。</p>':'')+
- '<div id="cloudError" role="alert"></div><button class="primary full">'+label+'</button></form>'+hint('登录后可手动保存 10 个云端工程。游客仍可使用本机草稿。'));
+ '<div id="cloudError" role="alert"></div><button class="primary full">'+label+'</button></form>'+hint('登录后编辑会自动同步。普通账号可存 10 个工程，每个保留最近 3 次保存。游客仍可使用本机草稿。'));
  $('#loginTab').onclick=()=>authForm(false);$('#registerTab').onclick=()=>authForm(true);
  const form=$('#authForm');form.username.focus();
  form.onsubmit=e=>{e.preventDefault();cloudRun(async()=>{
@@ -38,16 +74,16 @@ function authForm(register=false){
  })}
 }
 async function cloudList(){
- const {name,projects}=await cloudRequest('list');rememberCloud(authToken,name);
+ await queue;const {name,projects,vip}=await cloudRequest('list');rememberCloud(authToken,name);
  const link=currentCloud?.name===name&&projects.find(q=>q.id===currentCloud.id);
  const entry=link&&link.revision===currentCloud.revision?link:null;
- const full=projects.length>=10;
- const rows=projects.map((p,i)=>'<div class="cloudRow"><div><b>'+esc(p.title)+'</b><small>'+new Date(p.updated).toLocaleString('zh-CN',{hour12:false})+' · '+Math.ceil(p.bytes/1024)+' KB</small></div><button data-open="'+i+'" class="link">打开</button><button data-remove="'+i+'" class="danger" title="删除云端工程">'+icon('Trash2',16)+'</button></div>').join('');
- dialog('云端工程','<div id="cloudTop" class="row">'+icon('CloudCheck',18)+'<b>'+esc(name)+'</b><span class="space"></span>'+projects.length+' / 10<button id="logout" class="link">退出登录</button></div>'+
+ const full=!vip&&projects.length>=10;
+ const rows=projects.map((p,i)=>'<div class="cloudRow"><div><b>'+esc(p.title)+'</b><small>'+dateTime(p.updated)+' · '+slot(p,vip)+' · '+Math.ceil(p.bytes/1024)+' KB</small></div><button class="link" data-history="'+i+'">历史</button><button data-open="'+i+'" class="link">打开</button><button data-remove="'+i+'" class="danger" title="删除云端工程">'+icon('Trash2',16)+'</button></div>').join('');
+ dialog('云端工程','<div id="cloudTop" class="row">'+icon('CloudCheck',18)+'<b>'+esc(name)+'</b><span class="space"></span>'+projects.length+(vip?' · VIP 不限量':' / 10')+'<button id="logout" class="link">退出登录</button></div>'+
  '<div class="cloudSave"><label class="field">当前工程名称<input id="cloudTitle" maxlength="80" value="'+esc(D.title)+'"></label><div class="buttons">'+
  (entry?'<button id="overwrite" class="primary">更新此工程</button>':'')+
  '<button id="newCloud" class="'+(entry?'':'primary')+'" '+(full?'disabled':'')+'>'+(entry||link?'另存为新工程':'保存到云端')+'</button></div><small>'+
- (full?'名额已满。可更新已打开的工程或删除不再需要的工程。':link&&!entry?'云端已有更新，请重新打开或另存为新工程。':'每个工程最大 16 MiB。本机修改不会自动上传。')+'</small></div>'+
+ (full?'名额已满。可更新已打开的工程或删除不再需要的工程。':link&&!entry?'云端已有更新，请重新打开或另存为新工程。':'编辑停顿 8 秒后自动同步，Ctrl S 立即保存。每次最多 16 MiB。'+(vip?'保留全部版本。':'最近 3 次保存循环覆盖。')+'')+'</small></div>'+
  '<div id="cloudError" role="alert"></div><div id="cloudRows">'+(rows||hint('还没有云端工程。保存后可在其他设备登录并打开。'))+'</div>');
  $('#newCloud').onclick=()=>save(null);
  if(entry)$('#overwrite').onclick=()=>save(entry);
@@ -55,27 +91,44 @@ async function cloudList(){
  const title=$('#cloudTitle').value.trim();if(!title)return cloudError('请填写工程名称');
  cloudRun(async()=>{
  const doc={...D,title};const saved=await cloudRequest('save',{doc,id:old?.id,revision:old?.revision});
- D.title=title;currentCloud={...saved,name};persist();chrome();modal.close();show('已保存到云端 · '+title)
+ D.title=title;linkCloud({...saved,name});chrome();modal.close();show('已保存到云端 · '+title)
  })
  }
- for(const button of modal.querySelectorAll('[data-open]'))button.onclick=()=>{
- const p=projects[button.dataset.open];
- confirmAction('打开云端工程','将用「'+p.title+'」替换当前本机草稿。打开后可撤销。','打开',()=>cloudRun(async()=>{
- const data=await cloudRequest('open',{id:p.id}),next=loadDoc(data.doc);
- switchDoc(next);currentCloud={name,id:data.id,revision:data.revision};persist();show('已打开云端工程')
+ function openProject(p,v){
+ confirmAction(v?'恢复历史版本':'打开云端工程','将用「'+p.title+'」'+(v?dateTime(v.updated)+' 的版本':'')+'替换当前草稿。'+(v?'保存后会生成新版本。':'打开后可撤销。'),'打开',()=>cloudRun(async()=>{
+ const data=await cloudRequest('open',{id:p.id,version:v?.revision}),next=loadDoc(data.doc);
+ switchDoc(next);linkCloud({name,id:p.id,revision:data.revision,seq:p.seq,vip});show(v?'已载入历史版本 · Ctrl S 保存为新版本':'已打开云端工程')
  }))
- };
+ }
+ for(const b of modal.querySelectorAll('[data-open]'))b.onclick=()=>openProject(projects[b.dataset.open]);
+ for(const b of modal.querySelectorAll('[data-history]'))b.onclick=()=>cloudRun(async()=>{
+  const p=projects[b.dataset.history];
+  dialog('版本记录','<b>'+esc(p.title)+'</b>'+hint(vip?'VIP · 保留全部版本':'按保存时间倒序，第四次保存会替换最早的版本。')+'<div id="cloudError"></div><div id="cloudRows"></div><button class="link" id="backList">返回工程</button><button class="link" id="moreVersions" hidden>加载更早版本</button>');
+  $('#backList').onclick=()=>cloudRun(cloudList);
+  let before;
+  async function page(){
+   const {versions,more}=await cloudRequest('history',{id:p.id,before});
+   for(const v of versions){
+    before=v.seq;
+    const row=document.createElement('div');row.className='cloudRow';
+    row.innerHTML='<div><b>'+slot(v,vip)+(v.revision===p.revision?' · 最新':'')+'</b><small>'+dateTime(v.updated)+' · '+Math.ceil(v.bytes/1024)+' KB</small></div><button class="link">打开</button>';
+    row.querySelector('button').onclick=()=>openProject(p,v);$('#cloudRows').append(row)
+   }
+   $('#moreVersions').hidden=!more
+  }
+  $('#moreVersions').onclick=()=>cloudRun(page);await page()
+ });
  for(const button of modal.querySelectorAll('[data-remove]'))button.onclick=()=>{
  const p=projects[button.dataset.remove];
- confirmAction('删除云端工程','永久删除「'+p.title+'」的云端副本？本机草稿不受影响。','删除',()=>cloudRun(async()=>{
+ confirmAction('删除云端工程','永久删除「'+p.title+'」的所有云端版本？本机草稿不受影响。','删除',()=>cloudRun(async()=>{
  await cloudRequest('delete',{id:p.id,revision:p.revision});
- if(currentCloud?.id===p.id){currentCloud=null;persist()}await cloudList()
+ if(currentCloud?.id===p.id){linkCloud(null)}await cloudList()
  }))
  };
  $('#logout').onclick=()=>{
  dialog('退出登录',hint('未保存到云端的修改只在本机。共用设备建议勾选清除本机草稿。')+'<label class="row"><input type="checkbox" id="wipe" checked> 同时清除本机草稿和撤销记录</label><div id="cloudError" role="alert"></div>'+foot('退出登录'));
  $('#accept').onclick=()=>cloudRun(async()=>{
- const wipe=$('#wipe').checked;await cloudRequest('logout');rememberCloud('',null);modal.close();
+ const wipe=$('#wipe').checked;await cloudRequest('logout');clearTimeout(autoTimer);cloudDirty=false;rememberCloud('',null);modal.close();
  if(wipe){switchDoc(blank());undo=[];redo=[];historyButtons()}show('已退出登录')
  })
  }
@@ -87,3 +140,4 @@ function cloudHome(){
 }
 cloudBtn.onclick=cloudHome;
 rememberCloud(authToken,authToken?'已登录':null);
+

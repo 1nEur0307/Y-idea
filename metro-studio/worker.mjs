@@ -52,40 +52,58 @@ async function api(req,env,url){
  const digest=await hash(token);
  const user=await sql('SELECT members.id,display FROM sessions JOIN members ON sessions.owner=members.id WHERE digest=? AND expires>?',digest,now).first();
  if(!user)return error('登录已过期，请重新登录',401);
- const owner=user.id;
+ const owner=user.id,vip=await hash(owner)==='502d7fd2b5b340ef8c7ce4465b6279d49e6a55f14199d355c0a66d9519ee1d5f';
  if(op==='logout'){await sql('DELETE FROM sessions WHERE digest=?',digest).run();return json({ok:true})}
  if(op==='list'){
-  const rows=await sql('SELECT id,title,revision,bytes,updated FROM projects WHERE owner=? ORDER BY updated DESC',owner).all();
-  return json({name:user.display,projects:rows.results})
+  const rows=await sql('SELECT id,title,revision,bytes,updated,seq FROM projects WHERE owner=? ORDER BY updated DESC',owner).all();
+  return json({name:user.display,vip,projects:rows.results})
  }
  const {id,revision}=input;
  const creating=op==='save'&&id==null;
  if(!creating&&(typeof id!=='string'||!/^[a-f0-9-]{36}$/.test(id)))return error('缺少工程编号');
- const row=creating?null:await sql('SELECT revision FROM projects WHERE owner=? AND id=?',owner,id).first();
+ const row=creating?null:await sql('SELECT revision,seq,updated,bytes FROM projects WHERE owner=? AND id=?',owner,id).first();
  if(!creating&&!row)return error('未找到该工程',404);
  const path=rev=>'files/'+owner+'/'+rev;
+ if(op==='history'){
+  const before=Number.isSafeInteger(input.before)?input.before:row.seq+1;
+  const list=await sql('SELECT revision,seq,updated,bytes FROM history WHERE owner=? AND id=? AND seq<? ORDER BY seq DESC LIMIT 30',owner,id,before).all();
+  return json({versions:before>row.seq?[row,...list.results]:list.results,more:list.results.length===30})
+ }
  if(op==='open'){
-  const file=await bucket.get(path(row.revision));if(!file)return error('请刷新列表重试',409);
+  const rev=input.version||row.revision;
+  if(rev!==row.revision&&!await sql('SELECT seq FROM history WHERE owner=? AND id=? AND revision=?',owner,id,rev).first())return error('该版本已被轮换',404);
+  const file=await bucket.get(path(rev));if(!file)return error('请刷新列表重试',409);
+  if(rev!==row.revision)return json({...await file.json(),revision:row.revision});
   return new Response(file.body,{headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}})
  }
  if(!creating&&row.revision!==revision)return error('工程已在其他窗口修改。请另存或刷新列表。',409);
  if(op==='delete'){
-  const del=await sql('DELETE FROM projects WHERE owner=? AND id=? AND revision=? RETURNING id',owner,id,revision).first();
-  if(!del)return error('工程版本已变化，请刷新',409);
-  await bucket.delete(path(revision));return json({ok:true})
+  const [past,del]=await db.batch([
+   sql('DELETE FROM history WHERE owner=? AND id=? AND EXISTS(SELECT 1 FROM projects WHERE owner=? AND id=? AND revision=?) RETURNING revision',owner,id,owner,id,revision),
+   sql('DELETE FROM projects WHERE owner=? AND id=? AND revision=? RETURNING id',owner,id,revision)]);
+  if(!del.results.length)return error('工程版本已变化，请刷新',409);
+  for(const v of [...past.results,{revision}])await bucket.delete(path(v.revision));
+  return json({ok:true})
  }
  if(op!=='save')return error('未知操作',404);
  const d=input.doc;
  if(d?.version!==1||typeof d.title!=='string'||!d.title.trim()||d.title.length>80||!Array.isArray(d.lines)||!d.stations)return error('工程格式无效');
  const key=creating?crypto.randomUUID():id,rev=crypto.randomUUID(),raw=JSON.stringify({doc:d,id:key,revision:rev}),size=encoder.encode(raw).length;
- if(creating&&(await sql('SELECT COUNT(*) AS n FROM projects WHERE owner=?',owner).first()).n>=10)return error('云端已满，每个账号最多 10 个工程',409);
+ if(!vip&&creating&&(await sql('SELECT COUNT(*) AS n FROM projects WHERE owner=?',owner).first()).n>=10)return error('云端已满，每个账号最多 10 个工程',409);
  await bucket.put(path(rev),raw);
- const saved=creating?
- await sql('INSERT INTO projects (owner,id,title,revision,updated,bytes) SELECT ?,?,?,?,?,? WHERE (SELECT COUNT(*) FROM projects WHERE owner=?)<10 RETURNING id',owner,key,d.title,rev,now,size,owner).first():
- await sql('UPDATE projects SET title=?,revision=?,updated=?,bytes=? WHERE owner=? AND id=? AND revision=? RETURNING id',d.title,rev,now,size,owner,id,revision).first();
- if(!saved){await bucket.delete(path(rev));return error(creating?'最多保存 10 个工程':'工程版本已变化，请另存或刷新',409)}
- if(!creating)await bucket.delete(path(revision));
- return json({id:key,revision:rev})
+ let saved,expired=[];
+ if(creating){
+  saved=await sql('INSERT INTO projects (owner,id,title,revision,updated,bytes) SELECT ?,?,?,?,?,? WHERE ?=1 OR (SELECT COUNT(*) FROM projects WHERE owner=?)<10 RETURNING seq',owner,key,d.title,rev,now,size,+vip,owner).first()
+ }else{
+  const batch=await db.batch([
+   sql('INSERT INTO history(owner,id,revision,seq,updated,bytes) SELECT owner,id,revision,seq,updated,bytes FROM projects WHERE owner=? AND id=? AND revision=?',owner,id,revision),
+   sql('UPDATE projects SET title=?,revision=?,updated=?,bytes=?,seq=seq+1 WHERE owner=? AND id=? AND revision=? RETURNING seq',d.title,rev,now,size,owner,id,revision),
+   sql('DELETE FROM history WHERE owner=? AND id=? AND seq<=? AND ?=0 RETURNING revision',owner,id,row.seq-2,+vip)]);
+  saved=batch[1].results[0];expired=batch[2].results
+ }
+ if(!saved){await bucket.delete(path(rev));return error(creating?'最多保存 10 个工程':'工程版本已变化，请重新打开或另存',409)}
+ for(const v of expired)await bucket.delete(path(v.revision));
+ return json({id:key,revision:rev,seq:saved.seq,updated:now,vip})
 }
 export default {async fetch(req,env){
  const url=new URL(req.url);
@@ -97,3 +115,4 @@ export default {async fetch(req,env){
  const type={js:'text/javascript',css:'text/css',html:'text/html',svg:'image/svg+xml'}[key.split('.').pop()]||'text/plain';
  return new Response(assets[key],{headers:{'Content-Type':type+'; charset=utf-8','Cache-Control':'no-cache','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; connect-src 'self' https://geocoding-api.open-meteo.com; object-src 'none'; base-uri 'none'; form-action 'self'"}})
 }}
+

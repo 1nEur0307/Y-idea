@@ -36,10 +36,10 @@ const ib=(a,i,title,extra='',cl='')=>btn(a,'',i,'ico '+cl,'aria-label="'+title+'
 const chip=l=>'<span class="chip" style="background:'+l.color+'">'+esc(l.code||'·')+'</span>';
 const data=(k,id,i='')=>'data-k="'+k+'" data-id="'+id+'" data-idx="'+i+'"';
 function saved(ok,msg){$('#saved').innerHTML=icon(ok?'CloudCheck':'Clock3',17)+esc(msg)}
-function persist(){
+function persist(sync=false){if(sync)planCloud();
  changed++;const rev=changed;saved(false,'保存中');
  if(!db){saved(false,'请导出备份');return}
- try{const t=db.transaction('draft','readwrite');t.objectStore('draft').put({D,active,currentCloud},'recent');t.oncomplete=()=>{if(rev===changed)saved(true,'已保存到本机')};t.onabort=()=>saved(false,'请导出备份')}
+ try{const t=db.transaction('draft','readwrite');t.objectStore('draft').put({D,active,currentCloud,cloudDirty},'recent');t.oncomplete=()=>{if(rev===changed)saved(true,cloudDirty?'本机已存 · 待同步':currentCloud&&authToken?'本机与云端已存':'已保存到本机')};t.onabort=()=>saved(false,'请导出备份')}
  catch{saved(false,'请导出备份')}
 }
 function restore(){
@@ -48,26 +48,26 @@ function restore(){
  r.onerror=()=>{saved(false,'请导出备份');if(!changed&&!modal.open)examples(true)};
  r.onsuccess=()=>{db=r.result;const q=db.transaction('draft').objectStore('draft').get('recent');
  q.onsuccess=()=>{if(changed){persist();return}
- if(!q.result){if(!modal.open)examples(true);return}try{if(q.result){D=loadDoc(q.result.D);currentCloud=q.result.currentCloud||null;active=L(q.result.active)?.id||D.lines[0]?.id;fit();render()}saved(true,'已保存到本机')}catch{saved(false,'请导出备份')}}}
+ if(!q.result){if(!modal.open)examples(true);return}try{if(q.result){D=loadDoc(q.result.D);currentCloud=q.result.currentCloud||null;cloudContext.link=currentCloud;if(q.result.cloudDirty)planCloud();active=L(q.result.active)?.id||D.lines[0]?.id;fit();render()}saved(true,'已保存到本机')}catch{saved(false,'请导出备份')}}}
 }
-const snapshot=()=>({D:clone(D),active,currentCloud});
+const snapshot=()=>({D:clone(D),active,currentCloud,cloudContext});
 function commit(old){syncPairs();
- undo.push(old);if(undo.length>80)undo.shift();redo=[];persist();render()
+ undo.push(old);if(undo.length>80)undo.shift();redo=[];persist(true);render()
 }
 function change(fn){const old=snapshot();fn();commit(old)}
 function history(back){
  $('#sizePanel').hidden=true;
  let a=back?undo:redo,b=back?redo:undo;if(!a.length)return;
  const state=a.pop();b.push(snapshot());const different=state.D.title!==D.title;
- D=state.D;active=state.active;currentCloud=state.currentCloud||null;sel=null;first=null;preview=null;drag=null;
+ D=state.D;active=state.active;clearTimeout(autoTimer);cloudContext=state.cloudContext||{};currentCloud=cloudContext.link||null;sel=null;first=null;preview=null;drag=null;
  if(!L(drawing)||!L(drawing).p.length)drawing=null;
  if(different||!!D.geo!==!!b.at(-1).D.geo||JSON.stringify(D.map)!==JSON.stringify(b.at(-1).D.map)){tab='layers';tool='select';drawing=null;fit()}
- persist();render()
+ persist(true);render()
 }
-function switchDoc(next){
+function switchDoc(next){const prior=snapshot();clearTimeout(autoTimer);cloudDirty=false;cloudContext={};
  currentCloud=null;
  boxing=false;
- change(()=>{D=next;active=D.lines[0]?.id;sel=null;drawing=null;first=null;preview=null;tool=has()?'select':'line';tab='layers';fit();closePanel()});
+ change(()=>{D=next;active=D.lines[0]?.id;sel=null;drawing=null;first=null;preview=null;tool=has()?'select':'line';tab='layers';fit();closePanel()});undo[undo.length-1]=prior;clearTimeout(autoTimer);cloudDirty=false;persist()
 }
 function mapBounds(withLabels=true,skipLegend=false){
  let a=Infinity,b=Infinity,c=-Infinity,e=-Infinity;
