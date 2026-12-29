@@ -218,3 +218,5 @@ dialog.welcome{width:min(650px,94vw)}
 @media(max-width:1260px){#saved{display:none}header{gap:8px}}
 @media(max-width:1040px){#cloudBtn span{display:none}#cloudBtn{padding:0 6px}#name{max-width:24vw}}
 @media(max-width:520px){header{gap:2px}#name{max-width:29vw}#cloudBtn{padding:0 4px}}
+
+@media(max-width:850px){body.drawer aside{inset:auto 0 0;width:100%;height:min(42dvh,350px);border-radius:16px 16px 0 0;box-shadow:0 -4px 20px #172d4921;overflow:hidden}aside nav{flex:none}aside nav button{height:42px}aside .block button{min-height:36px}dialog select,dialog input{font-size:16px}}

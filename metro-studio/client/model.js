@@ -64,6 +64,9 @@ function loadDoc(raw){
   const p=obj.photo;if(!/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(p.src))fail();
   d.photo={...xy(p),src:p.src,w:numeric(p.w,1,50000),h:numeric(p.h,1,50000),opacity:numeric(p.opacity,0,100)}
  }
+ for(const [i,l] of obj.lines.entries()){
+ const t=l.parentTrack;if(t&&t.src!==l.id&&d.lines.some(m=>m.id===t.src))d.lines[i].parentTrack={src:t.src,a:t.a?stopId(t.a):null,b:t.b?stopId(t.b):null}
+ }
  d.only=!!obj.only;d.pairs=(obj.pairs||[]).filter(v=>d.stations[v.a]&&d.stations[v.b]&&d.lines.some(l=>l.id===v.src)&&d.lines.some(l=>l.id===v.dest));d.smart=obj.smart!==false;d.geo=!!obj.geo;if(obj.layout){d.layout=obj.layout;d.layout=optionsFor(d)}
  const v=obj.sizing||{};d.sizing={auto:v.auto!==false,tiles:['small','normal','large'].includes(v.tiles)?v.tiles:'small'};
  for(const [k,min,max] of [['font',11,24],['min',11,16],['radius',2,14],['floor',2,6],['line',1,20]])if(Number.isFinite(v[k]))d.sizing[k]=clamp(v[k],min,max);

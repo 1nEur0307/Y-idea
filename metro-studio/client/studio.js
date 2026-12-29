@@ -51,7 +51,7 @@ function restore(){
  if(!q.result){if(!modal.open)examples(true);return}try{if(q.result){D=loadDoc(q.result.D);currentCloud=q.result.currentCloud||null;cloudContext.link=currentCloud;if(q.result.cloudDirty)planCloud(q.result.cloudDue||undefined);active=L(q.result.active)?.id||D.lines[0]?.id;fit();render()}saved(true,'已保存到本机')}catch{saved(false,'请导出备份')}}}
 }
 const snapshot=()=>({D:clone(D),active,currentCloud,cloudContext});
-function commit(old){syncPairs();
+function commit(old){syncTracks(old.D);syncPairs();
  undo.push(old);if(undo.length>80)undo.shift();redo=[];persist(true);render()
 }
 function change(fn){const old=snapshot();fn();commit(old)}
@@ -226,7 +226,7 @@ function layerRow(k,l,isLine){
  return '<div data-layer="'+k+'" tabindex="0" role="button" class="row layer '+(isLine?'':'other ')+(selected?'selected ':'')+(l.hidden?'off':'')+'" title="'+esc(name)+' · 点击查看属性">'+sym+'<span class="title">'+esc(name)+'</span>'+(isLine?'<small>'+l.p.filter(p=>p.s).length+' 站</small>':'')+ib('visible',l.hidden?'EyeOff':'Eye',l.hidden?'显示':'隐藏','data-id="'+k+'"')+ib('lock',l.locked?'LockKeyhole':'LockKeyholeOpen',l.locked?'解锁':'锁定','data-id="'+k+'"',l.locked?'locked':'lock')+'</div>'
 }
 function layerPane(){
- return group('线路图层 <span class="count">'+D.lines.length+'</span>',D.lines.map(l=>layerRow(l.id,l,true)).join(''),btn('addLine','新增线路','Plus','link'))+
+ return group('线路图层 <span class="count">'+D.lines.length+'</span>',D.lines.map(l=>layerRow(l.id,l,true)).join('')+btn('inherit','线路几何继承','Copy','full'),btn('addLine','新增线路','Plus','link'))+
  group('地图元素',Object.keys(D.layers).filter(k=>k!=='water'||(D.water&&!D.geo)).filter(k=>k!=='texts'||D.texts.length).filter(k=>k!=='image'||D.photo).map(k=>layerRow(k,D.layers[k],false)).join(''),ib('image','ImagePlus','添加图片底图'))+
  group('绘图辅助',(D.geo?toggle('smart','Type','智能站名避让',D.smart!==false)+buttons(btn('whole','全线网视野','Scan')):'')+toggle('only','Type','仅显示换乘站名',D.only)+(!D.geo?buttons(btn('tidy','自动整理与图例','Waypoints'),btn('export','导出示意图','Download')):'')+toggle('grid','Grid3X3','显示网格',grid)+toggle('snap','Magnet','网格吸附',D.geo?geoSnap:snap)+toggle('angles','angle','45° 走线',D.geo?geoAngles:angles),ib('style','Settings2','画布样式与网格设置'))
 }
@@ -293,7 +293,7 @@ function properties(){
  let lineProps=group('线路属性',pair(field('线路名称','name',l.name),field('线路标识','code',l.code))+pair(field('线路颜色','color',l.color,'color'),pick('线型','dash',l.dash,{solid:'实线',dashed:'虚线'}))+'<div class="swatches">'+colors.map(c=>'<button data-a="paint" data-color="'+c+'" style="background:'+c+'" title="'+c+'" class="'+(l.color===c?'active':'')+'"></button>').join('')+'</div>'+pair(field('线宽','width',l.width,'number',0.5,64,.5),field('圆角半径','radius',l.radius,'number',0,160))+
  (l.locked?buttons(btn('lock','解锁编辑','LockKeyholeOpen','','data-id="'+l.id+'"')):(l.closed?'':buttons(btn('extend','从末端续画','tracks'),...(l.p.length>1?[btn('fromStart','从起点续画')]:[]))))+
  buttons(...(l.p.length>=3?[btn('loop',l.closed?'打开环线':'闭合成环','RotateCcw')]:[]),btn('reverse','反转站序','ArrowLeftRight'))+
- hint('单击区间后，拖动方形控制点调整走向。按住 Alt 可暂时关闭吸附。')+buttons(btn('addLine','新增线路','Plus'),btn('deleteLine','删除线路','Trash2','danger')),styleBtn);
+ btn('inherit','线路几何继承','Copy','full')+(l.parentTrack?btn('detach','解除同步 · '+esc(L(l.parentTrack.src)?.name||'原线'),'','full'):'')+hint('单击区间后，拖动方形控制点调整走向。按住 Alt 可暂时关闭吸附。')+buttons(btn('addLine','新增线路','Plus'),btn('deleteLine','删除线路','Trash2','danger')),styleBtn);
  const list=l.p.filter(q=>q.s).map((q,i)=>btn('goStop','<small>'+String(i+1).padStart(2,'0')+'</small><b>'+esc(S(q.s).name)+'</b><span class="space"></span>'+(isX(q.s)?icon('join',15):''),'','','data-id="'+q.s+'"')).join('');
  return more+lineProps+(list?group('车站列表','<div class="stoplist">'+list+'</div>'):'')
 }
@@ -302,7 +302,7 @@ function choose(kind,id,i,at,open=true){
  sel=kind?{kind,id,i,at}:null;
  if(['line','seg','bend'].includes(kind))active=id;
  if(kind==='stop'&&!linesAt(id).includes(L()))active=linesAt(id)[0]?.id||active;
- if(open){tab='props';if(innerWidth<=850)document.body.classList.add('drawer')}
+ if(open){tab='props';if(innerWidth<=850&&kind!=='bend'&&kind!=='seg'&&kind!=='line')document.body.classList.add('drawer')}
  overlay();sidebar(true);chrome()
 }
 function setTool(next){

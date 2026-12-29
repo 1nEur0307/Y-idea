@@ -122,7 +122,7 @@ function action(a,ds={}){
  case 'layers':case 'props':tab=a;sidebar(true);break;
  case 'style':choose('style','style');break;
  case 'finish':setTool('select');break;
- case 'addLine':newLine();break;
+ case 'inherit':inheritTrack();break;case 'detach':change(()=>{delete l.parentTrack;l.p=clone(l.p)});show('已解除线路同步');break;case 'addLine':newLine();break;
  case 'visible':case 'lock':{
   const v=L(id)||D.layers[id];if(!v)return;
   const k=a==='visible'?'hidden':'locked';change(()=>{v[k]=!v[k];sel=null;drawing=null;first=null;preview=null;if(v===l)tool='select'});break}
@@ -422,7 +422,7 @@ function arrangeNetwork(opt){
  }
  sel=null;
 }
-const releases=[["2026-12-29","3.2","云端自动保存改为最后一次编辑后 60 秒，本机持续保存，Ctrl S 立即同步。"],["2026-12-29","3.1","新增云端自动保存、Ctrl S 快速保存与带时间的历史版本。普通工程保留最近三个版本，VIP 不限工程和版本数量。"],["2026-12-29","3.0","新增独立账号、登录注册和个人云端工程。每个账号最多保存 10 个工程。"],["2026-12-29","2.11","首次进入可选桂林、江州案例或空白画布，已有草稿自动恢复。"],
+const releases=[["2026-12-29","3.3","手机添加拐点时保持画布可见。新增整线与区间几何继承，可同步或独立复制。"],["2026-12-29","3.2","云端自动保存改为最后一次编辑后 60 秒，本机持续保存，Ctrl S 立即同步。"],["2026-12-29","3.1","新增云端自动保存、Ctrl S 快速保存与带时间的历史版本。普通工程保留最近三个版本，VIP 不限工程和版本数量。"],["2026-12-29","3.0","新增独立账号、登录注册和个人云端工程。每个账号最多保存 10 个工程。"],["2026-12-29","2.11","首次进入可选桂林、江州案例或空白画布，已有草稿自动恢复。"],
  [
   "2026-12-29",
   "2.10",
@@ -512,3 +512,66 @@ function examples(initial){
  modal.querySelectorAll('[data-example]').forEach(b=>b.onclick=()=>use(projects[Number(b.dataset.example)]));
  modal.querySelector('[data-a=emptyExample]').onclick=()=>use(blank())
 }
+
+function trackPart(path,t){
+ if(!path)return;
+ if(!t.a)return {i:0,n:path.length,points:path};
+ const a=path.findIndex(p=>p.s===t.a),b=path.findIndex(p=>p.s===t.b);
+ if(a<0||b<0||a===b)return;
+ const i=Math.min(a,b),n=Math.abs(a-b)+1,points=path.slice(i,i+n);
+ return {i,n,points:a>b?points.reverse():points,reverse:a>b}
+}
+function syncTracks(old){
+ if(old.geo!==D.geo)return;for(const l of D.lines)if(l.parentTrack&&!L(l.parentTrack.src))delete l.parentTrack;
+ const pending=D.lines.filter(l=>l.parentTrack),seen=new Set();
+ for(const target of pending){
+  if(seen.has(target.id))continue;
+  const prev=old.lines.find(l=>l.id===target.id);
+  if(!prev||JSON.stringify(prev.p)===JSON.stringify(target.p))continue;
+  spread(target)
+ }
+ 
+ function spread(l){
+  seen.add(l.id);
+  for(const child of pending){
+   const t=child.parentTrack;if(!t)continue;
+   const src=L(t.src);if(!src){delete child.parentTrack;continue}
+   const m=l===src?child:l===child?src:null;
+   if(!m||seen.has(m.id)||m.locked)continue;
+   const a=trackPart(l.p,t),b=trackPart(m.p,t);
+   if(!a||!b){delete child.parentTrack;continue}
+   const points=clone(a.points);
+   m.p.splice(b.i,b.n,...(b.reverse?points.reverse():points));
+   if(!t.a)m.closed=l.closed;
+   m.radius=l.radius;spread(m)
+  }
+ }
+}
+function inheritTrack(){
+ const lines=D.lines.filter(l=>l.p.filter(p=>p.s).length>=2);
+ if(!lines.length)return show('请先绘制至少包含两站的线路');
+ let n=1;while(D.lines.some(l=>l.code===String(n)))n++;
+ dialog('线路几何继承','<label class="field">原线路<select id="sourceLine"></select></label><label class="field">继承范围<select id="scope"><option>整条线路</option><option>指定站点区间</option></select></label><div id="rangeStops" hidden><label class="field">起点<select id="startStop"></select></label><label class="field">终点<select id="endStop"></select></label></div><label class="field">新线路名称<input id="trackName" maxlength="60" value="'+n+' 号线"></label><label class="field">新线路颜色<input type="color" id="trackColor" value="'+line(n).color+'"></label><label class="field">编辑方式<select id="trackMode"><option>同步几何</option><option>独立复制</option></select></label>'+hint('两种方式都共用车站。同步时可从任一线路编辑拐点，独立复制后拐点各自调整。区间按站序截取，可反向。')+'<div id="trackError" role="alert"></div>'+foot('创建新线路'));
+ const s=$('#sourceLine'),a=$('#startStop'),b=$('#endStop'),range=$('#scope');
+ for(const l of lines)s.add(new Option(l.name,l.id,false,l.id===active));
+ s.onchange=()=>{
+  a.length=b.length=0;
+  L(s.value).p.filter(v=>v.s).forEach((v,i)=>{for(const el of [a,b])el.add(new Option((i+1)+' · '+S(v.s).name,v.s))});
+  b.selectedIndex=b.length-1;
+  if($('#trackColor').value===L(s.value).color)$('#trackColor').value=line(n+1).color
+ };
+ s.onchange();range.onchange=()=>$('#rangeStops').hidden=!range.selectedIndex;
+ $('#accept').onclick=()=>{
+  const src=L(s.value),part=range.selectedIndex,t={src:src.id,a:part?a.value:null,b:part?b.value:null},seg=trackPart(src.p,t);
+  if(!seg)return $('#trackError').textContent='请选两个不同的站点';
+  const dest=line(n,$('#trackColor').value);
+  dest.name=$('#trackName').value.trim()||dest.name;dest.p=clone(seg.points);dest.closed=!part&&src.closed;
+  dest.radius=src.radius;dest.otherRadius=src.otherRadius;dest.width=src.width;
+  const alt=trackPart(src.other,t);if(alt)dest.other=clone(alt.points);
+  if(!$('#trackMode').selectedIndex)dest.parentTrack=t;
+  modal.close();closePanel();
+  change(()=>{D.lines.push(dest);active=dest.id;tool='select';drawing=preview=first=null;sel={kind:'line',id:active};tab='props'});
+  show('已创建 '+dest.name+' · '+(dest.parentTrack?'同步几何':'独立复制'))
+ }
+}
+
