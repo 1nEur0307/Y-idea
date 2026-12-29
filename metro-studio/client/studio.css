@@ -220,3 +220,16 @@ dialog.welcome{width:min(650px,94vw)}
 @media(max-width:520px){header{gap:2px}#name{max-width:29vw}#cloudBtn{padding:0 4px}}
 
 @media(max-width:850px){body.drawer aside{inset:auto 0 0;width:100%;height:min(42dvh,350px);border-radius:16px 16px 0 0;box-shadow:0 -4px 20px #172d4921;overflow:hidden}aside nav{flex:none}aside nav button{height:42px}aside .block button{min-height:36px}dialog select,dialog input{font-size:16px}}
+
+#cloudTop{display:flex;align-items:center;gap:12px;background:linear-gradient(125deg,#183255,#2459ac);padding:16px;border-radius:16px;color:white}
+#cloudTop.gold{background:radial-gradient(ellipse at 98% 0,#705535,transparent 65%),linear-gradient(125deg,#141b2e,#282333)}
+#cloudTop strong{display:inline-block;vertical-align:middle;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:18px}
+#cloudTop button{font-size:12px;background:transparent;color:#fff;border:0;padding:0 6px 0 0;height:auto;min-height:30px}
+#cloudTop #pickFace{padding:0}
+.face{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#265fe0;color:white;font:bold 16px system-ui;overflow:hidden}
+.face img{width:100%;height:100%;object-fit:cover}
+#cloudTop .face{width:58px;height:58px;font-size:25px;border:2px solid #fff}
+.gold .face,#cloudBtn.gold .face{background:linear-gradient(145deg,#fff1bf,#d9a753);color:#382309;box-shadow:0 0 0 2px #dfb970}
+.vip{display:inline-flex;align-items:center;vertical-align:middle;gap:4px;margin-left:7px;font:bold italic 12px system-ui;background:linear-gradient(105deg,#fff3c9,#edbd73);color:#54300e;padding:3px 9px;border-radius:20px}
+#cloudBtn{position:relative}#cloudBtn.gold>svg{position:absolute;right:0;bottom:0;color:#ffca58;background:#34281c;border-radius:50%;padding:2px;width:17px;height:17px}
+.myCloud{font-weight:650;margin:18px 0 10px}.myCloud small{font-weight:400;color:#637493}

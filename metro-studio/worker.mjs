@@ -106,7 +106,7 @@ async function api(req,env,url){
  const db=env.DB,bucket=env.BUCKET,now=Date.now(),op=url.pathname.slice(5);
  const sql=(s,...values)=>db.prepare(s).bind(...values);
  if(req.method!=='POST'||!req.headers.get('content-type')?.startsWith('application/json')||req.headers.get('sec-fetch-site')==='cross-site')return error('无效请求',403);
- const limit=op==='save'?max:4096;
+ const limit=op==='save'?max:op==='portrait'?180000:4096;
  if(+req.headers.get('content-length')>limit)return error('工程超过 16 MiB，请压缩图片底图',413);
  const body=await req.text();
  if(encoder.encode(body).length>limit)return error('请求过大',413);
@@ -147,11 +147,21 @@ async function api(req,env,url){
  const user=await sql('SELECT members.id,display FROM sessions JOIN members ON sessions.owner=members.id WHERE digest=? AND expires>?',digest,now).first();
  if(!user)return error('登录已过期，请重新登录',401);
  const owner=user.id,vip=await hash(owner)==='502d7fd2b5b340ef8c7ce4465b6279d49e6a55f14199d355c0a66d9519ee1d5f';
+ const avatarPath='profiles/'+owner+'/avatar';
+ if(op==='portrait'){
+  const v=input.avatar;
+  if(v==='')await bucket.delete(avatarPath);
+  else{
+   if(typeof v!=='string'||!/^data:image[/]jpeg;base64,[/]9j[/][A-Za-z0-9+/]+={0,2}$/.test(v))return error('头像格式错误');
+   await bucket.put(avatarPath,v)
+  }
+  return json({ok:true})
+ }
  if(op==='mapKey')return json({key:(vip)?env.TIANDITU_KEY||'':''});
  if(op==='logout'){await sql('DELETE FROM sessions WHERE digest=?',digest).run();return json({ok:true})}
  if(op==='list'){
   const rows=await sql('SELECT id,title,revision,bytes,updated,seq FROM projects WHERE owner=? ORDER BY updated DESC',owner).all();
-  return json({name:user.display,vip,linked:wxEnabled(env)&&!!await sql('SELECT owner FROM wechat_links WHERE owner=?',owner).first(),projects:rows.results})
+  return json({name:user.display,vip,avatar:(await (await bucket.get(avatarPath))?.text())||'',linked:wxEnabled(env)&&!!await sql('SELECT owner FROM wechat_links WHERE owner=?',owner).first(),projects:rows.results})
  }
  const {id,revision}=input;
  const creating=op==='save'&&id==null;

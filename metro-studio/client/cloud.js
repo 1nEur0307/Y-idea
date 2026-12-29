@@ -40,12 +40,33 @@ function quickSave(auto=false){
 }
 function dateTime(t){return new Date(t).toLocaleString('zh-CN',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false})}
 function slot(v,vip){return vip?'版本 '+v.seq:'槽位 '+((v.seq-1)%3+1)}
+let portrait='',premium=false;
+const crownMark='<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M2 6l6 4 4-8 4 8 6-4-3 12H5zm3 14h14v2H5z"/></svg>';
+function face(name){return '<i class="face">'+(portrait?'<img alt="" src="'+esc(portrait)+'">':esc(Array.from(name||'轨')[0].toUpperCase()))+'</i>'}
+function profileHeader(name,vip,count){
+ return '<div id="cloudTop" class="'+(vip?'gold':'')+'"><button id="pickFace" title="上传头像" aria-label="上传头像">'+face(name)+'</button><input hidden id="faceFile" type="file" accept="image/png,image/jpeg,image/webp"><div style="min-width:0;flex:1"><strong>'+esc(name)+'</strong>'+(vip?'<b class="vip">'+crownMark+' VIP</b>':'')+'<div><button id="editFace">更换头像</button>'+(portrait?'<button id="clearFace">恢复默认</button>':'')+'</div></div><button id="logout">退出登录</button></div><button id="mailBtn" hidden class="link">绑定邮箱</button><div class="row myCloud">我的云端工程<span class="space"></span><small>'+count+(vip?' 个 · 工程与版本不限量':' / 10 个')+'</small></div>'
+}
+function faceEvents(){
+ const file=$('#faceFile');
+ $('#editFace').onclick=$('#pickFace').onclick=()=>file.click();
+ async function update(avatar){await cloudRequest('portrait',{avatar});await cloudList();show('头像已更新')}
+ if($('#clearFace'))$('#clearFace').onclick=()=>cloudRun(()=>update(''));
+ file.onchange=()=>{const f=file.files[0];if(!f)return;file.value='';cloudRun(async()=>{
+ if(!['image/jpeg','image/png','image/webp'].includes(f.type)||f.size>12*1024*1024)throw Error('请选择 12 MB 以内的 JPG、PNG 或 WebP 图片');
+ const im=await createImageBitmap(f),s=Math.min(im.width,im.height),cv=document.createElement('canvas');cv.width=cv.height=256;
+ const ctx=cv.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,256,256);ctx.drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,256,256);im.close();
+ await update(cv.toDataURL('image/jpeg',.84))
+ })}
+}
 const cloudBtn=$('#cloudBtn');
 function rememberCloud(token,name){
  const changedToken=authToken!==token;authToken=token;account=name;if(changedToken)refreshMapKey();
  try{if(token)sessionStorage.setItem('metro-session',token);else sessionStorage.removeItem('metro-session')}catch{}
- cloudBtn.innerHTML=icon('CloudCheck',18)+'<span>'+(name?'云端工程':'登录 / 注册')+'</span>';
- cloudBtn.title=name?name+' · 云端工程 (Ctrl Shift S)':'登录 / 注册'
+ if(!token){portrait='';premium=false}
+ cloudBtn.classList.toggle('gold',premium);
+ cloudBtn.setAttribute('aria-label',name?'个人主页':'登录 / 注册');
+ cloudBtn.innerHTML=name?face(name)+(premium?crownMark:''):icon('CloudCheck',18)+'<span>登录 / 注册</span>';
+ cloudBtn.title=name?name+' · 个人主页 (Ctrl Shift S)':'登录 / 注册'
 }
 async function cloudRequest(op,data={}){
  const r=await fetch('/api/'+op,{method:'POST',headers:{'Content-Type':'application/json','X-Metro-Session':authToken},body:JSON.stringify(data),signal:AbortSignal.timeout(30000)});
@@ -78,12 +99,12 @@ function authForm(register=false){
  })}
 }
 async function cloudList(){
- await queue;const {name,projects,vip,linked}=await cloudRequest('list');rememberCloud(authToken,name);
+ await queue;const {name,projects,vip,linked,avatar}=await cloudRequest('list');portrait=avatar;premium=vip;rememberCloud(authToken,name);
  const link=currentCloud?.name===name&&projects.find(q=>q.id===currentCloud.id);
  const entry=link&&link.revision===currentCloud.revision?link:null;
  const full=!vip&&projects.length>=10;
  const rows=projects.map((p,i)=>'<div class="cloudRow"><div><b>'+esc(p.title)+'</b><small>'+dateTime(p.updated)+' · '+slot(p,vip)+' · '+Math.ceil(p.bytes/1024)+' KB</small></div><button class="link" data-history="'+i+'">历史</button><button data-open="'+i+'" class="link">打开</button><button data-remove="'+i+'" class="danger" title="删除云端工程">'+icon('Trash2',16)+'</button></div>').join('');
- dialog('云端工程','<div id="cloudTop" class="row">'+icon('CloudCheck',18)+'<b>'+esc(name)+'</b><span class="space"></span>'+projects.length+(vip?' · VIP 不限量':' / 10')+'<button id="mailBtn" hidden class="link">绑定邮箱</button><button id="logout" class="link">退出登录</button></div>'+
+ dialog('个人主页',profileHeader(name,vip,projects.length)+
  '<div class="cloudSave"><label class="field">当前工程名称<input id="cloudTitle" maxlength="80" value="'+esc(D.title)+'"></label><div class="buttons">'+
  (entry?'<button id="overwrite" class="primary">更新此工程</button>':'')+
  '<button id="newCloud" class="'+(entry?'':'primary')+'" '+(full?'disabled':'')+'>'+(entry||link?'另存为新工程':'保存到云端')+'</button></div><small>'+
@@ -129,7 +150,7 @@ async function cloudList(){
  if(currentCloud?.id===p.id){linkCloud(null)}await cloudList()
  }))
  };
- mailButton(true);wxButton(true,linked);
+ faceEvents();mailButton(true);wxButton(true,linked);
  $('#logout').onclick=()=>{
  dialog('退出登录',hint('未保存到云端的修改只在本机。共用设备建议勾选清除本机草稿。')+'<label class="row"><input type="checkbox" id="wipe" checked> 同时清除本机草稿和撤销记录</label><div id="cloudError" role="alert"></div>'+foot('退出登录'));
  $('#accept').onclick=()=>cloudRun(async()=>{
@@ -140,7 +161,7 @@ async function cloudList(){
 }
 function cloudHome(){
  if(!authToken)return authForm();
- dialog('云端工程','<div id="cloudError"></div>'+hint('正在加载工程列表…'));
+ dialog('个人主页','<div id="cloudError"></div>'+hint('正在加载工程列表…'));
  cloudRun(async()=>{try{await cloudList()}catch(e){if(!authToken)authForm();throw e}})
 }
 cloudBtn.onclick=cloudHome;
@@ -206,3 +227,5 @@ async function wxReturn(){
  }catch(e){dialog('微信授权',hint(esc(e.message))+btn('close','返回','','primary full'))}
 }
 window.addEventListener('load',wxReturn);
+
+if(authToken){const initialSession=authToken;cloudRequest('list').then(info=>{if(authToken===initialSession){portrait=info.avatar;premium=info.vip;rememberCloud(authToken,info.name)}}).catch(()=>{})}
