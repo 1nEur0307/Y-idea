@@ -16,14 +16,14 @@
   <div class="pop" id="fileMenu" hidden>
     <button data-a="rename"><i data-i="Pencil"></i>重命名</button>
     <button data-a="new"><i data-i="FilePlus2"></i>新建画布</button>
-    <button data-a="sample"><i data-i="Map"></i>打开示例线路</button>
+    <button data-a="sample"><i data-i="Map"></i>选择案例工程</button>
     <hr><button data-a="json"><i data-i="FileJson"></i>保存工程文件<small>Ctrl S</small></button>
   </div></div>
   <span id="saved"></span>
   <div class="space"></div>
   <div id="modes"><button data-a="diagram"><i data-i="Route"></i>示意图</button><button data-a="geo"><i data-i="Map"></i>地理图</button></div><div class="space modeSpace"></div><div class="history"><button data-a="undo" title="撤销 (Ctrl Z)"><i data-i="Undo2"></i></button><button data-a="redo" title="重做 (Ctrl Shift Z)"><i data-i="Redo2"></i></button></div>
   <i class="sep"></i>
-  <div class="actions">
+  <button id="cloudBtn" title="登录与云端工程"></button><div class="actions">
     <button data-a="new" title="新建画布"><i data-i="FilePlus2"></i><span>新建</span></button>
     <button data-a="import" title="导入工程或底图"><i data-i="Upload"></i><span>导入</span></button>
     <button data-a="export" class="primary" title="导出"><i data-i="Download"></i><span>导出</span></button>
@@ -65,5 +65,5 @@
 </footer>
 <dialog id="modal"></dialog>
 <input type="file" id="open" hidden accept="application/json,.json,.metro,.png,.jpeg,.jpg,.webp">
-<script src="icons.js"></script><script src="model.js"></script><script src="studio.js"></script><script src="geo.js"></script><script src="layout.js"></script><script src="app.js"></script>
+<script src="icons.js"></script><script src="model.js"></script><script src="studio.js"></script><script src="geo.js"></script><script src="layout.js"></script><script src="guilin.js"></script><script src="cloud.js"></script><script src="app.js"></script>
 </body></html>

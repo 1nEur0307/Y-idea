@@ -191,3 +191,30 @@ dialog.layoutModal::backdrop{background:transparent;backdrop-filter:none}
 .layoutModal .foot button{flex:1}
 @media(max-width:850px){dialog.layoutModal{margin:auto auto 0;width:100%;height:45dvh;border-radius:16px 16px 0 0}body:has(.layoutModal[open]) main{margin-bottom:45dvh}body:has(.layoutModal[open]) aside{display:none}}
 
+dialog.welcome{width:min(650px,94vw)}
+.examples{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.example{display:flex;flex-direction:column;height:auto;padding:0;gap:0;overflow:hidden;align-items:stretch;border:1px solid var(--line);border-radius:12px}
+.example:hover,.example:focus-visible{border-color:var(--blue);background:#f2f7ff}
+.example svg{width:100%;height:168px;padding:10px;background:radial-gradient(circle,#dee7f3 1px,transparent 1px) 0 0/15px 15px #f8fbff}
+.example span{text-align:left;padding:14px;display:grid;gap:4px;white-space:normal}
+.example b{font-size:16px}
+.welcome p.hint{margin:16px 0}
+@media(max-width:540px){.examples{grid-template-columns:1fr}.example{flex-direction:row;align-items:center}.example svg{width:39%;height:102px}.example b{font-size:14px}.example span{padding:10px}}
+#cloudBtn{border:1px solid #d8e4fb;background:#f2f6ff;color:#2157c5;font-size:13px;height:35px;gap:6px}
+#cloudBtn:hover{background:#e2edff}
+#authTabs{margin-bottom:18px}
+#authForm .field{margin-bottom:13px}
+#authForm input,#authForm button{height:41px}
+#cloudError{color:#bb273c;font-size:13px;margin:10px 0;overflow-wrap:anywhere}
+#cloudTop{gap:8px;font-size:13px}
+#cloudTop b,.cloudRow b{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.cloudSave{background:#f2f6ff;border-radius:12px;padding:8px 14px 14px;margin:13px 0}
+.cloudSave .buttons button{height:37px}
+.cloudRow{display:flex;align-items:center;padding:11px 0;gap:6px;border-top:1px solid var(--line)}
+.cloudRow>div{min-width:0;flex:1}
+.cloudRow b{font-weight:600}
+#cloudRows{max-height:39dvh;overflow:auto}
+.working{cursor:progress}
+@media(max-width:1260px){#saved{display:none}header{gap:8px}}
+@media(max-width:1040px){#cloudBtn span{display:none}#cloudBtn{padding:0 6px}#name{max-width:24vw}}
+@media(max-width:520px){header{gap:2px}#name{max-width:29vw}#cloudBtn{padding:0 4px}}

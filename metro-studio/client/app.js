@@ -15,9 +15,9 @@ function textDialog(t,label,v,fn){
  $('#accept').onclick=()=>{if(i.value.trim()){modal.close();fn(i.value.trim())}else i.focus()}
 }
 function fresh(){
- dialog('新建画布',field('工程名称','title','未命名线路图')+choice('blank','Grid3X3','空白示意图','按 45° 走线，手动布站和标注。')+choice('map','Map','在线地图布站','选择城市和地图范围，按地理位置绘制。')+choice('sample','Route','示例线路','打开虚构的江州轨道交通线网。')+hint('将替换本机草稿，可撤销。建议先导出工程备份。')+btn('json','保存当前工程','Download','link'));
+ dialog('新建画布',field('工程名称','title','未命名线路图')+choice('blank','Grid3X3','空白示意图','按 45° 走线，手动布站和标注。')+choice('map','Map','在线地图布站','选择城市和地图范围，按地理位置绘制。')+choice('sample','Route','案例工程','选择真实城市桂林或虚拟城市江州。')+hint('将替换本机草稿，可撤销。建议先导出工程备份。')+btn('json','保存当前工程','Download','link'));
  modal.querySelectorAll('[data-choice]').forEach(el=>el.onclick=()=>{
-  const c=el.dataset.choice,d=c==='sample'?sample():blank(modal.querySelector('input').value.trim()||'未命名线路图');
+  const c=el.dataset.choice;if(c==='sample'){examples(false);return}const d=blank(modal.querySelector('input').value.trim()||'未命名线路图');
   if(c==='map')d.geo=true;modal.close();switchDoc(d);if(d.geo)mapOptions()
  })
 }
@@ -99,7 +99,7 @@ function action(a,ds={}){
  switch(a){
  case 'share':share();break;case 'tidy':tidy();break;case 'close':modal.close();break;
  case 'new':fresh();break;
- case 'sample':confirmAction('打开示例线路','将替换当前草稿，可撤销。','打开',()=>switchDoc(sample()));break;
+ case 'sample':examples(false);break;
  case 'rename':textDialog('重命名','工程名称',D.title,v=>change(()=>D.title=v));break;
  case 'undo':history(true);break;
  case 'redo':history(false);break;
@@ -155,7 +155,7 @@ document.addEventListener('click',e=>{
  }
 });
 window.addEventListener('keydown',e=>{
- if(modal.open||e.isComposing)return;
+ if(modal.open||e.isComposing)return;if(e.ctrlKey&&e.shiftKey&&e.key.toLowerCase()==='s'){e.preventDefault();cloudHome();return}
  const k=e.key.toLowerCase(),ctrl=e.ctrlKey||e.metaKey;
  if(e.target.matches('input,select,textarea')){
   if(k==='enter'||k==='escape')e.target.blur();return
@@ -420,7 +420,7 @@ function arrangeNetwork(opt){
  }
  sel=null;
 }
-const releases=[
+const releases=[["2026-12-29","3.0","新增独立账号、登录注册和个人云端工程。每个账号最多保存 10 个工程。"],["2026-12-29","2.11","首次进入可选桂林、江州案例或空白画布，已有草稿自动恢复。"],
  [
   "2026-12-29",
   "2.10",
@@ -489,3 +489,24 @@ $('#versions').onclick=()=>{
  const log=[...days].map(([day,rows])=>'<h3 style="font-size:15px;border-bottom:1px solid var(--line);padding-bottom:7px"><time datetime="'+day+'">'+day.replace('-','年').replace('-','月')+'日</time></h3>'+rows.join('')).join('');
  dialog('轨绘 · '+version,'<p>作者：1nEur0<br><a href="mailto:18177322653@163.com">18177322653@163.com</a></p><details open><summary style="cursor:pointer">版本更新日志</summary>'+log+'</details>')
 };
+function examples(initial){
+ const projects=[loadDoc(guilinExample),sample()];
+ function card(d,i){
+ const pts=Object.values(d.stations),xs=pts.map(p=>p.x),ys=pts.map(p=>p.y);
+ const x=Math.min(...xs),y=Math.min(...ys),w=Math.max(...xs)-x,h=Math.max(...ys)-y;
+ const u=Math.max(w/260,h/142);
+ const drawing=d.lines.map(l=>'<path d="'+pathFor(l.p.map(p=>p.s?d.stations[p.s]:p),12*u,l.closed)+'" stroke="'+l.color+'" fill="none" stroke-width="'+4*u+'" stroke-linecap="round" stroke-linejoin="round"/>').join('');
+ const dots=Object.keys(d.stations).filter(k=>d.lines.filter(l=>l.p.some(p=>p.s===k)).length>1).map(k=>'<circle cx="'+d.stations[k].x+'" cy="'+d.stations[k].y+'" r="'+3.1*u+'" fill="white" stroke="#263b54" stroke-width="'+1.4*u+'"/>').join('');
+ return '<button class="example" data-example="'+i+'"><svg viewBox="'+[x-u*12,y-u*12,w+24*u,h+24*u].join(' ')+'" aria-hidden="true">'+drawing+dots+'</svg><span><b>'+(i?'虚拟城市 · 江州':'真实城市 · 桂林')+'</b><small>'+d.lines.length+' 条线路 · '+pts.length+' 座车站</small></span></button>'
+ }
+ dialog(initial?'从哪里开始？':'选择案例工程','<div class="examples">'+projects.map(card).join('')+'</div>'+hint('桂林案例基于真实城市地理位置，为个人设计的线网方案。')+btn('emptyExample','从空白画布开始','FilePlus2','outline full'));
+ modal.classList.add('welcome');
+ modal.addEventListener('close',()=>modal.classList.remove('welcome'),{once:true});
+ function use(d){
+  modal.close();
+  const open=()=>{switchDoc(d);if(initial){undo=[];redo=[];historyButtons()}};
+  if(initial)open();else confirmAction('打开新工程','将替换当前本机草稿，可撤销。建议先导出工程备份。','打开',open)
+ }
+ modal.querySelectorAll('[data-example]').forEach(b=>b.onclick=()=>use(projects[Number(b.dataset.example)]));
+ modal.querySelector('[data-a=emptyExample]').onclick=()=>use(blank())
+}

@@ -39,18 +39,18 @@ function saved(ok,msg){$('#saved').innerHTML=icon(ok?'CloudCheck':'Clock3',17)+e
 function persist(){
  changed++;const rev=changed;saved(false,'保存中');
  if(!db){saved(false,'请导出备份');return}
- try{const t=db.transaction('draft','readwrite');t.objectStore('draft').put({D,active},'recent');t.oncomplete=()=>{if(rev===changed)saved(true,'已保存到本机')};t.onabort=()=>saved(false,'请导出备份')}
+ try{const t=db.transaction('draft','readwrite');t.objectStore('draft').put({D,active,currentCloud},'recent');t.oncomplete=()=>{if(rev===changed)saved(true,'已保存到本机')};t.onabort=()=>saved(false,'请导出备份')}
  catch{saved(false,'请导出备份')}
 }
 function restore(){
- let r;try{r=indexedDB.open('guihui-v1',1)}catch{saved(false,'请导出备份');return}
+ let r;try{r=indexedDB.open('guihui-v1',1)}catch{saved(false,'请导出备份');examples(true);return}
  r.onupgradeneeded=()=>r.result.createObjectStore('draft');
- r.onerror=()=>saved(false,'请导出备份');
+ r.onerror=()=>{saved(false,'请导出备份');if(!changed&&!modal.open)examples(true)};
  r.onsuccess=()=>{db=r.result;const q=db.transaction('draft').objectStore('draft').get('recent');
  q.onsuccess=()=>{if(changed){persist();return}
- try{if(q.result){D=loadDoc(q.result.D);active=L(q.result.active)?.id||D.lines[0]?.id;fit();render()}saved(true,'已保存到本机')}catch{saved(false,'请导出备份')}}}
+ if(!q.result){if(!modal.open)examples(true);return}try{if(q.result){D=loadDoc(q.result.D);currentCloud=q.result.currentCloud||null;active=L(q.result.active)?.id||D.lines[0]?.id;fit();render()}saved(true,'已保存到本机')}catch{saved(false,'请导出备份')}}}
 }
-const snapshot=()=>({D:clone(D),active});
+const snapshot=()=>({D:clone(D),active,currentCloud});
 function commit(old){syncPairs();
  undo.push(old);if(undo.length>80)undo.shift();redo=[];persist();render()
 }
@@ -59,12 +59,13 @@ function history(back){
  $('#sizePanel').hidden=true;
  let a=back?undo:redo,b=back?redo:undo;if(!a.length)return;
  const state=a.pop();b.push(snapshot());const different=state.D.title!==D.title;
- D=state.D;active=state.active;sel=null;first=null;preview=null;drag=null;
+ D=state.D;active=state.active;currentCloud=state.currentCloud||null;sel=null;first=null;preview=null;drag=null;
  if(!L(drawing)||!L(drawing).p.length)drawing=null;
  if(different||!!D.geo!==!!b.at(-1).D.geo||JSON.stringify(D.map)!==JSON.stringify(b.at(-1).D.map)){tab='layers';tool='select';drawing=null;fit()}
  persist();render()
 }
 function switchDoc(next){
+ currentCloud=null;
  boxing=false;
  change(()=>{D=next;active=D.lines[0]?.id;sel=null;drawing=null;first=null;preview=null;tool=has()?'select':'line';tab='layers';fit();closePanel()});
 }
