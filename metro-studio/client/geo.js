@@ -83,6 +83,7 @@ function swapMode(geo,reflow=false){
  let estimated=false;
  change(()=>{
   let r=mapBounds(false),f=Math.min(908/Math.max(1,r.w),502/Math.max(1,r.h),5);
+  const previous=D.lines.map(l=>l.p.map(v=>v.s?{s:v.s}:{x:v.x,y:v.y}));
   const occupied=[],fresh=new Set(pts.filter(p=>!p.alt));
   for(const p of pts){
    let old=positionOf(p),dest=p.alt;
@@ -113,11 +114,26 @@ function swapMode(geo,reflow=false){
    }
   }
   for(const l of D.lines){
- if(!l.other)continue;
+
+ if(reflow)continue;
+ const current=previous[D.lines.indexOf(l)],prior=l.other;
  const seq=a=>a.filter(v=>v.s).map(v=>v.s).join(',');
- if(seq(l.p)!==seq(l.other)){delete l.other;continue}
- const current=l.p.map(v=>v.s?{s:v.s}:{x:v.alt?.x??v.x,y:v.alt?.y??v.y});
- l.p=l.other;l.other=current;[l.radius,l.otherRadius]=[l.otherRadius??l.radius,l.radius]
+ if(prior&&seq(current)===seq(prior))l.p=prior;
+ else if(prior||(!geo&&had)){
+  const stops=current.filter(v=>v.s),out=[];
+  for(let k=0;k<stops.length;k++){
+   const u=stops[k],v=stops[k+1]||(l.closed?stops[0]:null);out.push(u);
+   if(!v)continue;
+   const seg=prior&&trackPart(prior,{a:u.s,b:v.s});
+   if(seg&&!seg.points.slice(1,-1).some(q=>q.s))out.push(...seg.points.slice(1,-1));
+   else if(!geo){
+    const a=pt(u),b=pt(v),dx=Math.abs(a.x-b.x),dy=Math.abs(a.y-b.y);
+    if(Math.min(dx,dy,Math.abs(dx-dy))>1)out.push(...route(a,b,true).slice(0,1))
+   }
+  }
+  if(stops.length>=2)l.p=out
+ }
+ l.other=current;[l.radius,l.otherRadius]=[l.otherRadius??l.radius,l.radius]
  }
  D.geo=geo;g.estimated=estimated||g.estimated;boxing=false;setTool('select');fit()
  });
