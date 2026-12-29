@@ -42,7 +42,7 @@ function dateTime(t){return new Date(t).toLocaleString('zh-CN',{year:'numeric',m
 function slot(v,vip){return vip?'版本 '+v.seq:'槽位 '+((v.seq-1)%3+1)}
 const cloudBtn=$('#cloudBtn');
 function rememberCloud(token,name){
- authToken=token;account=name;
+ const changedToken=authToken!==token;authToken=token;account=name;if(changedToken)refreshMapKey();
  try{if(token)sessionStorage.setItem('metro-session',token);else sessionStorage.removeItem('metro-session')}catch{}
  cloudBtn.innerHTML=icon('CloudCheck',18)+'<span>'+(name?'云端工程':'登录 / 注册')+'</span>';
  cloudBtn.title=name?name+' · 云端工程 (Ctrl Shift S)':'登录 / 注册'
