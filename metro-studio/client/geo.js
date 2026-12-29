@@ -32,44 +32,57 @@ function geoUI(){
  view.classList.toggle('geo',!!D.geo);
  $('#geoTools').hidden=$('#credit').hidden=!D.geo;
  $('#geoTools').innerHTML=btn('mapSettings',esc(g.place.slice(0,8))+' · 底图','MapPin')+btn('box',boxing?'取消框选':'框选范围','SquareDashed',boxing?'on':'')+btn('size','尺寸','SlidersHorizontal')+(g.frame?ib('clearBox','X','清除范围'):'');
- $('#credit').innerHTML='<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>'+(g.source==='topo'?' · <a id="terrainInfo" href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener">Mapzen 高程</a>':'');
+ $('#credit').innerHTML=isCN(g.source)?'<a href="https://www.tianditu.gov.cn/" target="_blank" rel="noopener">© 天地图 · 国家地理信息公共服务平台</a>':'<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>'+(g.source==='topo'?' · <a id="terrainInfo" href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener">Mapzen 高程</a>':'');
  if(boxing)paper.setAttribute('class','box');
  if(D.geo&&tool==='line'&&!drawing&&L())$('#context').innerHTML=chip(L())+'<span>点击地图布站 · 拖空白处平移</span>'+btn('finish','完成','','primary')
 }
 function tiles(){
  const boxEl=$('#tiles');clearTimeout(tileJob);if(!D.geo||mapState().source!=='topo'){terrainRun++;$('#terrain')?.remove();terrainReady=null;terrainView=null}
  if(!D.geo){$('#frame').hidden=true;boxEl.replaceChildren();$('#mapStatus').hidden=true;return}
- const g=mapState(),z=clamp(Math.round(g.z+Math.log2(unit())+(D.sizing?.tiles==='normal'?0:D.sizing?.tiles==='large'?-.45:.35)),2,19),n=2**z,c=merc(g.lon,g.lat,g.z),sz=unit()*2**(g.z-z)*256;
+ const g=mapState(),cn=isCN(g.source),z=clamp(Math.round(g.z+Math.log2(unit())+(D.sizing?.tiles==='normal'?0:D.sizing?.tiles==='large'?-.45:.35)),2,cn?(g.source==='ter'?14:18):19),n=2**z,c=merc(g.lon,g.lat,g.z),sz=unit()*2**(g.z-z)*256;
  const origin=screen({x:540-c.x,y:325-c.y});
  boxEl.style.opacity=g.opacity/100;boxEl.style.filter=g.source==='gray'?'grayscale(1)':'none';
- for(let img of [...boxEl.children]){
-   if(img.id==='terrain')continue;if(+img.dataset.z!==z){img.remove();continue}
-   place(img,+img.dataset.x,+img.dataset.y)
- }
- function place(img,x,y){
-  img.style.cssText='left:'+(origin.x+x*sz)+'px;top:'+(origin.y+y*sz)+'px;width:'+(sz+.45)+'px;height:'+(sz+.45)+'px'
- }
+ paintTiles(boxEl,g,origin,z,n,sz,cn);
  const r=g.frame;
  const frame=$('#frame');
  if(r){const a=screen(r);frame.style.cssText='pointer-events:none;position:absolute;border:1.5px dashed #2666ef;box-shadow:0 0 0 9999px #17314922;left:'+a.x+'px;top:'+a.y+'px;width:'+r.w*unit()+'px;height:'+r.h*unit()+'px'}
  frame.hidden=!r;
- if(g.source==='topo')moveTerrain(g,origin);tileJob=setTimeout(()=>{
-  let need=new Set(),status=$('#mapStatus');status.hidden=true;
-  if(sz<95){status.hidden=false;status.textContent='请放大查看地图';return}
-  for(let x=Math.max(0,Math.floor(-origin.x/sz));x<Math.min(n,(W-origin.x)/sz);x++){
-   for(let y=Math.max(0,Math.floor(-origin.y/sz));y<Math.min(n,(H-origin.y)/sz);y++){
-    let id='t'+z+'-'+x+'-'+y;need.add(id);
-    let img=document.getElementById(id);
-    if(!img){
-     img=new Image();img.crossOrigin='anonymous';img.referrerPolicy='strict-origin-when-cross-origin';img.id=id;Object.assign(img.dataset,{x,y,z});
-     img.onerror=()=>{if(img.isConnected){status.textContent='在线底图加载失败，请检查网络，或导入图片底图';status.hidden=false;img.remove()}};
-     img.src='https://tile.openstreetmap.org/'+z+'/'+x+'/'+y+'.png';boxEl.append(img)
-    }
-    place(img,x,y)
-   }
-  }
-  for(let img of [...boxEl.children])if(img.id!=='terrain'&&!need.has(img.id))img.remove();
- },165)
+ if(g.source==='topo')moveTerrain(g,origin);
+}
+const streetCache=new Map();
+const isCN=s=>['vec','img','ter'].includes(s);
+function browserKey(){try{return localStorage.getItem('tdtBrowserKey')||''}catch{return ''}}
+function visibleTiles(origin,sz,n,pad=0){
+ const list=[];
+ for(let x=Math.max(0,Math.floor((-origin.x-pad)/sz));x<Math.min(n,(W+pad-origin.x)/sz);x++)
+ for(let y=Math.max(0,Math.floor((-origin.y-pad)/sz));y<Math.min(n,(H+pad-origin.y)/sz);y++){
+ const dx=origin.x+(x+.5)*sz-W/2,dy=origin.y+(y+.5)*sz-H/2;
+ list.push({x,y,d:dx*dx+dy*dy,outer:Math.abs(dx)>(W+sz)/2||Math.abs(dy)>(H+sz)/2})}
+ return list.sort((a,b)=>a.d-b.d)
+}
+function paintTiles(boxEl,g,origin,z,n,sz,cn){
+ const status=$('#mapStatus'),key=cn?browserKey():'';
+ status.hidden=true;
+ if(cn&&!key){status.hidden=false;status.textContent='请在底图设置中填写天地图浏览器密钥';return}
+ if(sz<95){status.hidden=false;status.textContent='请放大查看地图';return}
+ const layers=cn?[g.source,{vec:'cva',img:'cia',ter:'cta'}[g.source]]:['osm'],need=new Set();
+ const visible=visibleTiles(origin,sz,n);
+ for(const {x,y} of visible)for(const [rank,type] of layers.entries()){
+ const id=[type,z,x,y].join('-');need.add(id);
+ let img=streetCache.get(id);
+ if(!img){
+ img=new Image();img.id=id;img.decoding='async';img.fetchPriority=need.size<=6?'high':'auto';
+ if(!cn)img.crossOrigin='anonymous';
+ img.referrerPolicy='strict-origin-when-cross-origin';
+ img.onerror=()=>{streetCache.delete(id);if(img.isConnected){img.remove();status.hidden=false;status.textContent=cn?'天地图加载失败，请核对密钥、域名授权与网络':'街道底图加载失败，请检查网络'}};
+ img.src=cn?'https://t'+((x+y)%4)+'.tianditu.gov.cn/'+type+'_w/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER='+type+'&STYLE=default&TILEMATRIXSET=w&FORMAT=tiles&TILEMATRIX='+z+'&TILEROW='+y+'&TILECOL='+x+'&tk='+encodeURIComponent(key):'https://tile.openstreetmap.org/'+z+'/'+x+'/'+y+'.png'
+ }
+ streetCache.delete(id);streetCache.set(id,img);
+ if(!img.isConnected)boxEl.append(img);
+ img.style.cssText='left:'+(origin.x+x*sz)+'px;top:'+(origin.y+y*sz)+'px;width:'+(sz+.45)+'px;height:'+(sz+.45)+'px;z-index:'+rank
+ }
+ for(const img of boxEl.querySelectorAll('img'))if(!need.has(img.id))img.remove();
+ while(streetCache.size>Math.max(120,need.size))streetCache.delete(streetCache.keys().next().value)
 }
 function allPoints(){
  return [...Object.values(D.stations),...D.lines.flatMap(m=>m.p.filter(p=>!p.s)),...D.texts]
@@ -170,7 +183,7 @@ function boxEnd(e){
 const cities={'桂林':[110.295,25.275],'南宁':[108.366,22.817],'柳州':[109.415,24.325],'北京':[116.397,39.905],'广州':[113.264,23.13],'深圳':[114.058,22.543],'上海':[121.474,31.23],'杭州':[120.16,30.27],'成都':[104.066,30.572],'重庆':[106.55,29.56],'武汉':[114.305,30.59],'香港':[114.17,22.316],'南京':[118.797,32.06],'西安':[108.94,34.265],'长沙':[112.94,28.23]};
 function mapOptions(){
  const g=mapState();
- dialog('在线底图','<div class="fields"><label class="field">搜索城市或输入经度,纬度<input id="city" placeholder="桂林 或 110.295,25.275"></label>'+btn('lookup','查找','','outline','style="margin-top:25px"')+'</div><div id="searchResults"></div><div class="buttons">'+Object.keys(cities).slice(0,6).map(n=>btn('city',n,'','','data-city="'+n+'"')).join('')+'</div>'+pick('地图样式','source',g.source,{osm:'OpenStreetMap · 标准街道',gray:'OpenStreetMap · 浅灰街道',topo:'户外地形 · 等高线与街道'})+field('底图不透明度 (%)','opacity',g.opacity,'number',10,100)+hint('选择城市会将当前线网套入该城市，站位须手动校准。只调整地图样式不会移动站点。')+'<small>城市检索 · <a target="_blank" href="https://open-meteo.com/">Open-Meteo</a> / GeoNames</small>'+'<label class="field">查看范围<select id="mapScale"><option value="0">保持当前比例尺</option><option value="100">约 1 厘米代表 100 米</option><option value="70">约 1 厘米代表 70 米</option></select></label>'+hint('比例按浏览器标准厘米估算，以图上标尺为准。地形仅供规划参考。')+foot('应用底图'));
+ dialog('在线底图','<div class="fields"><label class="field">搜索城市或输入经度,纬度<input id="city" placeholder="桂林 或 110.295,25.275"></label>'+btn('lookup','查找','','outline','style="margin-top:25px"')+'</div><div id="searchResults"></div><div class="buttons">'+Object.keys(cities).slice(0,6).map(n=>btn('city',n,'','','data-city="'+n+'"')).join('')+'</div>'+pick('地图样式','source',g.source,{osm:'OpenStreetMap · 标准街道',gray:'OpenStreetMap · 浅灰街道',topo:'户外地形 · 等高线与街道',vec:'天地图 · 矢量街道',img:'天地图 · 卫星影像',ter:'天地图 · 地形'})+'<div id="cnSetup" hidden><label class="field">天地图浏览器端密钥<input id="tdtKey" type="password" autocomplete="off"></label><small>密钥仅保存在本浏览器，不随工程上传。<a target="_blank" rel="noopener" href="https://lbs.tianditu.gov.cn/">申请密钥</a> · <a target="_blank" rel="noopener" href="https://bzdt.ch.mnr.gov.cn/">自然资源部标准地图</a>。仅供在线参考，发布请核对审图要求。</small></div>'+field('底图不透明度 (%)','opacity',g.opacity,'number',10,100)+hint('选择城市会将当前线网套入该城市，站位须手动校准。只调整地图样式不会移动站点。')+'<small>城市检索 · <a target="_blank" href="https://open-meteo.com/">Open-Meteo</a> / GeoNames</small>'+'<label class="field">查看范围<select id="mapScale"><option value="0">保持当前比例尺</option><option value="100">约 1 厘米代表 100 米</option><option value="70">约 1 厘米代表 70 米</option></select></label>'+hint('比例按浏览器标准厘米估算，以图上标尺为准。地形仅供规划参考。')+foot('应用底图'));
  let place=null;
  function select(n,lon,lat){place={place:n,lon,lat};$('#city').value=n;$('#searchResults').textContent='已选　'+n+'　'+lon.toFixed(4)+', '+lat.toFixed(4)}
  modal.querySelectorAll('[data-city]').forEach(b=>b.onclick=()=>select(b.dataset.city,...cities[b.dataset.city]));
@@ -189,10 +202,15 @@ function mapOptions(){
  }
  $('#city').oninput=()=>{place=null};
  $('#city').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();lookup()}};
+ const sourceMenu=modal.querySelector('[data-field=source]');
+ $('#tdtKey').value=browserKey();sourceMenu.onchange=()=>$('#cnSetup').hidden=!isCN(sourceMenu.value);sourceMenu.onchange();
  modal.querySelector('[data-a=lookup]').onclick=lookup;
  $('#accept').onclick=async()=>{
   if($('#city').value.trim()&&!place){await lookup();if(!place)return}
   const source=modal.querySelector('[data-field=source]').value,opacity=clamp(Number(modal.querySelector('[data-field=opacity]').value),10,100);
+  const tk=$('#tdtKey').value.trim();
+  if(isCN(source)&&!tk){$('#tdtKey').focus();return}
+  if(browserKey()!==tk){try{localStorage.setItem('tdtBrowserKey',tk)}catch{return show('请允许本地存储')}streetCache.clear();$('#tiles').replaceChildren()}
   modal.close();change(()=>{
    Object.assign(g,{source,opacity});
    if(place){Object.assign(g,place,{z:12,frame:null,estimated:!!has()});fit()}
@@ -283,11 +301,11 @@ document.addEventListener('pointerdown',e=>{if(!e.target.closest('#sizePanel,[da
 const terrainCache=new Map();
 let terrainRun=0,terrainReady;
 function maxZoom(){return D.geo?Math.max(1,2**(20-mapState().z)/base):32}
-function terrainTile(z,x,y){
+function terrainTile(z,x,y,outer){
  const k=z+'/'+x+'/'+y;
  if(!terrainCache.has(k)){
   const img=new Image();img.crossOrigin='anonymous';
-  img.src='https://s3.amazonaws.com/elevation-tiles-prod/terrarium/'+k+'.png';
+  img.fetchPriority=outer?'low':'auto';img.src='https://s3.amazonaws.com/elevation-tiles-prod/terrarium/'+k+'.png';
   terrainCache.set(k,img.decode().then(()=>img).catch(()=>{terrainCache.delete(k);return null}));
   if(terrainCache.size>96)terrainCache.delete(terrainCache.keys().next().value)
  }
@@ -295,50 +313,49 @@ function terrainTile(z,x,y){
 }
 
 let terrainView=null;
-function alignTerrain(cv,v){
- const ratio=v.u/cv.u;
- cv.tx=v.x-cv.ox*ratio;cv.ty=v.y-cv.oy*ratio;cv.ratio=ratio;
- cv.style.transformOrigin='0 0';cv.style.transform='translate3d('+cv.tx+'px,'+cv.ty+'px,0) scale('+ratio+')';
- return ratio===1&&cv.tx<=-64&&cv.ty<=-64&&cv.tx+cv.width>=W+64&&cv.ty+cv.height>=H+64
-}
+const contours=new Map();
 function moveTerrain(g,origin){
- const key=[g.lon,g.lat,g.z].join(',');
- if(terrainView?.key!==key){terrainRun++;terrainReady=null;$('#terrain')?.remove()}
- terrainView={x:origin.x,y:origin.y,u:unit(),key};
- const cv=$('#terrain');
- if(cv&&alignTerrain(cv,terrainView))return;
- if(terrainReady)return;
- const run=terrainRun,view=terrainView;
- terrainReady=drawTerrain(run,g,{x:view.x+256,y:view.y+256},view).finally(()=>{
-  if(run!==terrainRun)return;
-  terrainReady=null;
-  if(terrainView!==view)moveTerrain(mapState(),terrainView)
- })
-}
-async function drawTerrain(run,g,origin,snapshot){
  const level=g.z+Math.log2(unit()),z=clamp(Math.floor(level),2,14),sz=256*2**(level-z);
  const step=level>=15?10:level>=13?20:level>=11?50:level>=9?100:250;
- const w=Math.ceil(W)+512,h=Math.ceil(H)+512,startX=Math.floor(-origin.x/sz),startY=Math.floor(-origin.y/sz);
- const cols=Math.ceil((w-origin.x)/sz)-startX,rows=Math.ceil((h-origin.y)/sz)-startY;
- if(cols*rows>100||cols<1||rows<1)return;
- const raw=document.createElement('canvas');raw.width=256*cols;raw.height=256*rows;
- const rc=raw.getContext('2d'),jobs=[];
- for(let i=0;i<cols;i++)for(let j=0;j<rows;j++)jobs.push(terrainTile(z,startX+i,startY+j).then(img=>{if(img)rc.drawImage(img,i*256,j*256);return !!img}));
- const success=await Promise.all(jobs);if(run!==terrainRun)return;
- if(success.includes(false)){const status=$('#mapStatus');status.hidden=false;status.textContent='部分高程数据未加载，仅显示可用区域'}
+ const size=level>=16?768:384;
+ let layer=$('#terrain');
+ if(!layer){layer=document.createElement('div');layer.id='terrain';layer.style.cssText='position:absolute;inset:0;pointer-events:none;z-index:2';$('#tiles').append(layer)}
+ const need=new Set(),jobs=[];
+ if($('#terrainInfo'))$('#terrainInfo').textContent='等高距 '+step+' m · Mapzen';
+ for(const {x,y,outer} of visibleTiles(origin,sz,2**z,96)){
+ const id=[z,x,y,step,size].join('_');need.add(id);
+ let cv=contours.get(id);
+ if(!cv){
+ cv=document.createElement('canvas');cv.dataset.tile=id;
+ cv.ready=terrainTile(z,x,y,outer).then(async img=>{
+ if(!img){contours.delete(id);cv.remove();return false}
+ await new Promise(r=>setTimeout(r,0));renderContour(cv,img,size,step);return true
+ });
+ }
+ contours.delete(id);contours.set(id,cv);
+ if(!cv.isConnected)layer.append(cv);
+ cv.style.cssText='position:absolute;left:'+(origin.x+x*sz)+'px;top:'+(origin.y+y*sz)+'px;width:'+(sz+.4)+'px;height:'+(sz+.4)+'px';
+ if(!outer)jobs.push(cv.ready)
+ }
+ for(const cv of [...layer.children])if(!need.has(cv.dataset.tile))cv.remove();
+ while(contours.size>Math.max(40,need.size))contours.delete(contours.keys().next().value);
+ terrainReady=Promise.all(jobs).then(ok=>{if(ok.includes(false)&&layer.isConnected){$('#mapStatus').hidden=false;$('#mapStatus').textContent='部分等高线暂未加载，移动地图可重试'}return !ok.includes(false)})
+}
+function renderContour(cv,img,sz,step){
+ const raw=document.createElement('canvas');raw.width=raw.height=256;
+ const rc=raw.getContext('2d');rc.drawImage(img,0,0);
+ const w=sz,h=sz;cv.width=w;cv.height=h;
  const data=rc.getImageData(0,0,raw.width,raw.height).data;
- const cv=document.createElement('canvas');cv.width=w;cv.height=h;cv.id='terrain';
- cv.style.cssText='position:absolute;inset:0;pointer-events:none;z-index:1';
  const ctx=cv.getContext('2d'),im=ctx.createImageData(w,h),dst=im.data;
  const heights=new Float32Array(data.length/4);
  for(let i=0;i<heights.length;i++)heights[i]=data[i*4+3]?data[i*4]*256+data[i*4+1]+data[i*4+2]/256-32768:NaN;
  const prev=new Float32Array(w).fill(NaN);
  for(let y=0;y<h;y++){
-  const v=(y+.5-origin.y)*256/sz-startY*256-.5,j=Math.floor(v),b=v-j;
+  const v=clamp((y+.5)*256/sz-.5,0,254.999),j=Math.floor(v),b=v-j;
   if(j<0||j>=raw.height-1)continue;
   let left=NaN;
   for(let x=0;x<w;x++){
-   const u=(x+.5-origin.x)*256/sz-startX*256-.5,i=Math.floor(u),a=u-i;
+   const u=clamp((x+.5)*256/sz-.5,0,254.999),i=Math.floor(u),a=u-i;
    if(i<0||i>=raw.width-1)continue;
    const k=j*raw.width+i,m=k+raw.width;
    const alt=(heights[k]*(1-a)+heights[k+1]*a)*(1-b)+(heights[m]*(1-a)+heights[m+1]*a)*b;
@@ -353,7 +370,4 @@ async function drawTerrain(run,g,origin,snapshot){
    left=alt
   }
  }
- ctx.putImageData(im,0,0);Object.assign(cv,{ox:origin.x,oy:origin.y,u:snapshot.u});alignTerrain(cv,terrainView);$('#terrain')?.remove();$('#tiles').append(cv);
- if($('#terrainInfo'))$('#terrainInfo').textContent='等高距 '+step+' m · Mapzen'
-}
-
+ ctx.putImageData(im,0,0);}
