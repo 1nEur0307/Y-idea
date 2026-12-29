@@ -39,7 +39,7 @@ function saved(ok,msg){$('#saved').innerHTML=icon(ok?'CloudCheck':'Clock3',17)+e
 function persist(sync=false){if(sync)planCloud();
  changed++;const rev=changed;saved(false,'保存中');
  if(!db){saved(false,'请导出备份');return}
- try{const t=db.transaction('draft','readwrite');t.objectStore('draft').put({D,active,currentCloud,cloudDirty},'recent');t.oncomplete=()=>{if(rev===changed)saved(true,cloudDirty?'本机已存 · 待同步':currentCloud&&authToken?'本机与云端已存':'已保存到本机')};t.onabort=()=>saved(false,'请导出备份')}
+ try{const t=db.transaction('draft','readwrite');t.objectStore('draft').put({D,active,currentCloud,cloudDirty,cloudDue},'recent');t.oncomplete=()=>{if(rev===changed)saved(true,cloudDirty?'本机已存 · 待同步':currentCloud&&authToken?'本机与云端已存':'已保存到本机')};t.onabort=()=>saved(false,'请导出备份')}
  catch{saved(false,'请导出备份')}
 }
 function restore(){
@@ -48,7 +48,7 @@ function restore(){
  r.onerror=()=>{saved(false,'请导出备份');if(!changed&&!modal.open)examples(true)};
  r.onsuccess=()=>{db=r.result;const q=db.transaction('draft').objectStore('draft').get('recent');
  q.onsuccess=()=>{if(changed){persist();return}
- if(!q.result){if(!modal.open)examples(true);return}try{if(q.result){D=loadDoc(q.result.D);currentCloud=q.result.currentCloud||null;cloudContext.link=currentCloud;if(q.result.cloudDirty)planCloud();active=L(q.result.active)?.id||D.lines[0]?.id;fit();render()}saved(true,'已保存到本机')}catch{saved(false,'请导出备份')}}}
+ if(!q.result){if(!modal.open)examples(true);return}try{if(q.result){D=loadDoc(q.result.D);currentCloud=q.result.currentCloud||null;cloudContext.link=currentCloud;if(q.result.cloudDirty)planCloud(q.result.cloudDue||undefined);active=L(q.result.active)?.id||D.lines[0]?.id;fit();render()}saved(true,'已保存到本机')}catch{saved(false,'请导出备份')}}}
 }
 const snapshot=()=>({D:clone(D),active,currentCloud,cloudContext});
 function commit(old){syncPairs();

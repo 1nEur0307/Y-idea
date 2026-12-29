@@ -2,13 +2,16 @@
 let currentCloud=null,account=null,authToken='',cloudBusy=false;
 try{authToken=sessionStorage.getItem('metro-session')||''}catch{}
 let cloudContext={},autoTimer,cloudDirty=false,queue=Promise.resolve(),pending=0;
-function planCloud(){
+let cloudDue=0;
+function planCloud(due=Date.now()+60000){
  clearTimeout(autoTimer);cloudContext.latest=null;
  if(!authToken||currentCloud&&currentCloud.name!==account&&account!=='已登录')return;
- cloudDirty=true;autoTimer=setTimeout(autoCloud,8000)
+ cloudDirty=true;cloudDue=due;autoTimer=setTimeout(autoCloud,Math.max(0,due-Date.now()))
 }
 function autoCloud(){
- if(!cloudDirty||!authToken)return;
+ if(!cloudDirty||!authToken||pending&&cloudContext.latest)return;
+ clearTimeout(autoTimer);
+ if(Date.now()<cloudDue){autoTimer=setTimeout(autoCloud,cloudDue-Date.now());return}
  if(modal.open||drag||cloudBusy){autoTimer=setTimeout(autoCloud,1500);return}
  quickSave(true)
 }
@@ -64,8 +67,9 @@ function authForm(register=false){
  dialog('轨绘账号','<div class="buttons" id="authTabs"><button id="loginTab" class="'+(register?'':'on')+'">登录</button><button id="registerTab" class="'+(register?'on':'')+'">注册</button></div><form id="authForm">'+
  '<label class="field">用户名<input name="username" required minlength="2" maxlength="24" autocomplete="username" placeholder="2–24 个字符，支持中文"></label>'+
  '<label class="field">密码<input type="password" name="password" required minlength="10" maxlength="128" autocomplete="'+(register?'new-password':'current-password')+'"></label>'+
- (register?'<p class="hint">10–128 位，同时包含大写字母、小写字母、数字和特殊字符。无需邮箱，请妥善保管密码，目前无法自助找回。</p>':'')+
- '<div id="cloudError" role="alert"></div><button class="primary full">'+label+'</button></form>'+hint('登录后编辑会自动同步。普通账号可存 10 个工程，每个保留最近 3 次保存。游客仍可使用本机草稿。'));
+ (register?'<p class="hint">10–128 位，同时包含大写字母、小写字母、数字和特殊字符。无需邮箱，请妥善保管密码，未绑定邮箱无法自助找回。</p>':'')+
+ '<div id="cloudError" role="alert"></div><button class="primary full">'+label+'</button></form><button id="mailBtn" hidden class="link">忘记密码？</button>'+hint('登录后编辑会自动同步。普通账号可存 10 个工程，每个保留最近 3 次保存。游客仍可使用本机草稿。'));
+ if(!register)mailButton(false);
  $('#loginTab').onclick=()=>authForm(false);$('#registerTab').onclick=()=>authForm(true);
  const form=$('#authForm');form.username.focus();
  form.onsubmit=e=>{e.preventDefault();cloudRun(async()=>{
@@ -79,11 +83,11 @@ async function cloudList(){
  const entry=link&&link.revision===currentCloud.revision?link:null;
  const full=!vip&&projects.length>=10;
  const rows=projects.map((p,i)=>'<div class="cloudRow"><div><b>'+esc(p.title)+'</b><small>'+dateTime(p.updated)+' · '+slot(p,vip)+' · '+Math.ceil(p.bytes/1024)+' KB</small></div><button class="link" data-history="'+i+'">历史</button><button data-open="'+i+'" class="link">打开</button><button data-remove="'+i+'" class="danger" title="删除云端工程">'+icon('Trash2',16)+'</button></div>').join('');
- dialog('云端工程','<div id="cloudTop" class="row">'+icon('CloudCheck',18)+'<b>'+esc(name)+'</b><span class="space"></span>'+projects.length+(vip?' · VIP 不限量':' / 10')+'<button id="logout" class="link">退出登录</button></div>'+
+ dialog('云端工程','<div id="cloudTop" class="row">'+icon('CloudCheck',18)+'<b>'+esc(name)+'</b><span class="space"></span>'+projects.length+(vip?' · VIP 不限量':' / 10')+'<button id="mailBtn" hidden class="link">绑定邮箱</button><button id="logout" class="link">退出登录</button></div>'+
  '<div class="cloudSave"><label class="field">当前工程名称<input id="cloudTitle" maxlength="80" value="'+esc(D.title)+'"></label><div class="buttons">'+
  (entry?'<button id="overwrite" class="primary">更新此工程</button>':'')+
  '<button id="newCloud" class="'+(entry?'':'primary')+'" '+(full?'disabled':'')+'>'+(entry||link?'另存为新工程':'保存到云端')+'</button></div><small>'+
- (full?'名额已满。可更新已打开的工程或删除不再需要的工程。':link&&!entry?'云端已有更新，请重新打开或另存为新工程。':'编辑停顿 8 秒后自动同步，Ctrl S 立即保存。每次最多 16 MiB。'+(vip?'保留全部版本。':'最近 3 次保存循环覆盖。')+'')+'</small></div>'+
+ (full?'名额已满。可更新已打开的工程或删除不再需要的工程。':link&&!entry?'云端已有更新，请重新打开或另存为新工程。':'编辑停顿 60 秒后自动同步，Ctrl S 立即保存。每次最多 16 MiB。'+(vip?'保留全部版本。':'最近 3 次保存循环覆盖。')+'')+'</small></div>'+
  '<div id="cloudError" role="alert"></div><div id="cloudRows">'+(rows||hint('还没有云端工程。保存后可在其他设备登录并打开。'))+'</div>');
  $('#newCloud').onclick=()=>save(null);
  if(entry)$('#overwrite').onclick=()=>save(entry);
@@ -125,6 +129,7 @@ async function cloudList(){
  if(currentCloud?.id===p.id){linkCloud(null)}await cloudList()
  }))
  };
+ mailButton(true);
  $('#logout').onclick=()=>{
  dialog('退出登录',hint('未保存到云端的修改只在本机。共用设备建议勾选清除本机草稿。')+'<label class="row"><input type="checkbox" id="wipe" checked> 同时清除本机草稿和撤销记录</label><div id="cloudError" role="alert"></div>'+foot('退出登录'));
  $('#accept').onclick=()=>cloudRun(async()=>{
@@ -140,4 +145,31 @@ function cloudHome(){
 }
 cloudBtn.onclick=cloudHome;
 rememberCloud(authToken,authToken?'已登录':null);
+
+async function mailButton(bind){
+ const btn=$('#mailBtn');if(!btn)return;
+ try{if(!(await cloudRequest('features')).email)return}catch{return}
+ btn.hidden=false;btn.onclick=()=>mailForm(bind)
+}
+function mailForm(bind){
+ const label=bind?'绑定或更换邮箱':'找回密码';
+ dialog(label,'<form id="mailForm">'+(bind?'':'<label class="field">用户名<input required name="username" autocomplete="username"></label>')+
+ '<label class="field">邮箱<input type="email" required name="email" autocomplete="email"></label>'+
+ '<label class="field" id="passField">'+(bind?'当前密码':'新密码')+'<input required type="password" name="password" autocomplete="'+(bind?'current-password':'new-password')+'"></label>'+
+ '<label class="field" id="codeField">邮件验证码<input name="code" autocomplete="one-time-code"></label><p class="hint" id="mailHint">仅用于验证和找回账号。邮件由 Resend 发送。</p><div id="cloudError" role="alert"></div><button class="primary full">发送验证码</button></form>');
+ const f=$('#mailForm'),pass=$('#passField'),code=$('#codeField');
+ let finish=false;
+ function refresh(){
+  pass.style.display=bind!==finish?'':'none';f.password.disabled=bind===finish;
+  code.style.display=finish?'':'none';f.code.required=finish
+ }
+ refresh();
+ f.onsubmit=e=>{e.preventDefault();cloudRun(async()=>{
+  await cloudRequest((bind?'bind':'reset')+(finish?'Confirm':'Send'),{name:f.username?.value,email:f.email.value,password:f.password.value,code:f.code.value});
+  if(finish){modal.close();show(bind?'邮箱已验证并绑定':'重置成功，请重新登录');if(!bind)authForm();return}
+  finish=true;f.password.value='';f.email.readOnly=true;if(!bind)f.username.readOnly=true;refresh();
+  $('#mailHint').textContent=bind?'请在 10 分钟内粘贴邮件验证码。':'如账号与邮箱匹配，将收到有效期 10 分钟的验证码。新密码需 10–128 位并包含大小写字母、数字和特殊字符。';
+  f.querySelector('button').textContent=bind?'确认绑定':'重置密码'
+ })}
+}
 

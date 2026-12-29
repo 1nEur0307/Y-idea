@@ -1,3 +1,52 @@
+function validPassword(p){return !(typeof p!=='string'||p.length<10||p.length>128||!/[a-z]/.test(p)||!/[A-Z]/.test(p)||!/[0-9]/.test(p)||!/[\p{P}\p{S}]/u.test(p))}
+async function recovery(op,input,req,env,sql,now){
+ const enabled=!!(env.RESEND_API_KEY&&env.MAIL_FROM);
+ if(op==='features')return json({email:enabled});
+ if(!enabled)return error('邮件服务尚未启用',503);
+ const bind=op.startsWith('bind'),finish=op.endsWith('Confirm');
+ const email=String(input.email||'').trim().toLowerCase();
+ if(email.length>254||!/^[-a-z0-9_+.]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(email))return error('请检查邮箱格式');
+ const login=String(input.name||'').normalize('NFKC').trim().toLowerCase();
+ const ip=req.headers.get('cf-connecting-ip')||'shared',window=Math.floor(now/600000);
+ for(const [k,limit] of [['ip'+ip,30],['email'+email,finish?10:4],...(!bind?[['login'+login,finish?10:4]]:[])]){
+  const key=await hash('mail:'+finish+':'+window+':'+k);
+  const count=await sql('INSERT INTO attempts VALUES (?,1,?) ON CONFLICT(bucket) DO UPDATE SET hits=hits+1 RETURNING hits',key,(window+1)*600000).first();
+  if(count.hits>limit)return error('操作频繁，请稍后重试',429)
+ }
+ const m=bind?await sql('SELECT members.* FROM members JOIN sessions ON members.id=sessions.owner WHERE sessions.digest=? AND sessions.expires>?',await hash(req.headers.get('X-Metro-Session')||''),now).first():
+ await sql('SELECT members.* FROM members JOIN recovery_email ON members.id=recovery_email.owner WHERE login=? AND email=?',login,email).first();
+ const invalid=()=>error('验证码无效或已过期');
+ if(!m)return bind?error('请重新登录',401):finish?invalid():json({ok:true});
+ const p=String(input.password||'');
+ if(!finish){
+  if(bind){
+   const secret=await env.BUCKET.get('auth/v1');
+   if(!secret||!same(await derive(p,m.salt,await secret.text()),m.verifier))return error('当前密码不正确')
+  }
+  const code=random().slice(0,24);
+  await sql('INSERT OR REPLACE INTO challenges VALUES (?,?,?,?,?)',m.id,bind?'bind':'reset',email,await hash(code),now+600000).run();
+  const purpose=bind?'绑定邮箱':'重置密码';
+  const res=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+env.RESEND_API_KEY,'Content-Type':'application/json'},body:JSON.stringify({from:env.MAIL_FROM,to:[email],subject:'轨绘 · '+purpose,text:'账号 '+m.display+' 正在申请'+purpose+'。请在 10 分钟内粘贴验证码：\n'+code+'\n请勿转发。如非本人操作，请忽略此邮件。'})});
+  if(!res.ok&&bind)return error('邮件发送失败，请稍后重试',503);
+  return json({ok:true})
+ }
+ if(!bind&&!validPassword(p))return error('密码需为 10–128 位，包含大小写字母、数字及特殊字符');
+ const args=[m.id,bind?'bind':'reset',email,await hash(String(input.code||'').trim()),now];
+ const where='owner=? AND kind=? AND email=? AND digest=? AND expires>?';
+ if(!await sql('SELECT owner FROM challenges WHERE '+where,...args).first())return invalid();
+ const guard=' EXISTS(SELECT 1 FROM challenges WHERE '+where+')';
+ const steps=[];
+ if(bind)steps.push(sql('INSERT OR REPLACE INTO recovery_email SELECT ?,? WHERE'+guard,m.id,email,...args));
+ else{
+  const secret=await env.BUCKET.get('auth/v1'),salt=random();
+  if(!secret)return error('服务暂不可用',503);
+  const verifier=await derive(p,salt,await secret.text());
+  steps.push(sql('UPDATE members SET verifier=?,salt=? WHERE id=? AND'+guard,verifier,salt,m.id,...args),sql('DELETE FROM sessions WHERE owner=? AND'+guard,m.id,...args))
+ }
+ steps.push(sql('DELETE FROM challenges WHERE '+where+' RETURNING owner',...args));
+ const result=await env.DB.batch(steps);
+ return result.at(-1).results.length?json({ok:true}):invalid()
+}
 const encoder=new TextEncoder();
 const hex=a=>Array.from(new Uint8Array(a),v=>v.toString(16).padStart(2,'0')).join('');
 const random=()=>hex(crypto.getRandomValues(new Uint8Array(32)));
@@ -20,6 +69,7 @@ async function api(req,env,url){
  if(encoder.encode(body).length>limit)return error('请求过大',413);
  let input;try{input=JSON.parse(body)}catch{return error('数据格式无效')}
  if(!input||typeof input!=='object')return error('请求无效');
+ if(['features','bindSend','bindConfirm','resetSend','resetConfirm'].includes(op))return recovery(op,input,req,env,sql,now);
  if(op==='register'||op==='login'){
   const display=typeof input.name==='string'?input.name.normalize('NFKC').trim():'',login=display.toLowerCase(),p=input.password;
   if(!/^[\p{L}\p{N}_-]{2,24}$/u.test(display))return error('用户名限 2–24 个字，支持中文、字母、数字、下划线和短横线');
