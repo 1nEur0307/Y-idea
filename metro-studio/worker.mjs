@@ -157,6 +157,21 @@ async function api(req,env,url){
 }
 export default {async fetch(req,env){
  const url=new URL(req.url);
+
+ if(url.pathname.startsWith('/tdt/')){
+  const match=/^\/tdt\/(vec|cva|img|cia|ter|cta)\/(\d{1,2})\/(\d{1,6})\/(\d{1,6})$/.exec(url.pathname);
+  if(!match||req.method!=='GET'||url.search||['cross-site','same-site'].includes(req.headers.get('Sec-Fetch-Site')))return error('无效请求',403);
+  const [,layer,z,x,y]=match;
+  if(+z<2||+z>(['ter','cta'].includes(layer)?14:18)||+x>=2**z||+y>=2**z)return error('超出范围',400);
+  if(!env.TIANDITU_KEY)return error('未配置地图服务',503);
+  try{
+   const host='https://t'+((+x + +y)%4)+'.tianditu.gov.cn/';
+   const res=await fetch(host+layer+'_w/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER='+layer+'&STYLE=default&TILEMATRIXSET=w&FORMAT=tiles&TILEMATRIX='+z+'&TILEROW='+y+'&TILECOL='+x+'&tk='+encodeURIComponent(env.TIANDITU_KEY),{redirect:'manual',signal:AbortSignal.timeout(12000)});
+   const mime=res.headers.get('content-type')||'';
+   if(!res.ok||!/^image\/(png|jpeg|webp|gif)/i.test(mime))return error('地图服务未返回图像 '+res.status,502);
+   return new Response(res.body,{headers:{'Content-Type':mime,'Cross-Origin-Resource-Policy':'same-origin','Cache-Control':res.headers.get('cache-control')||'private, max-age=300','X-Content-Type-Options':'nosniff'}})
+  }catch{return error('地图服务连接失败',504)}
+ }
  if(url.pathname.startsWith('/api/')){
   try{return await api(req,env,url)}catch{return error('云端服务暂时不可用，请保留本机草稿并重试',503)}
  }

@@ -63,7 +63,6 @@ function visibleTiles(origin,sz,n,pad=0){
 function paintTiles(boxEl,g,origin,z,n,sz,cn){
  const status=$('#mapStatus'),key=cn?browserKey():'';
  status.hidden=true;
- if(cn&&!key){status.hidden=false;status.textContent='请在底图设置中填写天地图浏览器密钥';return}
  if(sz<95){status.hidden=false;status.textContent='请放大查看地图';return}
  const layers=cn?[g.source,{vec:'cva',img:'cia',ter:'cta'}[g.source]]:['osm'],need=new Set();
  const visible=visibleTiles(origin,sz,n);
@@ -75,7 +74,7 @@ function paintTiles(boxEl,g,origin,z,n,sz,cn){
  if(!cn)img.crossOrigin='anonymous';
  img.referrerPolicy='strict-origin-when-cross-origin';
  img.onerror=()=>{streetCache.delete(id);if(img.isConnected){img.remove();status.hidden=false;status.textContent=cn?'天地图加载失败，请核对密钥、域名授权与网络':'街道底图加载失败，请检查网络'}};
- img.src=cn?'https://t'+((x+y)%4)+'.tianditu.gov.cn/'+type+'_w/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER='+type+'&STYLE=default&TILEMATRIXSET=w&FORMAT=tiles&TILEMATRIX='+z+'&TILEROW='+y+'&TILECOL='+x+'&tk='+encodeURIComponent(key):'https://tile.openstreetmap.org/'+z+'/'+x+'/'+y+'.png'
+ img.src=cn&&!key?'/tdt/'+type+'/'+z+'/'+x+'/'+y:cn?'https://t'+((x+y)%4)+'.tianditu.gov.cn/'+type+'_w/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER='+type+'&STYLE=default&TILEMATRIXSET=w&FORMAT=tiles&TILEMATRIX='+z+'&TILEROW='+y+'&TILECOL='+x+'&tk='+encodeURIComponent(key):'https://tile.openstreetmap.org/'+z+'/'+x+'/'+y+'.png'
  }
  streetCache.delete(id);streetCache.set(id,img);
  if(!img.isConnected)boxEl.append(img);
@@ -183,7 +182,7 @@ function boxEnd(e){
 const cities={'桂林':[110.295,25.275],'南宁':[108.366,22.817],'柳州':[109.415,24.325],'北京':[116.397,39.905],'广州':[113.264,23.13],'深圳':[114.058,22.543],'上海':[121.474,31.23],'杭州':[120.16,30.27],'成都':[104.066,30.572],'重庆':[106.55,29.56],'武汉':[114.305,30.59],'香港':[114.17,22.316],'南京':[118.797,32.06],'西安':[108.94,34.265],'长沙':[112.94,28.23]};
 function mapOptions(){
  const g=mapState();
- dialog('在线底图','<div class="fields"><label class="field">搜索城市或输入经度,纬度<input id="city" placeholder="桂林 或 110.295,25.275"></label>'+btn('lookup','查找','','outline','style="margin-top:25px"')+'</div><div id="searchResults"></div><div class="buttons">'+Object.keys(cities).slice(0,6).map(n=>btn('city',n,'','','data-city="'+n+'"')).join('')+'</div>'+pick('地图样式','source',g.source,{osm:'OpenStreetMap · 标准街道',gray:'OpenStreetMap · 浅灰街道',topo:'户外地形 · 等高线与街道',vec:'天地图 · 矢量街道',img:'天地图 · 卫星影像',ter:'天地图 · 地形'})+'<div id="cnSetup" hidden><label class="field">天地图浏览器端密钥<input id="tdtKey" type="password" autocomplete="off"></label><small>密钥仅保存在本浏览器，不随工程上传。<a target="_blank" rel="noopener" href="https://lbs.tianditu.gov.cn/">申请密钥</a> · <a target="_blank" rel="noopener" href="https://bzdt.ch.mnr.gov.cn/">自然资源部标准地图</a>。仅供在线参考，发布请核对审图要求。</small></div>'+field('底图不透明度 (%)','opacity',g.opacity,'number',10,100)+hint('选择城市会将当前线网套入该城市，站位须手动校准。只调整地图样式不会移动站点。')+'<small>城市检索 · <a target="_blank" href="https://open-meteo.com/">Open-Meteo</a> / GeoNames</small>'+'<label class="field">查看范围<select id="mapScale"><option value="0">保持当前比例尺</option><option value="100">约 1 厘米代表 100 米</option><option value="70">约 1 厘米代表 70 米</option></select></label>'+hint('比例按浏览器标准厘米估算，以图上标尺为准。地形仅供规划参考。')+foot('应用底图'));
+ dialog('在线底图','<div class="fields"><label class="field">搜索城市或输入经度,纬度<input id="city" placeholder="桂林 或 110.295,25.275"></label>'+btn('lookup','查找','','outline','style="margin-top:25px"')+'</div><div id="searchResults"></div><div class="buttons">'+Object.keys(cities).slice(0,6).map(n=>btn('city',n,'','','data-city="'+n+'"')).join('')+'</div>'+pick('地图样式','source',g.source,{osm:'OpenStreetMap · 标准街道',gray:'OpenStreetMap · 浅灰街道',topo:'户外地形 · 等高线与街道',vec:'天地图 · 矢量街道',img:'天地图 · 卫星影像',ter:'天地图 · 地形'})+'<div id="cnSetup" hidden><label class="field">自备浏览器密钥（可选）<input id="tdtKey" type="password" autocomplete="off"></label><small>留空使用站点服务。自备密钥仅保存在本浏览器。<a target="_blank" rel="noopener" href="https://lbs.tianditu.gov.cn/">申请密钥</a> · <a target="_blank" rel="noopener" href="https://bzdt.ch.mnr.gov.cn/">自然资源部标准地图</a>。仅供在线参考，发布请核对审图要求。</small></div>'+field('底图不透明度 (%)','opacity',g.opacity,'number',10,100)+hint('选择城市会将当前线网套入该城市，站位须手动校准。只调整地图样式不会移动站点。')+'<small>城市检索 · <a target="_blank" href="https://open-meteo.com/">Open-Meteo</a> / GeoNames</small>'+'<label class="field">查看范围<select id="mapScale"><option value="0">保持当前比例尺</option><option value="100">约 1 厘米代表 100 米</option><option value="70">约 1 厘米代表 70 米</option></select></label>'+hint('比例按浏览器标准厘米估算，以图上标尺为准。地形仅供规划参考。')+foot('应用底图'));
  let place=null;
  function select(n,lon,lat){place={place:n,lon,lat};$('#city').value=n;$('#searchResults').textContent='已选　'+n+'　'+lon.toFixed(4)+', '+lat.toFixed(4)}
  modal.querySelectorAll('[data-city]').forEach(b=>b.onclick=()=>select(b.dataset.city,...cities[b.dataset.city]));
@@ -209,7 +208,6 @@ function mapOptions(){
   if($('#city').value.trim()&&!place){await lookup();if(!place)return}
   const source=modal.querySelector('[data-field=source]').value,opacity=clamp(Number(modal.querySelector('[data-field=opacity]').value),10,100);
   const tk=$('#tdtKey').value.trim();
-  if(isCN(source)&&!tk){$('#tdtKey').focus();return}
   if(browserKey()!==tk){try{localStorage.setItem('tdtBrowserKey',tk)}catch{return show('请允许本地存储')}streetCache.clear();$('#tiles').replaceChildren()}
   modal.close();change(()=>{
    Object.assign(g,{source,opacity});
