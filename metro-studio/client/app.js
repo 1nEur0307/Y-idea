@@ -423,7 +423,7 @@ function arrangeNetwork(opt){
  }
  sel=null;
 }
-const releases=[["2026-12-30","4.2","修正起点续画站序，新增头像菜单、会员占位页和作品广场。"],["2026-12-30","4.1","头像入口与个人主页上线，支持更换头像、VIP 皇冠和云端工程管理。"],["2026-12-30","4.0","新增微信绑定、解绑与扫码登录支持。微信开放平台配置完成后启用，保留密码登录。"],["2026-12-30","3.9","天地图改为浏览器直连，支持站长登录免填。"],["2026-12-30","3.8","新增天地图站点服务，保留个人浏览器密钥选项。"],["2026-12-30","3.7","街道图优先加载中心区域，等高线分块显示并缓存。新增天地图矢量、影像和地形选项，需浏览器端密钥。"],["2026-12-29","3.6","等高线跟随地图实时平移，预加载视口周边地形。"],["2026-12-29","3.5","地理图支持校园级放大、70 米与 100 米预设及户外等高线底图。"],["2026-12-29","3.4","地理图与示意图独立保存拐点，切换视图保留原有站间走向。"],["2026-12-29","3.3","手机添加拐点时保持画布可见。新增整线与区间几何继承，可同步或独立复制。"],["2026-12-29","3.2","云端自动保存改为最后一次编辑后 60 秒，本机持续保存，Ctrl S 立即同步。"],["2026-12-29","3.1","新增云端自动保存、Ctrl S 快速保存与带时间的历史版本。普通工程保留最近三个版本，VIP 不限工程和版本数量。"],["2026-12-29","3.0","新增独立账号、登录注册和个人云端工程。每个账号最多保存 10 个工程。"],["2026-12-29","2.11","首次进入可选桂林、江州案例或空白画布，已有草稿自动恢复。"],
+const releases=[["2026-12-30","4.3","新增背景音乐《☾》· 沙皮，点击底栏音符可关闭，自动记住偏好。"],["2026-12-30","4.2","修正起点续画站序，新增头像菜单、会员占位页和作品广场。"],["2026-12-30","4.1","头像入口与个人主页上线，支持更换头像、VIP 皇冠和云端工程管理。"],["2026-12-30","4.0","新增微信绑定、解绑与扫码登录支持。微信开放平台配置完成后启用，保留密码登录。"],["2026-12-30","3.9","天地图改为浏览器直连，支持站长登录免填。"],["2026-12-30","3.8","新增天地图站点服务，保留个人浏览器密钥选项。"],["2026-12-30","3.7","街道图优先加载中心区域，等高线分块显示并缓存。新增天地图矢量、影像和地形选项，需浏览器端密钥。"],["2026-12-29","3.6","等高线跟随地图实时平移，预加载视口周边地形。"],["2026-12-29","3.5","地理图支持校园级放大、70 米与 100 米预设及户外等高线底图。"],["2026-12-29","3.4","地理图与示意图独立保存拐点，切换视图保留原有站间走向。"],["2026-12-29","3.3","手机添加拐点时保持画布可见。新增整线与区间几何继承，可同步或独立复制。"],["2026-12-29","3.2","云端自动保存改为最后一次编辑后 60 秒，本机持续保存，Ctrl S 立即同步。"],["2026-12-29","3.1","新增云端自动保存、Ctrl S 快速保存与带时间的历史版本。普通工程保留最近三个版本，VIP 不限工程和版本数量。"],["2026-12-29","3.0","新增独立账号、登录注册和个人云端工程。每个账号最多保存 10 个工程。"],["2026-12-29","2.11","首次进入可选桂林、江州案例或空白画布，已有草稿自动恢复。"],
  [
   "2026-12-29",
   "2.10",
@@ -576,3 +576,25 @@ function inheritTrack(){
  }
 }
 
+
+;(()=>{
+ const button=document.getElementById('bgm'),audio=new Audio();
+ audio.loop=true;audio.volume=.22;audio.preload='none';
+ let enabled=true,starting=false;
+ try{enabled=localStorage.getItem('guihui-music')!=='off'}catch{}
+ function paint(){
+ const on=enabled&&!audio.paused;
+ button.setAttribute('aria-pressed',String(on));button.title=(on?'关闭':'播放')+'背景音乐 · 沙皮《☾》';button.setAttribute('aria-label',button.title)
+ }
+ function play(){
+ if(!enabled||starting||!audio.paused)return;
+ if(!audio.src)audio.src='/music-43.mp3';
+ starting=true;audio.play().catch(e=>{if(e.name==='NotSupportedError')show('背景音乐加载失败，请稍后重试')}).finally(()=>{starting=false;paint()})
+ }
+ function begin(e){if(e.target.closest?.('#bgm')||!enabled)return;play()}
+ for(const ev of ['click','keydown'])document.addEventListener(ev,begin,true);
+ audio.onplaying=()=>{document.removeEventListener('click',begin,true);document.removeEventListener('keydown',begin,true);paint()};
+ audio.onpause=paint;
+ button.onclick=()=>{enabled=audio.paused&&!starting;if(enabled)play();else audio.pause();try{localStorage.setItem('guihui-music',enabled?'on':'off')}catch{}paint()};
+ paint()
+})();

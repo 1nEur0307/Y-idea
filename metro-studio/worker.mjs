@@ -254,6 +254,17 @@ async function api(req,env,url){
 }
 export default {async fetch(req,env){
  const url=new URL(req.url);
+ if(url.pathname==='/music-43.mp3'&&soundtrack){
+  const size=soundtrack.length/4*3-(soundtrack.endsWith('==')?2:soundtrack.endsWith('=')?1:0);
+  const range=/^bytes=([0-9]+)-([0-9]*)$/.exec(req.headers.get('Range')||'');
+  const start=range?Number(range[1]):0,end=range&&range[2]?Math.min(size-1,Number(range[2])):size-1;
+  if(start>end)return new Response(null,{status:416,headers:{'Content-Range':'bytes */'+size}});
+  const headers={'Content-Type':'audio/mpeg','Cache-Control':'public, max-age=604800','Content-Length':String(end-start+1),'Accept-Ranges':'bytes'};
+  if(range)headers['Content-Range']='bytes '+start+'-'+end+'/'+size;
+  const raw=atob(soundtrack.slice(Math.floor(start/3)*4,Math.ceil((end+1)/3)*4)),bytes=new Uint8Array(end-start+1);
+  for(let i=0;i<bytes.length;i++)bytes[i]=raw.charCodeAt(i+start%3);
+  return new Response(req.method==='HEAD'?null:bytes,{status:range?206:200,headers})
+ }
 
  if(/^[/]art[/][a-f0-9-]{36}$/.test(url.pathname)){
  const id=url.pathname.slice(5);
