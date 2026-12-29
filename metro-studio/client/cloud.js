@@ -69,7 +69,7 @@ function authForm(register=false){
  '<label class="field">密码<input type="password" name="password" required minlength="10" maxlength="128" autocomplete="'+(register?'new-password':'current-password')+'"></label>'+
  (register?'<p class="hint">10–128 位，同时包含大写字母、小写字母、数字和特殊字符。无需邮箱，请妥善保管密码，未绑定邮箱无法自助找回。</p>':'')+
  '<div id="cloudError" role="alert"></div><button class="primary full">'+label+'</button></form><button id="mailBtn" hidden class="link">忘记密码？</button>'+hint('登录后编辑会自动同步。普通账号可存 10 个工程，每个保留最近 3 次保存。游客仍可使用本机草稿。'));
- if(!register)mailButton(false);
+ if(!register){mailButton(false);wxButton(false)}
  $('#loginTab').onclick=()=>authForm(false);$('#registerTab').onclick=()=>authForm(true);
  const form=$('#authForm');form.username.focus();
  form.onsubmit=e=>{e.preventDefault();cloudRun(async()=>{
@@ -78,7 +78,7 @@ function authForm(register=false){
  })}
 }
 async function cloudList(){
- await queue;const {name,projects,vip}=await cloudRequest('list');rememberCloud(authToken,name);
+ await queue;const {name,projects,vip,linked}=await cloudRequest('list');rememberCloud(authToken,name);
  const link=currentCloud?.name===name&&projects.find(q=>q.id===currentCloud.id);
  const entry=link&&link.revision===currentCloud.revision?link:null;
  const full=!vip&&projects.length>=10;
@@ -129,7 +129,7 @@ async function cloudList(){
  if(currentCloud?.id===p.id){linkCloud(null)}await cloudList()
  }))
  };
- mailButton(true);
+ mailButton(true);wxButton(true,linked);
  $('#logout').onclick=()=>{
  dialog('退出登录',hint('未保存到云端的修改只在本机。共用设备建议勾选清除本机草稿。')+'<label class="row"><input type="checkbox" id="wipe" checked> 同时清除本机草稿和撤销记录</label><div id="cloudError" role="alert"></div>'+foot('退出登录'));
  $('#accept').onclick=()=>cloudRun(async()=>{
@@ -173,3 +173,36 @@ function mailForm(bind){
  })}
 }
 
+
+async function wxButton(bind,linked=false){
+ const host=bind?$('#cloudTop'):$('#authForm');if(!host)return;
+ try{if(!(await cloudRequest('features')).wechat)return}catch{return}
+ const b=document.createElement('button');b.className='full outline';b.style.cssText='margin:10px 0;color:#087e48;min-height:40px';
+ b.textContent=bind?(linked?'解除微信绑定':'绑定微信'):'微信扫码登录';
+ host.after(b);
+ const start=password=>cloudRun(async()=>{
+  const data=await cloudRequest(linked?'wxUnlink':'wxStart',{bind,password});
+  if(linked){await cloudList();show('已解绑，其他设备已退出');return}
+  sessionStorage.setItem('wx-flow',JSON.stringify({state:data.state,proof:data.proof}));
+  location.assign(data.url)
+ });
+ b.onclick=()=>{
+  if(!bind)return start();
+  dialog(b.textContent,hint(linked?'解绑后其他设备会退出，请保管好账号密码。':'将前往微信扫码授权，一个微信只能绑定一个轨绘账号。')+'<label class="field">当前密码<input type="password" autocomplete="current-password" id="wxPassword"></label><div id="cloudError"></div>'+foot(linked?'确认解绑':'前往扫码'));
+  $('#accept').onclick=()=>start($('#wxPassword').value)
+ }
+}
+async function wxReturn(){
+ if(location.pathname!=='/wechat/callback')return;
+ const params=new URLSearchParams(location.search);window.history.replaceState(null,'','/');
+ try{
+  const flow=JSON.parse(sessionStorage.getItem('wx-flow')||'null');
+  if(!flow||flow.state!==params.get('state'))throw Error('授权窗口不匹配，请在原浏览器重新扫码');
+  sessionStorage.removeItem('wx-flow');
+  if(!params.get('code'))throw Error('已取消微信授权');
+  const data=await cloudRequest('wxFinish',{...flow,code:params.get('code')});
+  if(data.token)rememberCloud(data.token,data.name);
+  await cloudList();show(data.bound?'微信绑定成功':'微信登录成功')
+ }catch(e){dialog('微信授权',hint(esc(e.message))+btn('close','返回','','primary full'))}
+}
+window.addEventListener('load',wxReturn);

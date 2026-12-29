@@ -1,7 +1,50 @@
+const wxEnabled=env=>!!(env.WECHAT_APP_ID&&env.WECHAT_APP_SECRET);
+async function wechat(op,input,req,env,sql,now){
+ if(!wxEnabled(env))return error('尚未配置微信开放平台',503);
+ const appid=env.WECHAT_APP_ID,token=req.headers.get('X-Metro-Session')||'',digest=await hash(token);
+ const member=()=>sql('SELECT members.* FROM members JOIN sessions ON members.id=sessions.owner WHERE sessions.digest=? AND sessions.expires>?',digest,now).first();
+ if(op==='wxStart'||op==='wxUnlink'){
+  const k=await hash('wechat:'+Math.floor(now/600000)+':'+(req.headers.get('cf-connecting-ip')||'shared'));
+  const count=await sql('INSERT INTO attempts VALUES (?,1,?) ON CONFLICT(bucket) DO UPDATE SET hits=hits+1 RETURNING hits',k,now+600000).first();
+  if(count.hits>40)return error('请求频繁，请稍后重试',429);
+  const bind=input.bind===true||op==='wxUnlink';
+  if(bind){
+   const m=await member();if(!m)return error('请重新登录',401);
+   const pepper=await env.BUCKET.get('auth/v1');
+   if(!pepper||!same(await derive(String(input.password||''),m.salt,await pepper.text()),m.verifier))return error('当前密码错误');
+   if(op==='wxUnlink'){
+    await env.DB.batch([sql('DELETE FROM wechat_links WHERE owner=?',m.id),sql('DELETE FROM wechat_flow WHERE session IN (SELECT digest FROM sessions WHERE owner=?)',m.id),sql('DELETE FROM sessions WHERE owner=? AND digest<>?',m.id,digest)]);
+    return json({ok:true})
+   }
+  }else if(token)return error('请先退出当前账号');
+  const state=random(),proof=random();
+  await env.DB.batch([sql('DELETE FROM wechat_flow WHERE expires<=?',now),sql('INSERT INTO wechat_flow VALUES (?,?,?,?)',state,await hash(proof),bind?digest:'',now+600000)]);
+  const redirect_uri='https://metro-atlas-studio.mapledeck256.chatgpt.site/wechat/callback';
+  return json({state,proof,url:'https://open.weixin.qq.com/connect/qrconnect?'+new URLSearchParams({appid,redirect_uri,response_type:'code',scope:'snsapi_login',state})+'#wechat_redirect'})
+ }
+ const {state,code,proof}=input;
+ if(!/^[a-f0-9]{64}$/.test(state)||!code||typeof code!=='string'||code.length>512||typeof proof!=='string')return error('微信授权未完成');
+ const flow=await sql('DELETE FROM wechat_flow WHERE state=? AND proof=? AND expires>? RETURNING session',state,await hash(proof),now).first();
+ if(!flow||flow.session!==(token?digest:''))return error('授权已过期或已使用，请重新扫码');
+ const r=await fetch('https://api.weixin.qq.com/sns/oauth2/access_token?'+new URLSearchParams({appid,secret:env.WECHAT_APP_SECRET,code,grant_type:'authorization_code'}),{redirect:'error',signal:AbortSignal.timeout(10000)});
+ const result=await r.json();
+ if(!r.ok||!result.access_token||!result.openid||result.errcode)return error('微信未确认授权，请重新扫码');
+ const subject=await hash(appid+':'+result.openid);
+ if(flow.session){
+  const m=await member();if(!m)return error('请重新登录',401);
+  if(!await sql('INSERT OR IGNORE INTO wechat_links VALUES (?,?) RETURNING owner',m.id,subject).first())return error('该微信或轨绘账号已有绑定，请先解绑',409);
+  return json({bound:true})
+ }
+ const m=await sql('SELECT members.id,display FROM members JOIN wechat_links ON members.id=wechat_links.owner WHERE subject=?',subject).first();
+ if(!m)return error('此微信尚未绑定。请先注册或登录轨绘，在云端工程中绑定微信。');
+ const session=random();
+ await sql('INSERT INTO sessions VALUES (?,?,?)',await hash(session),m.id,now+7*86400000).run();
+ return json({name:m.display,token:session})
+}
 function validPassword(p){return !(typeof p!=='string'||p.length<10||p.length>128||!/[a-z]/.test(p)||!/[A-Z]/.test(p)||!/[0-9]/.test(p)||!/[\p{P}\p{S}]/u.test(p))}
 async function recovery(op,input,req,env,sql,now){
  const enabled=!!(env.RESEND_API_KEY&&env.MAIL_FROM);
- if(op==='features')return json({email:enabled});
+ if(op==='features')return json({email:enabled,wechat:wxEnabled(env)});
  if(!enabled)return error('邮件服务尚未启用',503);
  const bind=op.startsWith('bind'),finish=op.endsWith('Confirm');
  const email=String(input.email||'').trim().toLowerCase();
@@ -69,6 +112,7 @@ async function api(req,env,url){
  if(encoder.encode(body).length>limit)return error('请求过大',413);
  let input;try{input=JSON.parse(body)}catch{return error('数据格式无效')}
  if(!input||typeof input!=='object')return error('请求无效');
+ if(['wxStart','wxUnlink','wxFinish'].includes(op))return wechat(op,input,req,env,sql,now);
  if(['features','bindSend','bindConfirm','resetSend','resetConfirm'].includes(op))return recovery(op,input,req,env,sql,now);
  if(op==='register'||op==='login'){
   const display=typeof input.name==='string'?input.name.normalize('NFKC').trim():'',login=display.toLowerCase(),p=input.password;
@@ -107,7 +151,7 @@ async function api(req,env,url){
  if(op==='logout'){await sql('DELETE FROM sessions WHERE digest=?',digest).run();return json({ok:true})}
  if(op==='list'){
   const rows=await sql('SELECT id,title,revision,bytes,updated,seq FROM projects WHERE owner=? ORDER BY updated DESC',owner).all();
-  return json({name:user.display,vip,projects:rows.results})
+  return json({name:user.display,vip,linked:wxEnabled(env)&&!!await sql('SELECT owner FROM wechat_links WHERE owner=?',owner).first(),projects:rows.results})
  }
  const {id,revision}=input;
  const creating=op==='save'&&id==null;
@@ -162,9 +206,9 @@ export default {async fetch(req,env){
  if(url.pathname.startsWith('/api/')){
   try{return await api(req,env,url)}catch{return error('云端服务暂时不可用，请保留本机草稿并重试',503)}
  }
- const key=url.pathname==='/'?'/index.html':url.pathname;
+ const key=url.pathname==='/'||url.pathname==='/wechat/callback'?'/index.html':url.pathname;
  if(!Object.hasOwn(assets,key))return new Response('Not found',{status:404});
  const type={js:'text/javascript',css:'text/css',html:'text/html',svg:'image/svg+xml'}[key.split('.').pop()]||'text/plain';
- return new Response(assets[key],{headers:{'Content-Type':type+'; charset=utf-8','Cache-Control':'no-cache','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.tianditu.gov.cn https://tile.openstreetmap.org https://s3.amazonaws.com; connect-src 'self' https://geocoding-api.open-meteo.com; object-src 'none'; base-uri 'none'; form-action 'self'"}})
+ return new Response(assets[key],{headers:{'Content-Type':type+'; charset=utf-8','Referrer-Policy':'no-referrer','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.tianditu.gov.cn https://tile.openstreetmap.org https://s3.amazonaws.com; connect-src 'self' https://geocoding-api.open-meteo.com; object-src 'none'; base-uri 'none'; form-action 'self'"}})
 }}
 
