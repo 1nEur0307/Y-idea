@@ -1,2 +1,0 @@
-# Y-idea
-Some ideas

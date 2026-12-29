@@ -1,0 +1,491 @@
+'use strict';
+function dialog(title,body){
+ if(modal.open)modal.close();
+ modal.innerHTML='<div class="row head"><h2>'+esc(title)+'</h2>'+ib('close','X','关闭')+'</div>'+body;
+ modal.showModal()
+}
+function foot(text){return '<div class="row foot">'+btn('close','取消','','outline')+'<button id="accept" class="primary">'+text+'</button></div>'}
+function choice(k,i,n,v){return '<button class="dialogChoice" data-choice="'+k+'">'+icon(i,23)+'<span><b>'+n+'</b><small>'+v+'</small></span></button>'}
+function confirmAction(t,msg,label,fn){
+ dialog(t,'<p>'+esc(msg)+'</p>'+foot(label));$('#accept').onclick=()=>{modal.close();fn()}
+}
+function textDialog(t,label,v,fn){
+ dialog(t,field(label,'value',v)+foot('确定'));let i=modal.querySelector('input');
+ i.focus();i.select();i.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('#accept').click()};
+ $('#accept').onclick=()=>{if(i.value.trim()){modal.close();fn(i.value.trim())}else i.focus()}
+}
+function fresh(){
+ dialog('新建画布',field('工程名称','title','未命名线路图')+choice('blank','Grid3X3','空白示意图','按 45° 走线，手动布站和标注。')+choice('map','Map','在线地图布站','选择城市和地图范围，按地理位置绘制。')+choice('sample','Route','示例线路','打开虚构的江州轨道交通线网。')+hint('将替换本机草稿，可撤销。建议先导出工程备份。')+btn('json','保存当前工程','Download','link'));
+ modal.querySelectorAll('[data-choice]').forEach(el=>el.onclick=()=>{
+  const c=el.dataset.choice,d=c==='sample'?sample():blank(modal.querySelector('input').value.trim()||'未命名线路图');
+  if(c==='map')d.geo=true;modal.close();switchDoc(d);if(d.geo)mapOptions()
+ })
+}
+function help(){
+ dialog('绘图与快捷键','<div class="helpGrid">'+[
+ ['双图切换','地理图中选择城市，拖框确定出图范围。切换示意图会生成折线布局。两图共用站名和站序，各自保留坐标。反推地理位置需校准。'],
+ ['V 选择','拖动车站、站名或区间。双击区间增加控制点，方向键微调。Alt 暂停吸附。'],
+ ['L 线路','单击布站，Alt 单击添加拐点，Shift 切换自由走线。点击首站闭环。回车或右键完成。'],
+ ['S 车站','点击已有线段插入车站，站名和编号在属性里编辑。'],
+ ['T 换乘','先点车站，再点另一站或线路。交叉不自动换乘。'],
+ ['A 文字','在画布上单击放置文本。'],
+ ['H 平移','按空格拖动或用鼠标中键平移，滚轮缩放。F 适应画布，Tab 切换专注模式。'],
+ ['编辑','Delete 删除，Ctrl Z 撤销，Ctrl Shift Z 重做，Ctrl S 保存工程。']
+ ].map(([a,b])=>'<b>'+a+'</b><span>'+b+'</span>').join('')+'</div>')
+}
+function saveFile(data,ext){
+ const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=D.title.replace(/[\\/:*?"<>|]/g,'_')+ext;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
+}
+function json(){saveFile(new Blob([JSON.stringify(D)],{type:'application/json'}),'.metro.json');show('已生成可编辑工程文件')}
+function filePicker(imageOnly=false){
+ let input=$('#open');input.value='';input.accept=imageOnly?'.jpg,.jpeg,.png,.webp':'.json,.metro,.png,.jpg,.jpeg,.webp';input.click()
+}
+$('#open').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ try{
+  if(/\.(json|metro)$/i.test(f.name)){
+   const d=loadDoc(await f.text());
+   confirmAction('打开工程','用「'+d.title+'」替换当前草稿？可通过撤销恢复。','打开',()=>switchDoc(d));return
+  }
+  if(!/^image\/(png|jpeg|webp)$/.test(f.type))throw Error();
+  const img=await createImageBitmap(f),cv=document.createElement('canvas'),k=Math.min(1,4096/Math.max(img.width,img.height));cv.width=img.width*k;cv.height=img.height*k;cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);img.close();
+  const w=Math.min(W*.8,H*.8*cv.width/cv.height)/unit(),h=w*cv.height/cv.width;
+  change(()=>{
+   D.photo={src:cv.toDataURL('image/png'),x:round(center.x-w/2),y:round(center.y-h/2),w:round(w),h:round(h),opacity:65};D.layers.image={locked:false,hidden:false};setTool('select');choose('image','image')
+  })
+ }catch{show('文件无法读取，请选择轨绘工程或 PNG、JPG、WebP 图片')}
+};
+function exportDialog(){
+ dialog('导出',choice('png','FileImage','PNG 高清图片',D.geo?'含可见在线底图，按框选范围或当前视野导出。':'白底高清图片，自动裁切至完整线网。')+choice('svg','FileCode','SVG 矢量图','可无损放大，保留站名文字，不含在线瓦片。')+choice('json','FileJson','可编辑工程 · JSON','保存两种布局、线路、标注、图层和底图设置。')+pick('图片倍率','mult','2',{1:'1×',2:'2× 高清',4:'4× 印刷'}));
+ modal.querySelectorAll('[data-choice]').forEach(el=>el.onclick=()=>{
+  const type=el.dataset.choice,m=Number(modal.querySelector('select').value);modal.close();if(type==='json')json();else exportPic(type,m)
+ })
+}
+async function exportPic(type,m){
+ try{
+  let r=mapBounds();r={x:r.x-30,y:r.y-30,w:r.w+60,h:r.h+60};
+  const geo=D.geo&&type==='png';
+  if(geo){
+   if(mapState().frame)fit();
+   await new Promise(res=>setTimeout(res,290));
+   r=mapState().frame||{...point(0,0),w:W/unit(),h:H/unit()}
+  }
+  const scale=Math.min(m*(geo?unit():1),7800/Math.max(r.w,r.h),Math.sqrt(32000000/(r.w*r.h)));
+  const w=Math.max(1,Math.round(r.w*scale)),h=Math.max(1,Math.round(r.h*scale));
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'" viewBox="'+[r.x,r.y,r.w,r.h].join(' ')+'" preserveAspectRatio="none">'+(geo?'':'<rect x="'+r.x+'" y="'+r.y+'" width="'+r.w+'" height="'+r.h+'" fill="'+D.style.bg+'"/>')+artwork(true)+'</svg>';
+  const blob=new Blob([svg],{type:'image/svg+xml;charset=utf-8'});
+  if(type==='svg'){saveFile(blob,'.svg');return}
+  const cv=document.createElement('canvas');cv.width=w;cv.height=h;const ctx=cv.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,w,h);
+  if(geo){
+   const imgs=$$('#tiles img'),s=screen(r),ratio=scale/unit();
+   if(!imgs.length||!$('#mapStatus').hidden)throw Error('tiles');
+   ctx.save();ctx.globalAlpha=mapState().opacity/100;if(mapState().source==='gray')ctx.filter='grayscale(1)';
+   await Promise.all(imgs.map(img=>img.decode()));
+   for(let img of imgs)ctx.drawImage(img,(parseFloat(img.style.left)-s.x)*ratio,(parseFloat(img.style.top)-s.y)*ratio,parseFloat(img.style.width)*ratio,parseFloat(img.style.height)*ratio);
+   ctx.restore()
+  }
+  const img=new Image();img.src=URL.createObjectURL(blob);await img.decode();ctx.drawImage(img,0,0);URL.revokeObjectURL(img.src);
+  if(geo){
+   const fs=Math.max(10,Math.min(14*m,w/28));ctx.font=fs+'px Arial';const s='© OpenStreetMap contributors',width=ctx.measureText(s).width+fs;
+   ctx.fillStyle='white';ctx.fillRect(w-width,h-fs*1.7,width,fs*1.7);ctx.fillStyle='#253247';ctx.fillText(s,w-width+fs/2,h-fs*.5)
+  }
+  cv.toBlob(b=>{if(b)saveFile(b,'.png');else show('图片过大，请调低倍率')})
+ }catch{show(D.geo?'底图未加载完整，请稍后重试或导出 SVG 线网':'图片生成失败，请尝试 SVG',4500)}
+}
+function action(a,ds={}){
+ const l=L(),o=object(),id=ds.id;
+ if(a==='project'){$('#fileMenu').hidden=!$('#fileMenu').hidden;return}
+ $('#fileMenu').hidden=true;
+ switch(a){
+ case 'share':share();break;case 'tidy':tidy();break;case 'close':modal.close();break;
+ case 'new':fresh();break;
+ case 'sample':confirmAction('打开示例线路','将替换当前草稿，可撤销。','打开',()=>switchDoc(sample()));break;
+ case 'rename':textDialog('重命名','工程名称',D.title,v=>change(()=>D.title=v));break;
+ case 'undo':history(true);break;
+ case 'redo':history(false);break;
+ case 'import':filePicker();break;
+ case 'image':filePicker(true);break;
+ case 'export':exportDialog();break;
+ case 'json':json();break;
+ case 'size':sizeControls();break;
+ case 'geo':case 'diagram':boxing=false;swapMode(a==='geo');break;
+ case 'box':setTool('select');boxing=!boxing;chrome();if(boxing)show('在地图上拖出矩形，确定绘制与导出范围');break;
+ case 'clearBox':change(()=>mapState().frame=null);break;
+ case 'mapSettings':mapOptions();break;
+ case 'plus':scaleTo(zoom*1.25);break;
+ case 'minus':scaleTo(zoom/1.25);break;
+ case 'resetZoom':scaleTo(1);break;
+ case 'whole':{const r=mapBounds(false);base=Math.min((W-140)/Math.max(100,r.w),Math.max(100,H-200)/Math.max(100,r.h));zoom=1;fitUnit=false;center={x:r.x+r.w/2,y:r.y+r.h/2-12/base};renderArt();closePanel();break}case 'fit':fit();break;
+ case 'panel':document.body.classList.toggle('drawer');break;
+ case 'focus':document.body.classList.toggle('focus');break;
+ case 'help':help();break;
+ case 'layers':case 'props':tab=a;sidebar(true);break;
+ case 'style':choose('style','style');break;
+ case 'finish':setTool('select');break;
+ case 'addLine':newLine();break;
+ case 'visible':case 'lock':{
+  const v=L(id)||D.layers[id];if(!v)return;
+  const k=a==='visible'?'hidden':'locked';change(()=>{v[k]=!v[k];sel=null;drawing=null;first=null;preview=null;if(v===l)tool='select'});break}
+ case 'direction':if(canEdit()&&!D.layers.labels.locked)change(()=>[o.dx,o.dy,o.anchor]=dirs[ds.dir]);break;
+ case 'paint':if(editable())change(()=>l.color=ds.color);break;
+ case 'extend':case 'fromStart':extend(a==='fromStart');break;
+ case 'reverse':case 'loop':if(editable())change(()=>{if(a==='loop')l.closed=!l.closed;else l.p.reverse();sel={kind:'line',id:l.id};drawing=null});break;
+ case 'insertStop':case 'insertBend':if(sel?.kind==='seg')insert(l,sel.i,sel.at,a==='insertStop');break;
+ case 'split':splitLine();break;
+ case 'delete':removeSelected();break;
+ case 'deleteLine':deleteLine();break;
+ case 'convert':if(editable())change(()=>{const p=autoStop(o);l.p[sel.i]=p;choose('stop',p.s)});break;
+ case 'repairHere':repairHere();break;case 'linkFrom':{let s=sel.id;setTool('transfer');first=s;overlay();chrome();break}
+ case 'attach':attach(sel.id,L($('#joinTarget').value));break;
+ case 'detach':if(editable(L(id)))change(()=>{L(id).p=L(id).p.map(v=>v.s===sel.id?{x:o.x,y:o.y,...(o.alt?{alt:{x:o.alt.x,y:o.alt.y}}:{})}:v);active=linesAt(sel.id)[0]?.id});break;
+ case 'unlink':change(()=>D.links.splice(Number(ds.idx),1));break;
+ case 'goStop':center={x:S(id).x,y:S(id).y};fitUnit=false;camera();choose('stop',id);break;
+ case 'water':change(()=>{D.water=!D.water;D.layers.water.hidden=false});break;
+ case 'photo':choose('image','image');break
+ }
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');
+ if(!e.target.closest('.menuRoot'))$('#fileMenu').hidden=true;
+ if(b?.dataset.a){action(b.dataset.a,b.dataset);return}
+ if(b?.dataset.tool){boxing=false;setTool(b.dataset.tool);return}
+ const row=e.target.closest('[data-layer]');
+ if(row&&!e.target.closest('[data-grip]')){
+  let k=row.dataset.layer;setTool('select');choose(L(k)?'line':k,k)
+ }
+});
+window.addEventListener('keydown',e=>{
+ if(modal.open||e.isComposing)return;
+ const k=e.key.toLowerCase(),ctrl=e.ctrlKey||e.metaKey;
+ if(e.target.matches('input,select,textarea')){
+  if(k==='enter'||k==='escape')e.target.blur();return
+ }
+ if(k==='escape'){
+  $('#fileMenu').hidden=true;boxing=false;box=null;
+  if(drag?.old)D=drag.old.D;drag=null;setTool('select');return
+ }
+ if(drag)return;
+ if(ctrl){
+  if(['z','y','s','o'].includes(k)){e.preventDefault();action(k==='s'?'json':k==='o'?'import':k==='z'&&!e.shiftKey?'undo':'redo')}return
+ }
+ if(k===' '){e.preventDefault();space=true;paper.setAttribute('class','pan');return}
+ if(k==='enter'&&e.target.dataset.layer){e.target.click();return}
+ if(k.startsWith('arrow')&&sel&&['stop','bend','text'].includes(sel.kind)&&canEdit()){
+  e.preventDefault();let p=object();change(()=>{p[['arrowleft','arrowright'].includes(k)?'x':'y']+=(e.shiftKey?10:1)*(['arrowup','arrowleft'].includes(k)?-1:1)});return
+ }
+ const m=toolList.find(v=>v[3].toLowerCase()===k);
+ if(m){boxing=false;setTool(m[0]);return}
+ let a={enter:'finish',delete:'delete',backspace:'delete',f:'fit',tab:'focus','?':'help','+':'plus','=':'plus','-':'minus','0':'resetZoom'}[k];
+ if(a){e.preventDefault();action(a)}
+});
+window.addEventListener('keyup',e=>{if(e.key===' '){space=false;chrome()}});
+window.addEventListener('blur',()=>{space=false});
+start();
+function span(l,a,b){
+ if(!l)return;
+ let i=l.p.findIndex(p=>p.s===a),j=l.p.findIndex(p=>p.s===b);
+ if(i<0||j<0||i===j)return;
+ return {i:Math.min(i,j),n:Math.abs(i-j)-1,rev:i>j}
+}
+function syncPairs(){
+ for(const p of D.pairs||[]){
+ const l=L(p.src),m=L(p.dest),a=span(l,p.a,p.b),b=span(m,p.a,p.b);
+ if(!a||!b||m.locked)continue;
+ let mid=l.p.slice(a.i+1,a.i+a.n+1);
+ if(mid.some(v=>v.s)||m.p.slice(b.i+1,b.i+b.n+1).some(v=>v.s))continue;
+ if(a.rev!==b.rev)mid.reverse();
+ m.p.splice(b.i+1,b.n,...mid)
+ }
+}
+function share(){
+ const a=sel.id,l=linesAt(a).find(v=>v===L())||linesAt(a)[0];
+ const ends=l.p.filter(v=>v.s&&v.s!==a&&span(l,a,v.s)&&!l.p.slice(span(l,a,v.s).i+1,span(l,a,v.s).i+1+span(l,a,v.s).n).some(q=>q.s));
+ const other=D.lines.filter(m=>m!==l&&!m.locked);
+ if(!ends.length||!other.length)return show('需要相邻两站及另一条可编辑线路');
+ dialog('共线区间 · '+l.name,pick('另一端车站','end','',Object.fromEntries(ends.map(v=>[v.s,S(v.s).name])))+pick('共线线路','line','',Object.fromEntries(other.map(m=>[m.id,m.name])))+'<label><input id="joint" type="checkbox" checked> 同步修改转折点</label>'+hint('目标线未经过这两站时会追加区间。同步时请从主线增删转折点，取消勾选后重新应用即可解除同步。')+foot('应用'));
+ $('#accept').onclick=()=>{
+ const b=modal.querySelector('select').value,m=L(modal.querySelectorAll('select')[1].value),joint=$('#joint').checked;
+ modal.close();let t=span(m,a,b);
+ if(t&&m.p.slice(t.i+1,t.i+1+t.n).some(v=>v.s))return show('目标区间有其他车站，请先调整站序');
+ if(!t&&[a,b].some(id=>m.p.some(v=>v.s===id)&&m.p.at(-1)?.s!==id&&m.p[0]?.s!==id))return show('请先将区间端点设为目标线首末站');
+ change(()=>{
+ if(!t){
+ const x=[a,b].find(id=>m.p.some(v=>v.s===id));
+ if(!x)m.p.push({s:a},{s:b});else m.p[m.p[0].s===x?'unshift':'push']({s:x===a?b:a})
+ }
+ D.pairs=(D.pairs||[]).filter(p=>!([a,b].includes(p.a)&&[a,b].includes(p.b)&&[p.src,p.dest].includes(m.id)));
+ D.pairs.push({a,b,src:l.id,dest:m.id});syncPairs();
+ if(!joint){D.pairs.pop();m.p=clone(m.p)}
+ });show('共线区间已设置')
+ }
+}
+
+function arrangeNetwork(opt){
+ const nodes=Object.values(D.stations),n=nodes.length,edges=[],tracks=[],seen=new Set();
+ const N=nodes.map((p,i)=>({p,i,x:(p.alt||p).x,y:(p.alt||p).y})),by=new Map(N.map(v=>[v.p,v]));
+ for(const l of D.lines){
+ if(!l.other){l.other=l.p.map(v=>v.s?{s:v.s}:{x:v.alt?.x??v.x,y:v.alt?.y??v.y});l.otherRadius=l.radius}
+ let ps=l.p.filter(v=>v.s).map(v=>by.get(pt(v)));tracks.push(ps);
+ ps.forEach((a,i)=>{if(i===ps.length-1&&!l.closed)return;let b=ps[(i+1)%ps.length],k=[a.i,b.i].sort().join();if(a===b||seen.has(k))return;seen.add(k);edges.push([a,b])})
+ }
+ if(opt.base==="auto"){for(const axis of ['x','y']){
+ const sorted=[...N].sort((a,b)=>a[axis]-b[axis]);
+ const size=Math.sqrt(n)*(axis==='x'?2.15:1.30);
+ const values=sorted.map(v=>v[axis]);
+ for(let i=0;i<n;i++){
+ let v=sorted[i];v[axis]=v[axis+'0']=size*((i+values.indexOf(values[i]))*.5/n*.16+(values.indexOf(values[i])+values.lastIndexOf(values[i]))*.42/n);
+ }
+ }
+ const d=(a,b)=>Math.hypot(b.x-a.x,b.y-a.y)||.001;
+ for(let step=0;step<320;step++){
+ const t=step/320;
+ for(const a of N){a.u=(a.x0-a.x)*.048;a.v=(a.y0-a.y)*.048}
+ for(const [a,b] of edges){
+ const x=b.x-a.x,y=b.y-a.y,r=d(a,b);
+ const angle=Math.round(Math.atan2(y,x)*4/Math.PI)*Math.PI/4;
+ const q=.05+t*t*.46;
+ const u=(x/r*(r-1.23))*.24+(x-r*Math.cos(angle))*q,v=(y/r*(r-1.23))*.24+(y-r*Math.sin(angle))*q;
+ a.u+=u;a.v+=v;b.u-=u;b.v-=v
+ }
+ for(const ps of tracks)for(let j=1;j<ps.length-1;j++){
+ const a=ps[j-1],b=ps[j],c=ps[j+1],k=.62*(1-t*.45);
+ const X=c.x-a.x,Y=c.y-a.y,B=(X*(b.y-a.y)-Y*(b.x-a.x))/(X*X+Y*Y||1);b.u+=k*Y*B;b.v-=k*X*B
+ }
+ for(let i=0;i<n;i++)for(let j=0;j<i;j++){
+ const a=N[i],b=N[j],r=d(a,b);if(r>1.58)continue;
+ const force=(1.58-r)*.07+Math.max(0,1.02-r)*.72;
+ const u=(b.x-a.x)/r*force,v=(b.y-a.y)/r*force;
+ a.u-=u;a.v-=v;b.u+=u;b.v+=v
+ }
+ for(const [a,b] of edges){
+ const x=b.x-a.x,y=b.y-a.y,r=x*x+y*y||1;
+ for(const c of N){
+ if(c===a||c===b)continue;
+ const f=((c.x-a.x)*x+(c.y-a.y)*y)/r;if(f<=0||f>=1)continue;
+ let u=c.x-a.x-x*f,v=c.y-a.y-y*f,h=Math.hypot(u,v);if(h>=.73)continue;
+ let k=(.73-h)*.5/(h||1);u*=k;v*=k;c.u+=u;c.v+=v;a.u-=u*(1-f);a.v-=v*(1-f);b.u-=u*f;b.v-=v*f
+ }}
+ for(const a of N){a.x+=a.u*.19;a.y+=a.v*.19}
+ }
+ const placed=[];
+ for(const a of N){
+ let best=Infinity;
+ for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++){
+ const x=Math.round(a.x*2)+i,y=Math.round(a.y*2)+j;
+ let cost=(x-a.x*2)**2+(y-a.y*2)**2;
+ for(const q of placed)cost+=Math.max(0,4-(x-q.X)**2-(y-q.Y)**2)*4;
+ for(const [s,t] of edges){const b=s===a?t:t===a?s:null;if(b?.X==null)continue;
+ const dx=Math.abs(b.X-x),dy=Math.abs(b.Y-y);if(dx&&dy&&dx!==dy)cost+=1.1}
+ if(cost<best){best=cost;a.X=x;a.Y=y}
+ }
+ placed.push(a);a.p.x=a.X*43;a.p.y=a.Y*43
+ }
+ for(let pass=0;pass<5;pass++)for(const a of N){
+ let best=Infinity,pos=a.p;
+ const adj=edges.filter(e=>e.includes(a)).map(e=>(e[0]===a?e[1]:e[0]).p);
+ for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){
+ const p={x:a.p.x+i*43,y:a.p.y+j*43};
+ if(nodes.some(q=>q!==a.p&&dist(p,q)<80))continue;
+ let score=((p.x/43-a.x*2)**2+(p.y/43-a.y*2)**2)*.28;
+ for(const b of adj){
+ const x=p.x-b.x,y=p.y-b.y;
+ if(x&&y&&Math.abs(x)!==Math.abs(y))score+=2.9;
+ if(x&&y)score+=.7;
+ score+=.35*(dist(p,b)/43-2.3)**2;
+ for(const q of nodes)if(q!==a.p&&q!==b&&dist(project(q,b,p),q)<40)score+=8
+ }
+ for(const ps of tracks){
+ const k=ps.indexOf(a);if(k<1||k>=ps.length-1)continue;
+ const b=ps[k-1].p,c=ps[k+1].p;
+ score+=dist(p,project(p,b,c))*.088
+ }
+ if(score<best){best=score;pos=p}
+ }
+ a.p.x=pos.x;a.p.y=pos.y
+ }
+ for(let pass=0;pass<2;pass++)for(const ps of tracks){
+ const marks=ps.map((a,i)=>i===0||i===ps.length-1||isX(Object.keys(D.stations)[a.i])?i:-1).filter(i=>i>=0);
+ for(let m=1;m<marks.length;m++){
+ const i=marks[m-1],j=marks[m];if(j-i<2)continue;
+ const chain=ps.slice(i,j+1).map(v=>v.p),a=chain[0],b=chain.at(-1),off=nodes.filter(p=>!chain.includes(p));
+ let low=Infinity,result=null;
+ const options=[[a,...route(a,b,!angles),b],[a,...route(b,a,!angles),b],[a,{x:a.x,y:b.y},b],[a,{x:b.x,y:a.y},b]];
+ for(const sign of [1,-1]){
+ for(const width of [86,129,172]){
+ const x=Math.round((a.x+b.x)/2)+sign*width;
+ options.push([a,{x,y:a.y+Math.sign(b.y-a.y)*43},{x,y:b.y-Math.sign(b.y-a.y)*43},b])
+ }
+ const midX=Math.round((a.x+b.x)/2)+sign*86,midY=Math.round((a.y+b.y)/2)+sign*86;
+ options.push([a,{x:midX,y:a.y},{x:midX,y:b.y},b],[a,{x:a.x,y:midY},{x:b.x,y:midY},b]);
+ }
+ if(j===ps.length-1&&isX(Object.keys(D.stations)[ps[j].i])===false||i===0&&!isX(Object.keys(D.stations)[ps[i].i])){
+ const orig=i===0&&!isX(Object.keys(D.stations)[ps[i].i])?b:a;
+ for(let t=0;t<8;t++){
+ let end={x:orig.x+Math.round(Math.cos(t*Math.PI/4))*(j-i)*86,y:orig.y+Math.round(Math.sin(t*Math.PI/4))*(j-i)*86};
+ options.push(orig===b?[end,b]:[a,end])
+ }}
+ for(let path of options){
+ path=path.filter((v,k)=>!k||dist(v,path[k-1])>0);
+ let total=0;for(let k=1;k<path.length;k++)total+=dist(path[k-1],path[k]);
+ if(total/(j-i)<40)continue;
+ let arr=[],cost=(path.length-2)*2+Math.max(0,total/(j-i)-135)*.08;
+ for(let k=1;k<path.length-1;k++){const s=path[k-1],t=path[k],u=path[k+1];if((s.x-t.x)*(u.x-t.x)+(s.y-t.y)*(u.y-t.y)>0)cost+=150}
+ for(let k=0;k<chain.length;k++){
+ let len=total*k/(j-i),q=1;
+ while(q<path.length-1&&len>dist(path[q-1],path[q])){len-=dist(path[q-1],path[q]);q++}
+ let u=path[q-1],v=path[q],t=len/dist(u,v),p={x:Math.round(u.x+t*(v.x-u.x)),y:Math.round(u.y+t*(v.y-u.y))};
+ cost+=(dist(chain[k],p)/135)**2;
+ if(off.some(w=>dist(w,p)<56))cost+=90;
+ arr.push(p)
+ }
+ for(let k=1;k<path.length;k++)for(const p of off)if(dist(p,project(p,path[k-1],path[k]))<38)cost+=30;
+ if(cost<low){low=cost;result=arr}
+ }
+ if(result&&low<65)chain.forEach((v,k)=>Object.assign(v,result[k]))
+ }
+ }
+ const multi=p=>tracks.filter(t=>t.includes(p)).length>1;
+ for(const [idx,t] of tracks.entries()){
+ if(t.length<3)continue;
+ if(!D.lines[idx].closed)for(const arr of [t,[...t].reverse()]){
+ const j=arr.findIndex(multi);if(j<3)continue;
+ const a=arr[j],b=arr[0],u=b.p.alt||b.p,v=a.p.alt||a.p;
+ const dx=u.x-v.x,dy=u.y-v.y;
+ if(Math.max(Math.abs(dx),Math.abs(dy))<1.55*Math.min(Math.abs(dx),Math.abs(dy)))continue;
+ const x=Math.abs(dx)>Math.abs(dy)?Math.sign(dx):0,y=x?0:Math.sign(dy);
+ for(const step of [80,92,70]){
+ const q=arr.slice(0,j).map((_,i)=>({x:a.p.x+x*step*(j-i),y:a.p.y+y*step*(j-i)}));
+ if(q.some(p=>N.some(w=>!arr.slice(0,j).includes(w)&&dist(p,w.p)<48)))continue;
+ q.forEach((p,i)=>Object.assign(arr[i].p,p));break
+ }}
+ for(let i=1;i<t.length-1;i++){
+ let a=t[i-1],b=t[i],c=t[i+1];if(multi(b)||!multi(a)&&!multi(c))continue;
+ let x=(a.p.x+c.p.x)/2,y=(a.p.y+c.p.y)/2;
+ if(Math.max(Math.abs(a.p.x-c.p.x),Math.abs(a.p.y-c.p.y))<80)continue;
+ if(N.every(w=>w===b||dist(w.p,{x,y})>=40))Object.assign(b.p,{x,y})
+ }}
+ for(const [a,b] of edges){
+ if(!a.p.alt||!b.p.alt)continue;
+ const common=tracks.filter(t=>Math.abs(t.indexOf(a)-t.indexOf(b))===1&&t.includes(a)&&t.includes(b));
+ if(common.length<2)continue;
+ const dx=b.p.alt.x-a.p.alt.x,dy=b.p.alt.y-a.p.alt.y;
+ if(Math.sign(dx)===Math.sign(b.p.x-a.p.x)&&Math.sign(dy)===Math.sign(b.p.y-a.p.y)||Math.abs(dx)<Math.abs(dy)||!common.some(t=>t.indexOf(a)>t.indexOf(b))||!common.some(t=>t.indexOf(a)<t.indexOf(b)))continue;
+ const left=dx>0?a:b,right=left===a?b:a;
+ const x=(left.p.x+right.p.x)/2,y=(left.p.y+right.p.y)/2;
+ Object.assign(left.p,{x:x-37,y});Object.assign(right.p,{x:x+37,y})
+ }
+ }pack(opt);constrain(opt);const fixedBends=refitRuns(opt);const segments=[],cache=new Map();
+ for(const l of D.lines){
+ const ps=l.p.filter(v=>v.s);if(ps.length<2)continue;l.p=[];l.radius=14;
+ ps.forEach((v,i)=>{
+ l.p.push(v);if(!l.closed&&i===ps.length-1)return;
+ let a=pt(v),b=pt(ps[(i+1)%ps.length]),key=[v.s,ps[(i+1)%ps.length].s].sort().join();
+ const candidates=[route(a,b,!angles),route(b,a,!angles)];
+ let low=Infinity,chosen=fixedBends.get(v.s+"|"+ps[(i+1)%ps.length].s);
+ if(!chosen)for(const bend of candidates){
+ const path=[a,...bend,b];let cost=0;
+ const u=a.alt||a,z=b.alt||b,dx=z.x-u.x,dy=z.y-u.y;
+ for(let j=1;j<path.length;j++){
+ const X=path[j].x-path[j-1].x,Y=path[j].y-path[j-1].y;
+ cost-=35*(X*dx+Y*dy)/((Math.hypot(X,Y)*Math.hypot(dx,dy))||1)
+ }
+ const prev=pt(l.p.at(-2)||v),next=pt(ps[i+2]||ps[(i+1)%ps.length]);
+ for(const [x,y,z] of [[prev,a,path[1]],[path.at(-2),b,next]]){
+ let cos=((x.x-y.x)*(z.x-y.x)+(x.y-y.y)*(z.y-y.y))/(dist(x,y)*dist(z,y)||1);
+ cost+=cos>.01?65:cos*6
+ }
+ for(let k=1;k<path.length;k++){
+ const c=path[k-1],e=path[k];
+ for(const p of nodes)if(p!==a&&p!==b)cost+=Math.max(0,42-dist(p,project(p,c,e)));
+ for(const [s,t] of segments)if(dist(project(c,s,t),c)<1&&dist(project(e,s,t),e)<1)cost+=60;
+ }
+ if(cost<low){low=cost;chosen=bend}
+ }
+ if(cache.has(key)){let prev=cache.get(key);chosen=prev.id===v.s?prev.bend:[...prev.bend].reverse()}else cache.set(key,{id:v.s,bend:chosen});l.p.push(...clone(chosen));let path=[a,...chosen,b];for(let j=1;j<path.length;j++)segments.push([path[j-1],path[j]])
+ })
+ }
+ D.style.font=Math.max(18,D.style.font);D.style.station=Math.max(6,D.style.station);
+ const labels=D.lines.flatMap(l=>badgePlaces(l).map(p=>({...p,w:17})));
+ for(const id of Object.keys(D.stations).sort((a,b)=>Number(isX(b))-Number(isX(a)))){
+ const p=S(id),h=D.style.font*.64,w=(p.name.length+(D.style.numbers?1.6:0))*D.style.font*.51;
+ let best,low=Infinity;
+ for(const extra of [0,12,24,40])for(const k of ['t','b','r','l','tr','bl','br','tl']){
+ let [dx,dy,anchor]=dirs[k];dx+=Math.sign(dx)*extra;dy+=Math.sign(dy)*extra;let x=p.x+dx+(anchor==='start'?w:anchor==='end'?-w:0),y=p.y+dy,cost=extra*.65;
+ for(const q of labels)if(Math.abs(x-q.x)<w+q.w+4&&Math.abs(y-q.y)<h*2+3)cost+=90;
+ for(const q of nodes)if(q!==p&&Math.abs(q.x-x)<w+10&&Math.abs(q.y-y)<h+10)cost+=50;
+ for(const [a,b] of segments)for(let f=-.95;f<=1;f+=.3){let z={x:x+w*f,y};if(dist(project(z,a,b),z)<h+4)cost+=3}
+ if(cost<low){low=cost;best={dx,dy,anchor,x,y,w}}
+ }
+ Object.assign(p,{dx:best.dx,dy:best.dy,anchor:best.anchor,angle:0});labels.push(best)
+ }
+ sel=null;
+}
+const releases=[
+ [
+  "2026-12-29",
+  "2.10",
+  "更新日志按日期分组，同一天的版本合并展示。"
+ ],
+ [
+  "2026-12-29",
+  "2.9",
+  "换乘站移动后重新校正区间站序，支持局部拉顺。"
+ ],
+ [
+  "2026-12-29",
+  "2.8",
+  "地理图智能站名避让、远景简化，示意图共线补全和线宽调节。"
+ ],
+ [
+  "2026-12-29",
+  "2.7",
+  "多段横竖约束、双向站距、图例四向布局及淡蓝河流。"
+ ],
+ [
+  "2026-12-29",
+  "2.6",
+  "独立调整紧凑度和城市中轴，增加排版预览、线路图例和共线间距。"
+ ],
+ [
+  "2026-12-29",
+  "2.5",
+  "修正支线方向、站序及环线共线显示。"
+ ],
+ [
+  "2026-12-29",
+  "2.4",
+  "按换乘区间拉直走线，优化标注避让，修复切换视图时地理图新增拐点的问题。"
+ ],
+ [
+  "2026-12-29",
+  "2.3",
+  "独立整理示意图，按相对方位重排站点，统一水平、垂直与 45° 走线。"
+ ],
+ [
+  "2026-12-29",
+  "2.2",
+  "共线区间、换乘站名筛选与自动整理。"
+ ],
+ [
+  "2026-12-29",
+  "2.1",
+  "地理图尺寸调节与比例尺。"
+ ],
+ [
+  "2026-12-29",
+  "2.0",
+  "地理图、示意图双模式及工程导入导出。"
+ ]
+];
+
+const version='v'+releases[0][1];
+document.querySelector('footer .space').insertAdjacentHTML('afterend','<button id="versions">'+version+' · 1nEur0</button>');
+$('#versions').onclick=()=>{
+ const days=new Map();
+ for(const [date,id,note] of releases){
+ if(!days.has(date))days.set(date,[]);
+ days.get(date).push('<p><b style="color:var(--blue)">v'+esc(id)+'</b>　'+esc(note)+'</p>')
+ }
+ const log=[...days].map(([day,rows])=>'<h3 style="font-size:15px;border-bottom:1px solid var(--line);padding-bottom:7px"><time datetime="'+day+'">'+day.replace('-','年').replace('-','月')+'日</time></h3>'+rows.join('')).join('');
+ dialog('轨绘 · '+version,'<p>作者：1nEur0<br><a href="mailto:18177322653@163.com">18177322653@163.com</a></p><details open><summary style="cursor:pointer">版本更新日志</summary>'+log+'</details>')
+};

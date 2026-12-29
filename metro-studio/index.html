@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#ffffff">
+<title>轨绘 · 地铁线路图设计器</title>
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="studio.css">
+</head>
+<body>
+<header>
+  <div class="brand"><img src="logo.svg" width="35" height="35" alt="">轨绘</div>
+  <i class="sep"></i>
+  <div class="menuRoot"><button id="project" data-a="project" aria-label="工程菜单"><b id="name"></b><i data-i="ChevronDown"></i></button>
+  <div class="pop" id="fileMenu" hidden>
+    <button data-a="rename"><i data-i="Pencil"></i>重命名</button>
+    <button data-a="new"><i data-i="FilePlus2"></i>新建画布</button>
+    <button data-a="sample"><i data-i="Map"></i>打开示例线路</button>
+    <hr><button data-a="json"><i data-i="FileJson"></i>保存工程文件<small>Ctrl S</small></button>
+  </div></div>
+  <span id="saved"></span>
+  <div class="space"></div>
+  <div id="modes"><button data-a="diagram"><i data-i="Route"></i>示意图</button><button data-a="geo"><i data-i="Map"></i>地理图</button></div><div class="space modeSpace"></div><div class="history"><button data-a="undo" title="撤销 (Ctrl Z)"><i data-i="Undo2"></i></button><button data-a="redo" title="重做 (Ctrl Shift Z)"><i data-i="Redo2"></i></button></div>
+  <i class="sep"></i>
+  <div class="actions">
+    <button data-a="new" title="新建画布"><i data-i="FilePlus2"></i><span>新建</span></button>
+    <button data-a="import" title="导入工程或底图"><i data-i="Upload"></i><span>导入</span></button>
+    <button data-a="export" class="primary" title="导出"><i data-i="Download"></i><span>导出</span></button>
+  </div>
+  <button class="mobilePanel" data-a="panel" title="切换侧栏"><i data-i="Layers"></i></button>
+</header>
+<main>
+  <section id="view" aria-label="地铁线路图画布">
+    <div id="tiles"></div><div id="mapStatus" hidden></div><svg id="paper" xmlns="http://www.w3.org/2000/svg" tabindex="0" role="application" aria-label="地铁线路图，按问号查看快捷键">
+      <g id="art"></g><g id="over"></g>
+    </svg>
+    <div id="tools" class="float" role="toolbar"></div>
+    <div id="context" class="float" hidden></div>
+    <div id="geoTools" class="float" hidden></div><div id="credit" hidden></div><div id="zoom" class="float">
+      <button data-a="minus" title="缩小 (−)"><i data-i="Minus"></i></button>
+      <button data-a="resetZoom" id="percent" title="恢复 100%"></button>
+      <button data-a="plus" title="放大 (+)"><i data-i="Plus"></i></button>
+      <i class="sep"></i>
+      <button data-a="fit" title="适应画布 (F)"><i data-i="Scan"></i></button>
+    </div>
+    <div class="float" id="viewTools">
+      <button data-a="focus" title="专注模式 (Tab)"><i data-i="Maximize"></i></button>
+      <i class="sep"></i>
+      <button data-a="help" title="使用帮助 (?)"><i data-i="CircleHelp"></i></button>
+    </div>
+    <div id="toast" role="status" hidden></div>
+    <div id="start" hidden></div>
+  </section>
+  <aside>
+    <nav><button data-a="layers"><i data-i="Layers"></i>图层</button><button data-a="props"><i data-i="SlidersHorizontal"></i>属性</button><button data-a="panel" class="mobilePanel" title="收起"><i data-i="X"></i></button></nav>
+    <div id="pane"></div>
+  </aside>
+</main>
+<footer>
+  <div id="stats"></div>
+  <div class="space"></div>
+  <div id="coords"></div><i class="sep"></i>
+  <button data-a="help"><i data-i="Keyboard"></i>快捷键</button>
+</footer>
+<dialog id="modal"></dialog>
+<input type="file" id="open" hidden accept="application/json,.json,.metro,.png,.jpeg,.jpg,.webp">
+<script src="icons.js"></script><script src="model.js"></script><script src="studio.js"></script><script src="geo.js"></script><script src="layout.js"></script><script src="app.js"></script>
+</body></html>
