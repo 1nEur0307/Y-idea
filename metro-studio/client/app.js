@@ -82,7 +82,7 @@ async function exportPic(type,m){
    ctx.save();ctx.globalAlpha=mapState().opacity/100;if(mapState().source==='gray')ctx.filter='grayscale(1)';
    await Promise.all(imgs.map(img=>img.decode()));
    for(let img of imgs)ctx.drawImage(img,(parseFloat(img.style.left)-s.x)*ratio,(parseFloat(img.style.top)-s.y)*ratio,parseFloat(img.style.width)*ratio,parseFloat(img.style.height)*ratio);
-   if(mapState().source==='topo'){await terrainReady;const terrain=$('#terrain');if(terrain)ctx.drawImage(terrain,-s.x*ratio,-s.y*ratio,terrain.width*ratio,terrain.height*ratio)}
+   if(mapState().source==='topo'){await terrainReady;const terrain=$('#terrain');if(terrain)ctx.drawImage(terrain,(terrain.tx-s.x)*ratio,(terrain.ty-s.y)*ratio,terrain.width*terrain.ratio*ratio,terrain.height*terrain.ratio*ratio)}
    ctx.restore()
   }
   const img=new Image();img.src=URL.createObjectURL(blob);await img.decode();ctx.drawImage(img,0,0);URL.revokeObjectURL(img.src);
@@ -423,7 +423,7 @@ function arrangeNetwork(opt){
  }
  sel=null;
 }
-const releases=[["2026-12-29","3.5","地理图支持校园级放大、70 米与 100 米预设及户外等高线底图。"],["2026-12-29","3.4","地理图与示意图独立保存拐点，切换视图保留原有站间走向。"],["2026-12-29","3.3","手机添加拐点时保持画布可见。新增整线与区间几何继承，可同步或独立复制。"],["2026-12-29","3.2","云端自动保存改为最后一次编辑后 60 秒，本机持续保存，Ctrl S 立即同步。"],["2026-12-29","3.1","新增云端自动保存、Ctrl S 快速保存与带时间的历史版本。普通工程保留最近三个版本，VIP 不限工程和版本数量。"],["2026-12-29","3.0","新增独立账号、登录注册和个人云端工程。每个账号最多保存 10 个工程。"],["2026-12-29","2.11","首次进入可选桂林、江州案例或空白画布，已有草稿自动恢复。"],
+const releases=[["2026-12-29","3.6","等高线跟随地图实时平移，预加载视口周边地形。"],["2026-12-29","3.5","地理图支持校园级放大、70 米与 100 米预设及户外等高线底图。"],["2026-12-29","3.4","地理图与示意图独立保存拐点，切换视图保留原有站间走向。"],["2026-12-29","3.3","手机添加拐点时保持画布可见。新增整线与区间几何继承，可同步或独立复制。"],["2026-12-29","3.2","云端自动保存改为最后一次编辑后 60 秒，本机持续保存，Ctrl S 立即同步。"],["2026-12-29","3.1","新增云端自动保存、Ctrl S 快速保存与带时间的历史版本。普通工程保留最近三个版本，VIP 不限工程和版本数量。"],["2026-12-29","3.0","新增独立账号、登录注册和个人云端工程。每个账号最多保存 10 个工程。"],["2026-12-29","2.11","首次进入可选桂林、江州案例或空白画布，已有草稿自动恢复。"],
  [
   "2026-12-29",
   "2.10",

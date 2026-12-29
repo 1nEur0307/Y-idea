@@ -37,13 +37,13 @@ function geoUI(){
  if(D.geo&&tool==='line'&&!drawing&&L())$('#context').innerHTML=chip(L())+'<span>点击地图布站 · 拖空白处平移</span>'+btn('finish','完成','','primary')
 }
 function tiles(){
- const boxEl=$('#tiles');clearTimeout(tileJob);const run=++terrainRun;$('#terrain')?.remove();terrainReady=null;
+ const boxEl=$('#tiles');clearTimeout(tileJob);if(!D.geo||mapState().source!=='topo'){terrainRun++;$('#terrain')?.remove();terrainReady=null;terrainView=null}
  if(!D.geo){$('#frame').hidden=true;boxEl.replaceChildren();$('#mapStatus').hidden=true;return}
  const g=mapState(),z=clamp(Math.round(g.z+Math.log2(unit())+(D.sizing?.tiles==='normal'?0:D.sizing?.tiles==='large'?-.45:.35)),2,19),n=2**z,c=merc(g.lon,g.lat,g.z),sz=unit()*2**(g.z-z)*256;
  const origin=screen({x:540-c.x,y:325-c.y});
  boxEl.style.opacity=g.opacity/100;boxEl.style.filter=g.source==='gray'?'grayscale(1)':'none';
  for(let img of [...boxEl.children]){
-   if(+img.dataset.z!==z){img.remove();continue}
+   if(img.id==='terrain')continue;if(+img.dataset.z!==z){img.remove();continue}
    place(img,+img.dataset.x,+img.dataset.y)
  }
  function place(img,x,y){
@@ -53,9 +53,9 @@ function tiles(){
  const frame=$('#frame');
  if(r){const a=screen(r);frame.style.cssText='pointer-events:none;position:absolute;border:1.5px dashed #2666ef;box-shadow:0 0 0 9999px #17314922;left:'+a.x+'px;top:'+a.y+'px;width:'+r.w*unit()+'px;height:'+r.h*unit()+'px'}
  frame.hidden=!r;
- tileJob=setTimeout(()=>{
+ if(g.source==='topo')moveTerrain(g,origin);tileJob=setTimeout(()=>{
   let need=new Set(),status=$('#mapStatus');status.hidden=true;
-  if(g.source==='topo')terrainReady=drawTerrain(run,g,origin);if(sz<95){status.hidden=false;status.textContent='请放大查看地图';return}
+  if(sz<95){status.hidden=false;status.textContent='请放大查看地图';return}
   for(let x=Math.max(0,Math.floor(-origin.x/sz));x<Math.min(n,(W-origin.x)/sz);x++){
    for(let y=Math.max(0,Math.floor(-origin.y/sz));y<Math.min(n,(H-origin.y)/sz);y++){
     let id='t'+z+'-'+x+'-'+y;need.add(id);
@@ -68,7 +68,7 @@ function tiles(){
     place(img,x,y)
    }
   }
-  for(let img of [...boxEl.children])if(!need.has(img.id))img.remove();
+  for(let img of [...boxEl.children])if(img.id!=='terrain'&&!need.has(img.id))img.remove();
  },165)
 }
 function allPoints(){
@@ -293,10 +293,32 @@ function terrainTile(z,x,y){
  }
  return terrainCache.get(k)
 }
-async function drawTerrain(run,g,origin){
+
+let terrainView=null;
+function alignTerrain(cv,v){
+ const ratio=v.u/cv.u;
+ cv.tx=v.x-cv.ox*ratio;cv.ty=v.y-cv.oy*ratio;cv.ratio=ratio;
+ cv.style.transformOrigin='0 0';cv.style.transform='translate3d('+cv.tx+'px,'+cv.ty+'px,0) scale('+ratio+')';
+ return ratio===1&&cv.tx<=-64&&cv.ty<=-64&&cv.tx+cv.width>=W+64&&cv.ty+cv.height>=H+64
+}
+function moveTerrain(g,origin){
+ const key=[g.lon,g.lat,g.z].join(',');
+ if(terrainView?.key!==key){terrainRun++;terrainReady=null;$('#terrain')?.remove()}
+ terrainView={x:origin.x,y:origin.y,u:unit(),key};
+ const cv=$('#terrain');
+ if(cv&&alignTerrain(cv,terrainView))return;
+ if(terrainReady)return;
+ const run=terrainRun,view=terrainView;
+ terrainReady=drawTerrain(run,g,{x:view.x+256,y:view.y+256},view).finally(()=>{
+  if(run!==terrainRun)return;
+  terrainReady=null;
+  if(terrainView!==view)moveTerrain(mapState(),terrainView)
+ })
+}
+async function drawTerrain(run,g,origin,snapshot){
  const level=g.z+Math.log2(unit()),z=clamp(Math.floor(level),2,14),sz=256*2**(level-z);
  const step=level>=15?10:level>=13?20:level>=11?50:level>=9?100:250;
- const w=Math.ceil(W),h=Math.ceil(H),startX=Math.floor(-origin.x/sz),startY=Math.floor(-origin.y/sz);
+ const w=Math.ceil(W)+512,h=Math.ceil(H)+512,startX=Math.floor(-origin.x/sz),startY=Math.floor(-origin.y/sz);
  const cols=Math.ceil((w-origin.x)/sz)-startX,rows=Math.ceil((h-origin.y)/sz)-startY;
  if(cols*rows>100||cols<1||rows<1)return;
  const raw=document.createElement('canvas');raw.width=256*cols;raw.height=256*rows;
@@ -331,7 +353,7 @@ async function drawTerrain(run,g,origin){
    left=alt
   }
  }
- ctx.putImageData(im,0,0);$('#tiles').append(cv);
+ ctx.putImageData(im,0,0);Object.assign(cv,{ox:origin.x,oy:origin.y,u:snapshot.u});alignTerrain(cv,terrainView);$('#terrain')?.remove();$('#tiles').append(cv);
  if($('#terrainInfo'))$('#terrainInfo').textContent='等高距 '+step+' m · Mapzen'
 }
 
