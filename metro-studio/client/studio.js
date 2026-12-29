@@ -17,7 +17,7 @@ $('#tools').innerHTML=toolList.map(([k,i,n,s],j)=>(j===5?'<i class="sep"></i>':'
 const clone=v=>structuredClone(v);
 let D=sample(),active=D.lines[0].id,tab='layers',tool='select',sel=null;
 let center={x:540,y:325},zoom=1,base=1,fitUnit=true,W=0,H=0,grid=true,snap=true,angles=true;
-let drag=null,preview=null,drawing=null,first=null,space=false,undo=[],redo=[],changed=0,db=null,notice,editing=false;
+let atStart=false;let drag=null,preview=null,drawing=null,first=null,space=false,undo=[],redo=[],changed=0,db=null,notice,editing=false;
 const L=id=>D.lines.find(l=>l.id===(id||active)),S=id=>D.stations[id],T=id=>D.texts.find(t=>t.id===id);
 const pt=p=>p.s?S(p.s):p;
 const linesAt=id=>D.lines.filter(l=>l.p.some(p=>p.s===id));
@@ -188,7 +188,7 @@ function overlay(){
    }
    l.p.forEach((p,i)=>{if(!p.s)a+='<rect '+data('bend',l.id,i)+' x="'+(p.x-r)+'" y="'+(p.y-r)+'" width="'+r*2+'" height="'+r*2+'" rx="'+1.8/u+'" stroke="'+blue+'" stroke-width="'+1.8/u+'" fill="'+(sel?.kind==='bend'&&sel.i===i?blue:'white')+'"/>'});
    if(drawing&&l.p.length){
-    const end=pt(l.p.at(-1));halo(end);
+    const end=pt(l.p[atStart&&drawing?0:l.p.length-1]);halo(end);
     if(preview){let v=[end,...route(end,preview,preview.free),preview];a+='<path pointer-events="none" d="'+pathFor(v,l.radius,false)+'" stroke="'+l.color+'" stroke-dasharray="'+10/u+' '+7/u+'" stroke-width="'+(l.width*sizes().line)+'" opacity=".65" fill="none"/>';halo(preview,8)}
    }
  }
@@ -210,7 +210,7 @@ function chrome(){
  const keys=Object.keys(D.stations);
  $('#stats').innerHTML=[['tracks',D.lines.length+' 条线路'],['CircleDot',keys.length+' 座车站'],['join',keys.filter(isX).length+' 座换乘站']].map(([ic,v])=>'<span>'+icon(ic,16)+v+'</span>').join('');
  let h='';
- if(tool==='line'&&L())h=chip(L())+'<span>'+(drawing?'点击布站 · Alt 添加转折点':'点击画布开始绘制')+'</span>'+(drawing?btn('finish','完成','Check','primary'):btn('addLine','新线路','Plus','link'));
+ if(tool==='line'&&L())h=chip(L())+'<span>'+(drawing?(atStart?'从起点续画 · 点击布站':'从末端续画 · 点击布站'):'点击画布开始绘制')+'</span>'+(drawing?btn('finish','完成','Check','primary'):btn('addLine','新线路','Plus','link'));
  if(tool==='station')h='<span>点击线路加站，或在空白处追加车站</span>'+btn('finish','完成','','primary');
  if(tool==='transfer')h='<span>'+(first?'选择另一座车站或另一条线路':'先选择一座车站')+'</span>'+btn('finish','取消');
  if(tool==='text')h='<span>点击画布放置文字</span>'+btn('finish','取消');
@@ -307,7 +307,7 @@ function choose(kind,id,i,at,open=true){
 }
 function setTool(next){
  if(next==='line'&&!L())return newLine();
- drawing=null;preview=null;first=null;sel=null;tool=next;closePanel();tab='layers';render()
+ atStart=false;drawing=null;preview=null;first=null;sel=null;tool=next;closePanel();tab='layers';render()
 }
 function editable(l=L()){
  if(l?.hidden||l?.locked){show(l.locked?'线路已锁定，请先解锁':'请先显示该线路');return false}return !!l
@@ -329,8 +329,8 @@ function newLine(){
 }
 function extend(reverse=false){
  let l=L();if(!editable(l)||l.closed)return;
- if(reverse)change(()=>l.p.reverse());
- setTool('line');drawing=l.id;sel={kind:'line',id:l.id};render()
+ 
+ setTool('line');atStart=reverse;drawing=l.id;sel={kind:'line',id:l.id};render()
 }
 function clean(){
  const used=new Set(D.lines.flatMap(l=>l.p.map(p=>p.s)));
@@ -450,18 +450,18 @@ function drawPoint(e,h){
    else if(tool==='line'){l=null}
    else{show('点击已有线路加站，或选择一条非环线');return}
  }
- const end=l?.p.length?pt(l.p.at(-1)):null;
+ const end=l?.p.length?pt(l.p[atStart&&drawing?0:l.p.length-1]):null;
  if(end&&dist(end,q)<(D.geo?3/unit():1)){if(e.detail>=2)setTool('select');return}
- const closing=id&&l?.p.length>=3&&l.p[0].s===id;
+ const closing=id&&l?.p.length>=3&&l.p[atStart&&drawing?l.p.length-1:0].s===id;
  if(id&&l?.p.some(v=>v.s===id)&&!closing){show('同一站已在线路中');return}
  change(()=>{
   if(!l){let n=1;while(D.lines.some(m=>m.code===String(n)))n++;l=line(n);D.lines.push(l);active=l.id}
   const bends=route(end,q,e.shiftKey);
-  l.p.push(...bends);
+  if(atStart&&drawing)l.p.unshift(...[...bends].reverse());else l.p.push(...bends);
   if(closing){l.closed=true;setTool('select');return}
   const prev=bends.at(-1)||end,dir=prev&&Math.abs(prev.y-q.y)>Math.abs(prev.x-q.x)?'r':'t';
   const v=id?{s:id}:e.altKey&&tool==='line'?q:autoStop(q,dir);
-  l.p.push(v);drawing=l.id;preview=null;sel={kind:'line',id:l.id}
+  if(atStart&&drawing)l.p.unshift(v);else{atStart=false;l.p.push(v)}drawing=l.id;preview=null;sel={kind:'line',id:l.id}
  })
 }
 function toolAction(e,h){

@@ -1,3 +1,43 @@
+async function gallery(op,input,sql,bucket,owner,admin,now){
+ const id=String(input.id||''),tidy=(v,n)=>typeof v==='string'?v.trim().slice(0,n):'';
+ if(op==='gallery'){
+ const offset=Math.max(0,Math.min(1000000,parseInt(input.offset)||0));
+ const rows=await sql('SELECT w.id,w.title,w.note,w.created,m.display AS author,(w.author=? OR ?=1) AS canDelete,(SELECT COUNT(*) FROM likes WHERE work=w.id) AS hearts,(SELECT COUNT(*) FROM replies WHERE work=w.id) AS comments,EXISTS(SELECT 1 FROM likes WHERE work=w.id AND author=?) AS liked FROM works w JOIN members m ON w.author=m.id WHERE ?=0 OR w.author=? ORDER BY w.created DESC LIMIT 13 OFFSET ?',owner,+admin,owner,+!!input.mine,owner,offset).all();
+ return json({items:rows.results.slice(0,12),more:rows.results.length>12})
+ }
+ if(['publish','reply'].includes(op)){
+ const k=await hash('forum'+op+owner+Math.floor(now/600000));
+ const hits=await sql('INSERT INTO attempts VALUES (?,1,?) ON CONFLICT(bucket) DO UPDATE SET hits=hits+1 RETURNING hits',k,now+600000).first();
+ if(hits.hits>(op==='publish'?5:35))return error('操作频繁，请稍后再试',429)
+ }
+ if(op==='publish'){
+ const title=tidy(input.title,60),note=tidy(input.note,240),data=input.image;
+ if(!title||typeof data!=='string'||!/^data:image[/]jpeg;base64,[/]9j[/][A-Za-z0-9+/]+={0,2}$/.test(data))return error('请填写标题并检查图片');
+ const key=crypto.randomUUID(),bytes=Uint8Array.from(atob(data.split(',')[1]),c=>c.charCodeAt(0));
+ await bucket.put('gallery/'+key,bytes);
+ try{await sql('INSERT INTO works VALUES (?,?,?,?,?)',key,owner,title,note,now).run()}catch(e){await bucket.delete('gallery/'+key);throw e}
+ return json({id:key})
+ }
+ const w=await sql('SELECT author FROM works WHERE id=?',id).first();
+ if(!w)return error('作品已移除',404);
+ const manage=admin||w.author===owner;
+ if(op==='discussion'){
+ const rows=await sql('SELECT r.id,r.body,r.created,m.display AS author,(r.author=? OR ?=1) AS canDelete FROM replies r JOIN members m ON r.author=m.id WHERE r.work=? ORDER BY r.created DESC LIMIT 100',owner,+manage,id).all();
+ return json({items:rows.results})
+ }
+ if(op==='removeWork'){
+ if(!manage)return error('无权删除',403);
+ await sql('DELETE FROM works WHERE id=?',id).run();await bucket.delete('gallery/'+id)
+ }else if(op==='removeReply'){
+ await sql('DELETE FROM replies WHERE work=? AND id=? AND (author=? OR ?=1)',id,String(input.reply),owner,+manage).run()
+ }else if(op==='heart'){
+ await sql(input.like?'INSERT OR IGNORE INTO likes VALUES (?,?)':'DELETE FROM likes WHERE work=? AND author=?',id,owner).run()
+ }else if(op==='reply'){
+ const body=tidy(input.body,300);if(!body)return error('请填写评论');
+ await sql('INSERT INTO replies VALUES (?,?,?,?,?)',crypto.randomUUID(),id,owner,body,now).run()
+ }
+ return json({ok:true})
+}
 const wxEnabled=env=>!!(env.WECHAT_APP_ID&&env.WECHAT_APP_SECRET);
 async function wechat(op,input,req,env,sql,now){
  if(!wxEnabled(env))return error('尚未配置微信开放平台',503);
@@ -106,7 +146,7 @@ async function api(req,env,url){
  const db=env.DB,bucket=env.BUCKET,now=Date.now(),op=url.pathname.slice(5);
  const sql=(s,...values)=>db.prepare(s).bind(...values);
  if(req.method!=='POST'||!req.headers.get('content-type')?.startsWith('application/json')||req.headers.get('sec-fetch-site')==='cross-site')return error('无效请求',403);
- const limit=op==='save'?max:op==='portrait'?180000:4096;
+ const limit=op==='publish'?6000000:op==='save'?max:op==='portrait'?180000:4096;
  if(+req.headers.get('content-length')>limit)return error('工程超过 16 MiB，请压缩图片底图',413);
  const body=await req.text();
  if(encoder.encode(body).length>limit)return error('请求过大',413);
@@ -142,6 +182,7 @@ async function api(req,env,url){
   return json({token,name:user.display})
  }
  const token=req.headers.get('X-Metro-Session')||'';
+ if(!token&&['gallery','discussion'].includes(op))return gallery(op,input,sql,bucket,'',false,now);
  if(!/^[a-f0-9]{64}$/.test(token))return error('请先登录',401);
  const digest=await hash(token);
  const user=await sql('SELECT members.id,display FROM sessions JOIN members ON sessions.owner=members.id WHERE digest=? AND expires>?',digest,now).first();
@@ -157,6 +198,7 @@ async function api(req,env,url){
   }
   return json({ok:true})
  }
+ if(['publish','gallery','discussion','heart','reply','removeWork','removeReply'].includes(op))return gallery(op,input,sql,bucket,owner,vip,now);
  if(op==='mapKey')return json({key:(vip)?env.TIANDITU_KEY||'':''});
  if(op==='logout'){await sql('DELETE FROM sessions WHERE digest=?',digest).run();return json({ok:true})}
  if(op==='list'){
@@ -213,6 +255,11 @@ async function api(req,env,url){
 export default {async fetch(req,env){
  const url=new URL(req.url);
 
+ if(/^[/]art[/][a-f0-9-]{36}$/.test(url.pathname)){
+ const id=url.pathname.slice(5);
+ const img=await env.DB.prepare('SELECT id FROM works WHERE id=?').bind(id).first()&&await env.BUCKET.get('gallery/'+id);
+ return img?new Response(img.body,{headers:{'Content-Type':'image/jpeg','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'none'; sandbox"}}):new Response(null,{status:404})
+ }
  if(url.pathname.startsWith('/api/')){
   try{return await api(req,env,url)}catch{return error('云端服务暂时不可用，请保留本机草稿并重试',503)}
  }

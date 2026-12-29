@@ -98,13 +98,13 @@ function authForm(register=false){
  rememberCloud(data.token,data.name);await cloudList()
  })}
 }
-async function cloudList(){
+async function cloudList(filesOnly=false){
  await queue;const {name,projects,vip,linked,avatar}=await cloudRequest('list');portrait=avatar;premium=vip;rememberCloud(authToken,name);
  const link=currentCloud?.name===name&&projects.find(q=>q.id===currentCloud.id);
  const entry=link&&link.revision===currentCloud.revision?link:null;
  const full=!vip&&projects.length>=10;
  const rows=projects.map((p,i)=>'<div class="cloudRow"><div><b>'+esc(p.title)+'</b><small>'+dateTime(p.updated)+' · '+slot(p,vip)+' · '+Math.ceil(p.bytes/1024)+' KB</small></div><button class="link" data-history="'+i+'">历史</button><button data-open="'+i+'" class="link">打开</button><button data-remove="'+i+'" class="danger" title="删除云端工程">'+icon('Trash2',16)+'</button></div>').join('');
- dialog('个人主页',profileHeader(name,vip,projects.length)+
+ dialog(filesOnly===true?'云端工程':'个人主页',(filesOnly===true?'':profileHeader(name,vip,projects.length))+
  '<div class="cloudSave"><label class="field">当前工程名称<input id="cloudTitle" maxlength="80" value="'+esc(D.title)+'"></label><div class="buttons">'+
  (entry?'<button id="overwrite" class="primary">更新此工程</button>':'')+
  '<button id="newCloud" class="'+(entry?'':'primary')+'" '+(full?'disabled':'')+'>'+(entry||link?'另存为新工程':'保存到云端')+'</button></div><small>'+
@@ -150,15 +150,16 @@ async function cloudList(){
  if(currentCloud?.id===p.id){linkCloud(null)}await cloudList()
  }))
  };
- faceEvents();mailButton(true);wxButton(true,linked);
- $('#logout').onclick=()=>{
+ if(filesOnly===true)return;faceEvents();mailButton(true);wxButton(true,linked);
+ $('#logout').onclick=signOut;
+}
+function signOut(){
  dialog('退出登录',hint('未保存到云端的修改只在本机。共用设备建议勾选清除本机草稿。')+'<label class="row"><input type="checkbox" id="wipe" checked> 同时清除本机草稿和撤销记录</label><div id="cloudError" role="alert"></div>'+foot('退出登录'));
  $('#accept').onclick=()=>cloudRun(async()=>{
  const wipe=$('#wipe').checked;await cloudRequest('logout');clearTimeout(autoTimer);cloudDirty=false;rememberCloud('',null);modal.close();
  if(wipe){switchDoc(blank());undo=[];redo=[];historyButtons()}show('已退出登录')
  })
  }
-}
 function cloudHome(){
  if(!authToken)return authForm();
  dialog('个人主页','<div id="cloudError"></div>'+hint('正在加载工程列表…'));
@@ -229,3 +230,56 @@ async function wxReturn(){
 window.addEventListener('load',wxReturn);
 
 if(authToken){const initialSession=authToken;cloudRequest('list').then(info=>{if(authToken===initialSession){portrait=info.avatar;premium=info.vip;rememberCloud(authToken,info.name)}}).catch(()=>{})}
+
+const userWrap=document.createElement('div');
+userWrap.id='userWrap';cloudBtn.before(userWrap);userWrap.append(cloudBtn);
+userWrap.insertAdjacentHTML('beforeend','<div id="userMenu" hidden><button id="myAccount">个人主页</button><button id="myFiles">云端工程</button><button id="myWorks">我的作品</button><button id="upgrade">充值会员</button><button id="signOut">退出登录</button></div>');
+const userMenu=$('#userMenu');
+let menuDelay;
+function hideUser(){userMenu.hidden=true}
+userWrap.onpointerenter=e=>{clearTimeout(menuDelay);if(authToken&&e.pointerType==='mouse')userMenu.hidden=false};
+userWrap.onpointerleave=()=>menuDelay=setTimeout(hideUser,200);
+userMenu.onclick=hideUser;
+cloudBtn.onclick=e=>{if(authToken&&matchMedia('(hover:none)').matches)userMenu.hidden=!userMenu.hidden;else{hideUser();cloudHome()}};
+document.addEventListener('pointerdown',e=>{if(!userWrap.contains(e.target))hideUser()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')hideUser()});
+$('#myAccount').onclick=cloudHome;
+$('#myFiles').onclick=()=>cloudRun(()=>cloudList(true));
+$('#myWorks').onclick=()=>square(true);
+$('#upgrade').onclick=()=>dialog('充值会员','<div class="memberCard">'+crownMark+' 轨绘 VIP</div>'+hint('暂未开放充值'));
+$('#signOut').onclick=signOut;
+$('#plaza').onclick=()=>square();
+function square(mine=false,offset=0){
+ dialog('作品广场','<div id="cloudError"></div>'+hint('正在加载作品…'));
+ cloudRun(()=>feed(mine,offset))
+}
+async function feed(mine=false,offset=0){
+ const {items,more}=await cloudRequest('gallery',{mine,offset});
+ dialog('作品广场','<div class="row"><button id="allWorks" class="'+(!mine?'on':'')+'">最新作品</button><button id="mineOnly" class="'+(mine?'on':'')+'">我的作品</button><span class="space"></span><button id="publish" class="primary">发布作品</button></div><div id="cloudError"></div><div id="board">'+items.map((w,i)=>'<button data-work="'+i+'"><img loading="lazy" src="/art/'+encodeURIComponent(w.id)+'"><b>'+esc(w.title)+'</b><small>'+esc(w.author)+' · ♡ '+w.hearts+' · '+w.comments+' 条评论</small></button>').join('')+'</div>'+(!items.length?hint(mine?'你还没有发布作品。':'还没有作品，欢迎分享你的第一张线路图。'):'')+'<div class="row">'+(offset?'<button id="newer">上一页</button>':'')+(more?'<button id="older">下一页</button>':'')+'</div>');
+ $('#allWorks').onclick=()=>square();$('#mineOnly').onclick=()=>authToken?square(true):authForm();
+ if($('#older'))$('#older').onclick=()=>square(mine,offset+12);
+ if($('#newer'))$('#newer').onclick=()=>square(mine,offset-12);
+ $('#publish').onclick=()=>authToken?cloudRun(composeWork):authForm();
+ for(const b of modal.querySelectorAll('[data-work]'))b.onclick=()=>cloudRun(()=>discussion(items[b.dataset.work],mine,offset))
+}
+async function composeWork(){
+ if(D.geo)throw Error('请先切换至示意图，确认画面后再发布。');
+ if(!D.lines.some(l=>l.p.length>1))throw Error('请先绘制一条线路');
+ const r=mapBounds(),w=r.w+60,h=r.h+60,k=Math.min(3,2400/Math.max(w,h)),cv=document.createElement('canvas');
+ cv.width=Math.max(1,Math.round(w*k));cv.height=Math.max(1,Math.round(h*k));
+ const src='<svg xmlns="http://www.w3.org/2000/svg" width="'+cv.width+'" height="'+cv.height+'" viewBox="'+[r.x-30,r.y-30,w,h].join(' ')+'">'+artwork(true)+'</svg>';
+ const pic=new Image();pic.src=URL.createObjectURL(new Blob([src],{type:'image/svg+xml'}));
+ try{await pic.decode();const ctx=cv.getContext('2d');ctx.fillStyle=D.style.bg||'#fff';ctx.fillRect(0,0,cv.width,cv.height);ctx.drawImage(pic,0,0)}finally{URL.revokeObjectURL(pic.src)}
+ const image=cv.toDataURL('image/jpeg',.9);
+ dialog('发布作品','<img class="workPic" src="'+image+'"><label class="field">作品名<input id="workTitle" maxlength="60" value="'+esc(D.title.slice(0,60))+'"></label><label class="field">设计说明<textarea maxlength="240" id="workNote"></textarea></label>'+hint('所有访客可查看这张图片、用户名和说明。请检查图中隐私信息。不会公开工程文件，后续编辑也不会同步到广场。')+'<div id="cloudError"></div>'+foot('确认公开发布'));
+ $('#accept').onclick=()=>cloudRun(async()=>{await cloudRequest('publish',{title:$('#workTitle').value,note:$('#workNote').value,image});await feed(true)})
+}
+async function discussion(w,mine,offset){
+ const id=w.id,items=(await cloudRequest('discussion',{id})).items;
+ dialog('作品详情','<button id="backWorks" class="link">返回广场</button><a href="/art/'+id+'" target="_blank" rel="noopener"><img class="workPic" src="/art/'+id+'"></a><h3>'+esc(w.title)+'</h3><small>'+esc(w.author)+' · '+dateTime(w.created)+'</small><p>'+esc(w.note)+'</p><div class="row"><button id="heart">'+(w.liked?'♥':'♡')+' '+w.hearts+'</button><span class="space"></span>'+(w.canDelete?'<button id="delWork" class="danger">删除作品</button>':'')+'</div><div id="cloudError"></div><div class="row"><input id="replyText" maxlength="300" placeholder="聊聊你的想法"><button id="replyNow" class="primary">评论</button></div>'+items.map((v,i)=>'<p class="reply"><b>'+esc(v.author)+'</b> <small>'+dateTime(v.created)+'</small>'+(v.canDelete?'<button class="link" data-removecomment="'+i+'">删除</button>':'')+'<br>'+esc(v.body)+'</p>').join(''));
+ $('#backWorks').onclick=()=>square(mine,offset);
+ $('#heart').onclick=()=>authToken?cloudRun(async()=>{await cloudRequest('heart',{id,like:!w.liked});w.liked=!w.liked;w.hearts+=w.liked?1:-1;$('#heart').textContent=(w.liked?'♥ ':'♡ ')+w.hearts}):authForm();
+ $('#replyNow').onclick=()=>authToken?cloudRun(async()=>{await cloudRequest('reply',{id,body:$('#replyText').value});await discussion(w,mine,offset)}):authForm();
+ for(const b of modal.querySelectorAll('[data-removecomment]'))b.onclick=()=>cloudRun(async()=>{await cloudRequest('removeReply',{id,reply:items[b.dataset.removecomment].id});await discussion(w,mine,offset)});
+ if($('#delWork'))$('#delWork').onclick=()=>confirmAction('删除作品','删除这张公开图片及全部评论？私人工程会保留。','删除',()=>cloudRun(async()=>{await cloudRequest('removeWork',{id});await feed(mine)}))
+}

@@ -233,3 +233,14 @@ dialog.welcome{width:min(650px,94vw)}
 .vip{display:inline-flex;align-items:center;vertical-align:middle;gap:4px;margin-left:7px;font:bold italic 12px system-ui;background:linear-gradient(105deg,#fff3c9,#edbd73);color:#54300e;padding:3px 9px;border-radius:20px}
 #cloudBtn{position:relative}#cloudBtn.gold>svg{position:absolute;right:0;bottom:0;color:#ffca58;background:#34281c;border-radius:50%;padding:2px;width:17px;height:17px}
 .myCloud{font-weight:650;margin:18px 0 10px}.myCloud small{font-weight:400;color:#637493}
+
+#userWrap{position:relative;flex:none}#userMenu{position:absolute;right:0;top:100%;z-index:80;width:155px;background:white;padding:6px;border:1px solid #dce4ef;border-radius:14px;box-shadow:0 10px 32px #17294c26}#userMenu button{display:flex;width:100%;padding:10px 14px;height:40px}#userMenu button:hover{background:#eff5ff}#upgrade{color:#916018}#signOut{color:#bd3440}
+#plaza{white-space:nowrap;font-size:14px;padding:0 7px}
+.memberCard{background:linear-gradient(120deg,#222337,#604832);border-radius:14px;padding:28px;color:#ffe2a0;font-size:20px}
+dialog:has(#board),dialog:has(#backWorks){width:min(760px,95vw);overflow-wrap:anywhere}
+#board{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(205px,100%),1fr));gap:14px;margin:16px 0}
+#board button{display:grid;gap:6px;height:auto;min-width:0;padding:10px;text-align:left;border:1px solid #dfe6ef;border-radius:14px;justify-content:stretch}
+#board img{width:100%;height:155px;object-fit:contain;background:white}#board b,#board small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.workPic{display:block;width:100%;max-height:44dvh;object-fit:contain;margin:12px auto}#replyText{flex:1;min-width:0}#workNote,#replyText{border-radius:9px;border:1px solid #ced8e7;padding:10px;font:inherit}#workNote{width:100%;resize:vertical}.reply{border-top:1px solid #e6eaf0;padding-top:10px}
+@media(max-width:850px){#plaza span{display:none}#plaza{padding:0 4px;font-size:12px}#name{max-width:17vw}#userMenu{right:-70px}}
+@media(max-width:420px){header .brand{display:none}#name{max-width:14vw}}
