@@ -107,7 +107,7 @@ let lastUnit=0;function camera(){
  if(D.geo&&lastUnit!==u)art.innerHTML=artwork();lastUnit=u;ruler();tiles();$('#percent').textContent=Math.round(zoom*100)+'%';overlay()
 }
 function scaleTo(v,anchor={x:W/2,y:H/2}){
- const q=point(anchor.x,anchor.y);zoom=clamp(v,.08,32);fitUnit=false;
+ const q=point(anchor.x,anchor.y);zoom=clamp(v,.08,maxZoom());fitUnit=false;
  center={x:q.x-(anchor.x-W/2)/unit(),y:q.y-(anchor.y-H/2)/unit()};camera()
 }
 function badgePlaces(l){
@@ -382,7 +382,7 @@ function autoStop(p,dir='t'){
 function insert(l,i,p,stop){
  if(!editable(l))return;
  const a=pt(l.p[i]),b=pt(l.p[(i+1)%l.p.length]),q=project(p,a,b);
- if(Math.min(dist(q,a),dist(q,b))<2){show('请在两节点之间添加');return}
+ if(Math.min(dist(q,a),dist(q,b))<(D.geo?3/unit():2)){show('请在两节点之间添加');return}
  change(()=>{
   const val=stop?autoStop(q,Math.abs(a.x-b.x)<Math.abs(a.y-b.y)?'r':'t'):q;
   l.p.splice(i+1,0,val);active=l.id;
@@ -394,7 +394,7 @@ function attach(id,l,idx){
  if(!editable(l)||linesAt(id).includes(l)){show('请选另一条可编辑的线路');return}
  const j=idx??nearest(l,S(id)).i;
  change(()=>{
-  const near=l.p.findIndex(p=>!p.s&&dist(p,S(id))<1);
+  const near=l.p.findIndex(p=>!p.s&&dist(p,S(id))<(D.geo?3/unit():1));
   if(near!==-1)l.p[near]={s:id};else l.p.splice(j==null?l.p.length:j+1,0,{s:id});
   tool='select';first=null;choose('stop',id)
  })
@@ -451,7 +451,7 @@ function drawPoint(e,h){
    else{show('点击已有线路加站，或选择一条非环线');return}
  }
  const end=l?.p.length?pt(l.p.at(-1)):null;
- if(end&&dist(end,q)<1){if(e.detail>=2)setTool('select');return}
+ if(end&&dist(end,q)<(D.geo?3/unit():1)){if(e.detail>=2)setTool('select');return}
  const closing=id&&l?.p.length>=3&&l.p[0].s===id;
  if(id&&l?.p.some(v=>v.s===id)&&!closing){show('同一站已在线路中');return}
  change(()=>{
@@ -519,7 +519,7 @@ paper.addEventListener('pointermove',e=>{
  if(pointers.has(e.pointerId))pointers.set(e.pointerId,a);
  if(pinch){
   if(pointers.size<2)return;const [v,w]=[...pointers.values()];
-  zoom=clamp(pinch.zoom*dist(v,w)/pinch.gap,.08,32);fitUnit=false;
+  zoom=clamp(pinch.zoom*dist(v,w)/pinch.gap,.08,maxZoom());fitUnit=false;
   center={x:pinch.origin.x-((v.x+w.x-W)/2)/unit(),y:pinch.origin.y-((v.y+w.y-H)/2)/unit()};camera();return
  }
  if(!drag){

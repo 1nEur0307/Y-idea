@@ -32,12 +32,12 @@ function geoUI(){
  view.classList.toggle('geo',!!D.geo);
  $('#geoTools').hidden=$('#credit').hidden=!D.geo;
  $('#geoTools').innerHTML=btn('mapSettings',esc(g.place.slice(0,8))+' · 底图','MapPin')+btn('box',boxing?'取消框选':'框选范围','SquareDashed',boxing?'on':'')+btn('size','尺寸','SlidersHorizontal')+(g.frame?ib('clearBox','X','清除范围'):'');
- $('#credit').innerHTML='<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>';
+ $('#credit').innerHTML='<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>'+(g.source==='topo'?' · <a id="terrainInfo" href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener">Mapzen 高程</a>':'');
  if(boxing)paper.setAttribute('class','box');
  if(D.geo&&tool==='line'&&!drawing&&L())$('#context').innerHTML=chip(L())+'<span>点击地图布站 · 拖空白处平移</span>'+btn('finish','完成','','primary')
 }
 function tiles(){
- const boxEl=$('#tiles');clearTimeout(tileJob);
+ const boxEl=$('#tiles');clearTimeout(tileJob);const run=++terrainRun;$('#terrain')?.remove();terrainReady=null;
  if(!D.geo){$('#frame').hidden=true;boxEl.replaceChildren();$('#mapStatus').hidden=true;return}
  const g=mapState(),z=clamp(Math.round(g.z+Math.log2(unit())+(D.sizing?.tiles==='normal'?0:D.sizing?.tiles==='large'?-.45:.35)),2,19),n=2**z,c=merc(g.lon,g.lat,g.z),sz=unit()*2**(g.z-z)*256;
  const origin=screen({x:540-c.x,y:325-c.y});
@@ -55,7 +55,7 @@ function tiles(){
  frame.hidden=!r;
  tileJob=setTimeout(()=>{
   let need=new Set(),status=$('#mapStatus');status.hidden=true;
-  if(sz<95){status.hidden=false;status.textContent='请放大查看地图';return}
+  if(g.source==='topo')terrainReady=drawTerrain(run,g,origin);if(sz<95){status.hidden=false;status.textContent='请放大查看地图';return}
   for(let x=Math.max(0,Math.floor(-origin.x/sz));x<Math.min(n,(W-origin.x)/sz);x++){
    for(let y=Math.max(0,Math.floor(-origin.y/sz));y<Math.min(n,(H-origin.y)/sz);y++){
     let id='t'+z+'-'+x+'-'+y;need.add(id);
@@ -170,7 +170,7 @@ function boxEnd(e){
 const cities={'桂林':[110.295,25.275],'南宁':[108.366,22.817],'柳州':[109.415,24.325],'北京':[116.397,39.905],'广州':[113.264,23.13],'深圳':[114.058,22.543],'上海':[121.474,31.23],'杭州':[120.16,30.27],'成都':[104.066,30.572],'重庆':[106.55,29.56],'武汉':[114.305,30.59],'香港':[114.17,22.316],'南京':[118.797,32.06],'西安':[108.94,34.265],'长沙':[112.94,28.23]};
 function mapOptions(){
  const g=mapState();
- dialog('在线底图','<div class="fields"><label class="field">搜索城市或输入经度,纬度<input id="city" placeholder="桂林 或 110.295,25.275"></label>'+btn('lookup','查找','','outline','style="margin-top:25px"')+'</div><div id="searchResults"></div><div class="buttons">'+Object.keys(cities).slice(0,6).map(n=>btn('city',n,'','','data-city="'+n+'"')).join('')+'</div>'+pick('地图样式','source',g.source,{osm:'OpenStreetMap · 标准街道',gray:'OpenStreetMap · 浅灰街道'})+field('底图不透明度 (%)','opacity',g.opacity,'number',10,100)+hint('选择城市会将当前线网套入该城市，站位须手动校准。只调整地图样式不会移动站点。')+'<small>城市检索 · <a target="_blank" href="https://open-meteo.com/">Open-Meteo</a> / GeoNames</small>'+foot('应用底图'));
+ dialog('在线底图','<div class="fields"><label class="field">搜索城市或输入经度,纬度<input id="city" placeholder="桂林 或 110.295,25.275"></label>'+btn('lookup','查找','','outline','style="margin-top:25px"')+'</div><div id="searchResults"></div><div class="buttons">'+Object.keys(cities).slice(0,6).map(n=>btn('city',n,'','','data-city="'+n+'"')).join('')+'</div>'+pick('地图样式','source',g.source,{osm:'OpenStreetMap · 标准街道',gray:'OpenStreetMap · 浅灰街道',topo:'户外地形 · 等高线与街道'})+field('底图不透明度 (%)','opacity',g.opacity,'number',10,100)+hint('选择城市会将当前线网套入该城市，站位须手动校准。只调整地图样式不会移动站点。')+'<small>城市检索 · <a target="_blank" href="https://open-meteo.com/">Open-Meteo</a> / GeoNames</small>'+'<label class="field">查看范围<select id="mapScale"><option value="0">保持当前比例尺</option><option value="100">约 1 厘米代表 100 米</option><option value="70">约 1 厘米代表 70 米</option></select></label>'+hint('比例按浏览器标准厘米估算，以图上标尺为准。地形仅供规划参考。')+foot('应用底图'));
  let place=null;
  function select(n,lon,lat){place={place:n,lon,lat};$('#city').value=n;$('#searchResults').textContent='已选　'+n+'　'+lon.toFixed(4)+', '+lat.toFixed(4)}
  modal.querySelectorAll('[data-city]').forEach(b=>b.onclick=()=>select(b.dataset.city,...cities[b.dataset.city]));
@@ -196,7 +196,7 @@ function mapOptions(){
   modal.close();change(()=>{
    Object.assign(g,{source,opacity});
    if(place){Object.assign(g,place,{z:12,frame:null,estimated:!!has()});fit()}
-  });if(place&&has())show('站位已套入新城市，请手动校准，撤销可恢复')
+  });const metres=Number($('#mapScale').value);if(metres)scaleTo(40075016.686*Math.cos(unprojectPoint(center).lat*Math.PI/180)*96/(2.54*metres*256*2**g.z*base));if(place&&has())show('站位已套入新城市，请手动校准，撤销可恢复')
  }
 }
 view.insertAdjacentHTML('beforeend','<div id="frame" hidden></div>');
@@ -275,7 +275,63 @@ function ruler(){
  const el=$('#ruler');el.hidden=!D.geo;if(!D.geo)return;
  const m=40075016.686*Math.cos(unprojectPoint(center).lat*Math.PI/180)/(256*2**mapState().z*unit());
  const pow=10**Math.floor(Math.log10(m*110)),val=[5,2,1].find(n=>n*pow<=m*110)*pow;
- el.style.width=val/m+'px';el.textContent=val>=1000?round(val/1000)+' km':round(val)+' m'
+ el.style.width=val/m+'px';el.textContent=val>=1000?round(val/1000)+' km':Number(val.toPrecision(3))+' m'
 }
 view.insertAdjacentHTML('beforeend','<div id="sizePanel" hidden></div><div id="ruler" hidden></div>');
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#sizePanel,[data-a=size]'))$('#sizePanel').hidden=true});
+
+const terrainCache=new Map();
+let terrainRun=0,terrainReady;
+function maxZoom(){return D.geo?Math.max(1,2**(20-mapState().z)/base):32}
+function terrainTile(z,x,y){
+ const k=z+'/'+x+'/'+y;
+ if(!terrainCache.has(k)){
+  const img=new Image();img.crossOrigin='anonymous';
+  img.src='https://s3.amazonaws.com/elevation-tiles-prod/terrarium/'+k+'.png';
+  terrainCache.set(k,img.decode().then(()=>img).catch(()=>{terrainCache.delete(k);return null}));
+  if(terrainCache.size>96)terrainCache.delete(terrainCache.keys().next().value)
+ }
+ return terrainCache.get(k)
+}
+async function drawTerrain(run,g,origin){
+ const level=g.z+Math.log2(unit()),z=clamp(Math.floor(level),2,14),sz=256*2**(level-z);
+ const step=level>=15?10:level>=13?20:level>=11?50:level>=9?100:250;
+ const w=Math.ceil(W),h=Math.ceil(H),startX=Math.floor(-origin.x/sz),startY=Math.floor(-origin.y/sz);
+ const cols=Math.ceil((w-origin.x)/sz)-startX,rows=Math.ceil((h-origin.y)/sz)-startY;
+ if(cols*rows>100||cols<1||rows<1)return;
+ const raw=document.createElement('canvas');raw.width=256*cols;raw.height=256*rows;
+ const rc=raw.getContext('2d'),jobs=[];
+ for(let i=0;i<cols;i++)for(let j=0;j<rows;j++)jobs.push(terrainTile(z,startX+i,startY+j).then(img=>{if(img)rc.drawImage(img,i*256,j*256);return !!img}));
+ const success=await Promise.all(jobs);if(run!==terrainRun)return;
+ if(success.includes(false)){const status=$('#mapStatus');status.hidden=false;status.textContent='部分高程数据未加载，仅显示可用区域'}
+ const data=rc.getImageData(0,0,raw.width,raw.height).data;
+ const cv=document.createElement('canvas');cv.width=w;cv.height=h;cv.id='terrain';
+ cv.style.cssText='position:absolute;inset:0;pointer-events:none;z-index:1';
+ const ctx=cv.getContext('2d'),im=ctx.createImageData(w,h),dst=im.data;
+ const heights=new Float32Array(data.length/4);
+ for(let i=0;i<heights.length;i++)heights[i]=data[i*4+3]?data[i*4]*256+data[i*4+1]+data[i*4+2]/256-32768:NaN;
+ const prev=new Float32Array(w).fill(NaN);
+ for(let y=0;y<h;y++){
+  const v=(y+.5-origin.y)*256/sz-startY*256-.5,j=Math.floor(v),b=v-j;
+  if(j<0||j>=raw.height-1)continue;
+  let left=NaN;
+  for(let x=0;x<w;x++){
+   const u=(x+.5-origin.x)*256/sz-startX*256-.5,i=Math.floor(u),a=u-i;
+   if(i<0||i>=raw.width-1)continue;
+   const k=j*raw.width+i,m=k+raw.width;
+   const alt=(heights[k]*(1-a)+heights[k+1]*a)*(1-b)+(heights[m]*(1-a)+heights[m+1]*a)*b;
+   const up=prev[x],d=(left-alt)+(up-alt),n=Math.floor(alt/step);
+   const edge=Number.isFinite(d)&&(Math.floor(left/step)!==n||Math.floor(up/step)!==n);
+   prev[x]=alt;
+   if(Number.isFinite(d)){
+    const t=(y*w+x)*4;
+    dst[t]=edge?122:58;dst[t+1]=edge?72:100;dst[t+2]=edge?30:56;
+    dst[t+3]=edge?(Math.round(alt/step)%5===0?210:125):clamp(15+d*1500/sz,0,70)
+   }
+   left=alt
+  }
+ }
+ ctx.putImageData(im,0,0);$('#tiles').append(cv);
+ if($('#terrainInfo'))$('#terrainInfo').textContent='等高距 '+step+' m · Mapzen'
+}
+
