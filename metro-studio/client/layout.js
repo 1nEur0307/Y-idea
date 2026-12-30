@@ -200,12 +200,12 @@ function tidy(){
  const original=snapshot(),viewState={center,zoom,base,fitUnit,sel,tool,drawing,first,preview};
  const opt=optionsFor(D);
  // Existing artwork is the safest starting point for a new preview.
- opt.base='current';opt.axis='none';opt.density='normal';
+ opt.base=Object.values(D.stations).some(p=>p.alt)?'auto':'current';opt.axis='none';opt.density='normal';
  let done=false;
  sel=drawing=first=preview=null;tool='select';
  const radio=(k,title,items)=>'<fieldset><legend>'+title+'</legend><div class="choices">'+Object.entries(items).map(([v,s])=>'<label><input type="radio" name="'+k+'" value="'+v+'" '+(opt[k]===v?'checked':'')+'><span>'+s+'</span></label>').join('')+'</div></fieldset>';
  const select=(k,label)=>'<label class="field">'+label+'<select name="'+k+'"></select></label>';
- dialog('示意图排版','<div id="arrange">'+radio('base','排版起点',{current:'沿用当前排版',auto:'重新整理'})+
+ dialog('示意图排版','<div id="arrange">'+radio('base','排版起点',{current:'沿用当前排版',auto:'按地理走向整理'})+
  radio('density','站距与留白',{compact:'紧凑',normal:'标准',loose:'宽松'})+
  radio('axis','区间走向',{none:'不指定',soft:'轻度拉直',strict:'完全拉直'})+
  '<div id="axisFields">'+pair(select('line','线路'),select('direction','方向'))+pair(select('start','起点'),select('end','终点'))+'<button type="button" id="pin" class="outline full">＋ 固定这段走向</button></div><div id="rules"></div><hr>'+['sx','sy'].map((k,i)=>'<label>'+['水平站距','垂直站距'][i]+' <output id="o'+k+'"></output><input type="range" name="'+k+'" min="60" max="160" step="5" value="'+opt[k]+'"></label>').join('')+
@@ -350,3 +350,66 @@ function repairHere(){
  }
  commit(old);show('已按站序拉顺当前区间，可撤销')
 }
+
+// Preserve geographic bearings after compaction. A shared station has one position.
+function preserveBearings(N,edges,tracks,opt,bends){
+ const pinned=new Set();
+ for(const r of [...opt.rules,...(opt.axis==='strict'?[opt]:[])]){
+  const ids=L(r.line)?.p.filter(v=>v.s).map(v=>v.s)||[],a=ids.indexOf(r.start),b=ids.indexOf(r.end);
+  if(a>=0&&b>=0)ids.slice(Math.min(a,b),Math.max(a,b)+1).forEach(id=>pinned.add(S(id)))
+ }
+ const old=new Map(N.map(({p})=>[p,{x:p.x,y:p.y}]));
+ const constraints=[];
+ function add(a,b,count){
+  const dx=b.gx-a.gx,dy=b.gy-a.gy;
+  if(!dx&&!dy)return;
+  const vertical=Math.abs(dy)>=Math.abs(dx),u=vertical?'y':'x',v=vertical?'x':'y';
+  const major=vertical?dy:dx,minor=vertical?dx:dy;
+  const ratio=Math.abs(minor/major);
+  if(count>1&&ratio>.65)return;
+  constraints.push({a:a.p,b:b.p,u,v,sign:Math.sign(major),side:Math.sign(minor),ratio,count})
+ }
+ for(const t of tracks)for(let i=0;i<t.length;i++){
+  for(let j=i+2;j<t.length;){
+   add(t[i],t[j],j-i);if(j===t.length-1)break;j=Math.min(t.length-1,i+2*(j-i))
+  }
+ }
+ for(const [a,b] of edges)add(a,b,1);
+ function move(a,b,k,amount){
+  const A=pinned.has(a),B=pinned.has(b);
+  if(!A)a[k]-=amount*(B?1:.5);
+  if(!B)b[k]+=amount*(A?1:.5)
+ }
+ const scale=(opt.density==='compact'?.82:opt.density==='loose'?1.22:1);
+ const minGap=43*scale*Math.min(1,opt.sx/100,opt.sy/100);
+ for(let pass=0;pass<180;pass++){
+  if(pass<178)for(let i=0;i<N.length;i++)for(let j=0;j<i;j++){
+   const a=N[i].p,b=N[j].p,x=b.x-a.x,y=b.y-a.y;
+   if(Math.abs(x)>minGap||Math.abs(y)>minGap)continue;
+   const d=Math.hypot(x,y);
+   if(d<minGap){const f=(minGap-d)/(d||1);move(a,b,'x',d?x*f:minGap);move(a,b,'y',y*f)}
+  }
+  for(const {a,b,u,v,sign,side,ratio,count} of constraints){
+   const main=(b[u]-a[u])*sign,cross=b[v]-a[v],k=count===1,step=scale*(u==='y'?opt.sy*.68:opt.sx*.83);
+   const lower=k?step*.73:step*Math.sqrt(count)*.64;
+   let along=Math.max(lower,main);
+   if(k&&pass<62)along+=(step-along)*.09;
+   let lateral=clamp(cross,side<0?-along:0,side>0?along:0);
+   if(pass>=62){
+    if(k){
+     const over=Math.max(0,Math.abs(cross)-along);
+     along+=over*.5;
+     lateral=clamp(cross,side<0?-along:0,side>0?along:0);
+     if(ratio<.28&&Math.abs(cross)<10)lateral=0;
+    }else continue
+   }else if(ratio<.414)lateral*=k?.15:.55;
+   else if(k&&ratio>.68)lateral=side*along;
+   else if(k)lateral=Math.abs(lateral)<along*.5?0:side*along;
+   const f=pass>=62?1:k?.86:.24;
+   move(a,b,u,(along-main)*sign*f);move(a,b,v,(lateral-cross)*f)
+  }
+ }
+ for(const {p} of N){p.x=round(p.x);p.y=round(p.y)}
+ for(const key of bends.keys())if(key.split('|').some(id=>dist(S(id),old.get(S(id)))>.001))bends.delete(key)
+}
+

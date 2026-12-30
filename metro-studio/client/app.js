@@ -229,7 +229,7 @@ function share(){
 
 function arrangeNetwork(opt){
  const nodes=Object.values(D.stations),n=nodes.length,edges=[],tracks=[],seen=new Set();
- const N=nodes.map((p,i)=>({p,i,x:(p.alt||p).x,y:(p.alt||p).y})),by=new Map(N.map(v=>[v.p,v]));
+ const N=nodes.map((p,i)=>({p,i,gx:(p.alt||p).x,gy:(p.alt||p).y,x:(p.alt||p).x,y:(p.alt||p).y})),by=new Map(N.map(v=>[v.p,v]));
  for(const l of D.lines){
  if(!l.other){l.other=l.p.map(v=>v.s?{s:v.s}:{x:v.alt?.x??v.x,y:v.alt?.y??v.y});l.otherRadius=l.radius}
  let ps=l.p.filter(v=>v.s).map(v=>by.get(pt(v)));tracks.push(ps);
@@ -237,7 +237,7 @@ function arrangeNetwork(opt){
  }
  if(opt.base==="auto"){for(const axis of ['x','y']){
  const sorted=[...N].sort((a,b)=>a[axis]-b[axis]);
- const size=Math.sqrt(n)*(axis==='x'?2.15:1.30);
+ const size=Math.sqrt(n)*1.7;
  const values=sorted.map(v=>v[axis]);
  for(let i=0;i<n;i++){
  let v=sorted[i];v[axis]=v[axis+'0']=size*((i+values.indexOf(values[i]))*.5/n*.16+(values.indexOf(values[i])+values.lastIndexOf(values[i]))*.42/n);
@@ -249,7 +249,7 @@ function arrangeNetwork(opt){
  for(const a of N){a.u=(a.x0-a.x)*.048;a.v=(a.y0-a.y)*.048}
  for(const [a,b] of edges){
  const x=b.x-a.x,y=b.y-a.y,r=d(a,b);
- const angle=Math.round(Math.atan2(y,x)*4/Math.PI)*Math.PI/4;
+ const angle=Math.round(Math.atan2(b.gy-a.gy,b.gx-a.gx)*4/Math.PI)*Math.PI/4;
  const q=.05+t*t*.46;
  const u=(x/r*(r-1.23))*.24+(x-r*Math.cos(angle))*q,v=(y/r*(r-1.23))*.24+(y-r*Math.sin(angle))*q;
  a.u+=u;a.v+=v;b.u-=u;b.v-=v
@@ -381,7 +381,7 @@ function arrangeNetwork(opt){
  const x=(left.p.x+right.p.x)/2,y=(left.p.y+right.p.y)/2;
  Object.assign(left.p,{x:x-37,y});Object.assign(right.p,{x:x+37,y})
  }
- }pack(opt);constrain(opt);const fixedBends=refitRuns(opt);const segments=[],cache=new Map();
+ }pack(opt);constrain(opt);const fixedBends=refitRuns(opt);if(opt.base==="auto")preserveBearings(N,edges,tracks,opt,fixedBends);const segments=[],cache=new Map();
  for(const l of D.lines){
  const ps=l.p.filter(v=>v.s);if(ps.length<2)continue;l.p=[];l.radius=14;
  ps.forEach((v,i)=>{
@@ -427,7 +427,7 @@ function arrangeNetwork(opt){
  }
  sel=null;
 }
-const releases=[["2026-12-30","4.6","新增创作首页、七套示意图主题、印刷与透明导出、附近地名暂命名、收藏关注、精选和授权二创。"],["2026-12-30","4.5","新增智能吸附、框选批量编辑、站名引导线、按站拆分、端点合并、支线、建设状态和地理里程统计。"],["2026-12-30","4.4","新增迷你播放器、音量记忆和月份时段歌单视图，更新作品广场入口。"],["2026-12-30","4.3","新增背景音乐《☾》· 沙皮，点击底栏音符可关闭，自动记住偏好。"],["2026-12-30","4.2","修正起点续画站序，新增头像菜单、会员占位页和作品广场。"],["2026-12-30","4.1","头像入口与个人主页上线，支持更换头像、VIP 皇冠和云端工程管理。"],["2026-12-30","4.0","新增微信绑定、解绑与扫码登录支持。微信开放平台配置完成后启用，保留密码登录。"],["2026-12-30","3.9","天地图改为浏览器直连，支持站长登录免填。"],["2026-12-30","3.8","新增天地图站点服务，保留个人浏览器密钥选项。"],["2026-12-30","3.7","街道图优先加载中心区域，等高线分块显示并缓存。新增天地图矢量、影像和地形选项，需浏览器端密钥。"],["2026-12-29","3.6","等高线跟随地图实时平移，预加载视口周边地形。"],["2026-12-29","3.5","地理图支持校园级放大、70 米与 100 米预设及户外等高线底图。"],["2026-12-29","3.4","地理图与示意图独立保存拐点，切换视图保留原有站间走向。"],["2026-12-29","3.3","手机添加拐点时保持画布可见。新增整线与区间几何继承，可同步或独立复制。"],["2026-12-29","3.2","云端自动保存改为最后一次编辑后 60 秒，本机持续保存，Ctrl S 立即同步。"],["2026-12-29","3.1","新增云端自动保存、Ctrl S 快速保存与带时间的历史版本。普通工程保留最近三个版本，VIP 不限工程和版本数量。"],["2026-12-29","3.0","新增独立账号、登录注册和个人云端工程。每个账号最多保存 10 个工程。"],["2026-12-29","2.11","首次进入可选桂林、江州案例或空白画布，已有草稿自动恢复。"],
+const releases=[["2026-12-30","4.7","自动整理保留地理主方向，优化城乡站名推荐，新增个人收藏夹和作者作品编辑。"],["2026-12-30","4.6","新增创作首页、七套示意图主题、印刷与透明导出、附近地名暂命名、收藏关注、精选和授权二创。"],["2026-12-30","4.5","新增智能吸附、框选批量编辑、站名引导线、按站拆分、端点合并、支线、建设状态和地理里程统计。"],["2026-12-30","4.4","新增迷你播放器、音量记忆和月份时段歌单视图，更新作品广场入口。"],["2026-12-30","4.3","新增背景音乐《☾》· 沙皮，点击底栏音符可关闭，自动记住偏好。"],["2026-12-30","4.2","修正起点续画站序，新增头像菜单、会员占位页和作品广场。"],["2026-12-30","4.1","头像入口与个人主页上线，支持更换头像、VIP 皇冠和云端工程管理。"],["2026-12-30","4.0","新增微信绑定、解绑与扫码登录支持。微信开放平台配置完成后启用，保留密码登录。"],["2026-12-30","3.9","天地图改为浏览器直连，支持站长登录免填。"],["2026-12-30","3.8","新增天地图站点服务，保留个人浏览器密钥选项。"],["2026-12-30","3.7","街道图优先加载中心区域，等高线分块显示并缓存。新增天地图矢量、影像和地形选项，需浏览器端密钥。"],["2026-12-29","3.6","等高线跟随地图实时平移，预加载视口周边地形。"],["2026-12-29","3.5","地理图支持校园级放大、70 米与 100 米预设及户外等高线底图。"],["2026-12-29","3.4","地理图与示意图独立保存拐点，切换视图保留原有站间走向。"],["2026-12-29","3.3","手机添加拐点时保持画布可见。新增整线与区间几何继承，可同步或独立复制。"],["2026-12-29","3.2","云端自动保存改为最后一次编辑后 60 秒，本机持续保存，Ctrl S 立即同步。"],["2026-12-29","3.1","新增云端自动保存、Ctrl S 快速保存与带时间的历史版本。普通工程保留最近三个版本，VIP 不限工程和版本数量。"],["2026-12-29","3.0","新增独立账号、登录注册和个人云端工程。每个账号最多保存 10 个工程。"],["2026-12-29","2.11","首次进入可选桂林、江州案例或空白画布，已有草稿自动恢复。"],
  [
   "2026-12-29",
   "2.10",
@@ -588,7 +588,7 @@ function tags46(w){return esc([w.city,w.tracks?w.tracks+'线 '+w.stops+'站':'',
 function nav46(mine,admin,profile=false){
  const row=document.createElement('div');row.className='nav46';
  for(const label of [...(profile?['我的']:[]),'热门','精选','收藏','关注',...(admin?['举报']:[])]){
- const b=document.createElement('button');b.textContent=label;b.className=!mine&&label===mode46?'on':'';
+ const b=document.createElement('button');b.textContent=profile&&label==='收藏'?'我的收藏':profile&&label==='我的'?'我的作品':label;b.className=!mine&&label===mode46?'on':'';
  b.onclick=()=>!authToken&&['收藏','关注'].includes(label)?authForm():browse46(label);row.append(b)
  }
  if(!mine&&mode46==='作者')row.append(author46+' 的作品集');return row
@@ -596,7 +596,7 @@ function nav46(mine,admin,profile=false){
 function detail46(w,mine,offset,reports){
  const row=document.createElement('div');row.className='nav46';$('#heart').parentElement.before(row);
  function add(label,fn){let b=document.createElement('button');b.textContent=label;b.onclick=fn;row.append(b)}
- add(w.author+' 的作品',()=>{author46=w.author;browse46('作者')});
+ if(w.own)add('编辑作品',()=>editWork47(w,mine,offset));add(w.author+' 的作品',()=>{author46=w.author;browse46('作者')});
  const task=f=>()=>authToken?cloudRun(f):authForm();
  const act=(label,op,on,reason)=>add(label,task(async()=>{let v=reason?prompt('请输入举报原因'):'';if(reason&&!v)return;await cloudRequest(op,{id:w.id,on,reason:v});await feed(mine,offset)}));
  act(w.following?'取消关注':'关注作者','follow46',!w.following);act(w.saved?'取消收藏':'收藏','saveWork',!w.saved);
@@ -604,7 +604,7 @@ function detail46(w,mine,offset,reports){
  if(admin46){act(w.featured?'移出精选':'设为精选','feature46',!w.featured);if(reports.length)act('处理完成','flagWork',false)}
  if(w.share){
  add('下载工程',task(async()=>{const {doc}=await cloudRequest('source46',{id:w.id});saveFile(new Blob([JSON.stringify(doc)],{type:'application/json'}),'.metro.json')}));
- if(w.share==='remix')add('二次创作',task(async()=>{let {doc}=await cloudRequest('source46',{id:w.id});let d=loadDoc(doc);d.title=('改编 · '+d.title).slice(0,80);confirmAction('二次创作','打开公开工程副本，替换当前草稿，可撤销。','打开',()=>switchDoc(d))}))
+ if(!w.own&&w.share==='remix')add('二次创作',task(async()=>{let {doc}=await cloudRequest('source46',{id:w.id});let d=loadDoc(doc);d.title=('改编 · '+d.title).slice(0,80);confirmAction('二次创作','打开公开工程副本，替换当前草稿，可撤销。','打开',()=>switchDoc(d))}))
  }
  row.insertAdjacentHTML('afterend',hint(tags46(w)+(w.credit?'　原作 · '+esc(w.credit):''))+reports.map(r=>hint('举报 · '+esc(r.reason))).join(''))
 }
@@ -641,19 +641,64 @@ function nearby46(id){
  names46=names46.then(async()=>{
  if(D!==doc||S(id)!==s||s.name!==name)return;
  const opts={signal:AbortSignal.timeout(4500),referrerPolicy:'no-referrer'};
- let choices=[],key=siteMapKey||browserKey();
+ const key=siteMapKey||browserKey();
+ let component={},features=[];
  if(key)try{
- const j=await (await fetch('https://api.tianditu.gov.cn/geocoder?type=geocode&postStr='+encodeURIComponent(JSON.stringify({lon,lat,ver:1}))+'&tk='+encodeURIComponent(key),opts)).json(),v=j.result.addressComponent;
- choices.push(v.poi,v.road,v.address)
+ const data=await (await fetch('https://api.tianditu.gov.cn/geocoder?type=geocode&postStr='+encodeURIComponent(JSON.stringify({lon,lat,ver:1}))+'&tk='+encodeURIComponent(key),opts)).json();
+ component=data.result?.addressComponent||{}
  }catch{}
- if(!choices.some(Boolean)){
- const u='https://photon.komoot.io/reverse?lon='+lon.toFixed(5)+'&lat='+lat.toFixed(5)+'&radius=0.8&limit=8';
- const j=await (await fetch(u,{...opts,signal:AbortSignal.timeout(5000)})).json();
- for(const {properties:p} of j.features)choices.push(p.street,p.name,p.district)
- }
- const candidate=choices.find(v=>typeof v==='string'&&v.trim()&&v.length<=24&&!Object.values(D.stations).some(p=>p.name===v));
+ let candidate=rankPlaces47(lon,lat,component,features,s);
+ if(!candidate||candidate.score<84)try{
+ const u='https://photon.komoot.io/reverse?lon='+lon.toFixed(5)+'&lat='+lat.toFixed(5)+'&radius=2&limit=25';
+ features=(await (await fetch(u,{signal:AbortSignal.timeout(5000),referrerPolicy:'no-referrer'})).json()).features||[];
+ candidate=rankPlaces47(lon,lat,component,features,s)
+ }catch{}
+ candidate=candidate?.name;
  if(!candidate||D!==doc||S(id)!==s||s.name!==name||geo.x!==x||geo.y!==y||document.activeElement?.dataset.field==='name')return;
- s.name=candidate.trim();s.temp46=true;persist(true);renderArt();if(sel?.id===id&&!pane.contains(document.activeElement))sidebar()
+ s.name=candidate;s.temp46=true;persist(true);renderArt();if(sel?.id===id&&!pane.contains(document.activeElement))sidebar()
  }).catch(()=>{}).then(()=>new Promise(r=>setTimeout(r,700)))
+}
+function rankPlaces47(lon,lat,c,features,station){
+ const scores=new Map(),used=new Set(Object.values(D.stations).filter(p=>p!==station).map(p=>p.name));
+ function clean(v){
+  if(typeof v!=='string')return '';
+  return v.trim().replace(/^.*?(?:自治区|省|直辖市)/,'').replace(/^.{2,8}市(?=.{2,}县)/,'').replace(/^.{2,8}县(?=.{2,})/,'').replace(/(?:村民委员会|村委会)$/,'村').replace(/村村$/,'村').replace(/(?:人民政府|居民委员会)$/,'')
+ }
+ function add(v,score,meters=0){
+  const name=clean(v);
+  if(!name||name.length>22||used.has(name)||/小学|中心校|完小|附小|幼儿|托育|培训|教学点|服务部|便利店|商店|超市|药房|餐厅|饭店|宾馆|分店|支行|诊所|公交站|停车场|路口|收费站|号楼|校门|出入口|[东西南北]门$|[0-9]+号$/.test(name))return;
+  const rank=score-Math.min(meters,3000)*.034;
+  scores.set(name,Math.max(scores.get(name)??-Infinity,rank))
+ }
+ function consider(value,meters=0,p={}){
+  const n=clean(value);if(!n)return;
+  const type=p.osm_value;
+  if(/小学|中心校|完小|幼儿园|附小/.test(n)){
+   const area=n.replace(/(?:镇中心|乡中心|中心|第一|第二|第三|实验)?(?:小学|中心校|完小|幼儿园|附小).*$/,'');
+   if(area.length>=2&&area.length<=8&&!/学校|大学|中学|附属|实验|民办|第[一二三四五六七八九十]|市$|区$|县$/.test(area))add(area,40,meters);
+   return
+  }
+  if(/中学|高中|初中|中专|学校/.test(n)){if(p.wikidata||p.wikipedia)add(n,70,meters);return}
+  if(['shop','office','craft'].includes(p.osm_key))return;
+  if(/(?:大道|大街|街|路|巷)$/.test(n)){if(!['service','path','footway','track'].includes(type))add(n,53,meters);return}
+  if(type==='village'||type==='hamlet'||/村$|屯$/.test(n))add(n,113,meters);
+  else if(type==='town'||/[镇乡]$/.test(n))add(n,meters<650?108:83,meters);
+  else if(/机场|航站楼|火车站|铁路站|高铁站|客运站|客运中心|大学|学院/.test(n)||['aerodrome','university'].includes(type)||p.osm_key==='railway'&&type==='station')add(n,116,meters);
+  else if(/公园|大桥|古桥|桥$|博物馆|体育场|体育中心|体育馆|会展中心|剧院|图书馆|文化中心|广场|风景区|景区|古城|古镇|古街|湿地|水库|森林公园|遗址|名胜区|人民医院|附属医院/.test(n)||['park','castle','monument','bridge','museum','stadium'].includes(type)||p.osm_key==='historic'&&p.wikipedia)add(n,102,meters);
+  else if(/社区|街道|片区/.test(n)||['suburb','neighbourhood','quarter'].includes(type))add(n,84,meters);
+  
+ }
+ for(const v of [c.town,c.township,c.village,c.community,c.street,c.road])consider(v);
+ consider(c.poi,Math.max(0,parseFloat(c.poi_distance)||0));
+ const addr=clean(c.address);
+ for(const match of addr.matchAll(/([^乡镇村街路号\d]{2,7}[乡镇村])/g))consider(match[1],match[1].endsWith('村')?0:700);
+ for(const f of features){
+  const p=f.properties||{},[x,y]=f.geometry?.coordinates||[lon,lat],d=111200*Math.hypot((x-lon)*Math.cos(lat*Math.PI/180),y-lat);
+  if(!Number.isFinite(d)||d>2050)continue;
+  consider(p.name,d,p);consider(p.street,d);consider(p.village,d);consider(p.town,d);
+  if(p.district&&!/[区县市]$/.test(p.district))add(p.district,76,d);
+  if(/[镇乡]$/.test(p.city||''))add(p.city,83,d)
+ }
+ return Array.from(scores,([name,score])=>({name,score})).sort((a,b)=>b.score-a.score)[0]
 }
 
