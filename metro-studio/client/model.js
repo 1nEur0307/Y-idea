@@ -71,7 +71,7 @@ function loadDoc(raw){
  const v=obj.sizing||{};d.sizing={auto:v.auto!==false,tiles:['small','normal','large'].includes(v.tiles)?v.tiles:'small'};
  for(const [k,min,max] of [['font',11,24],['min',11,16],['radius',2,14],['floor',2,6],['line',1,20]])if(Number.isFinite(v[k]))d.sizing[k]=clamp(v[k],min,max);
  const g=obj.map||{};
- d.map={lon:numeric(g.lon??110.295,-180,180),lat:numeric(g.lat??25.275,-85,85),z:numeric(g.z??12,2,19),place:str(g.place||'桂林',24),source:['vec','img','ter'].includes(g.source)?g.source:g.source==='topo'?'topo':g.source==='gray'?'gray':'osm',opacity:numeric(g.opacity??74,10,100),estimated:!!g.estimated,frame:g.frame?{...xy(g.frame),w:numeric(g.frame.w,1,100000),h:numeric(g.frame.h,1,100000)}:null};
+ d.map={lon:numeric(g.lon??110.295,-180,180),lat:numeric(g.lat??25.275,-85,85),z:numeric(g.z??12,2,19),place:str(g.place||'桂林',24),source:['vec','img','ter','hike','relief','night','paper','blue','lights'].includes(g.source)?g.source:g.source==='topo'?'topo':g.source==='gray'?'gray':'osm',opacity:numeric(g.opacity??74,10,100),estimated:!!g.estimated,frame:g.frame?{...xy(g.frame),w:numeric(g.frame.w,1,100000),h:numeric(g.frame.h,1,100000)}:null};
  function other(a,b){if(b.alt)a.alt={...xy(b.alt),...(b.alt.dx!=null?{dx:numeric(b.alt.dx),dy:numeric(b.alt.dy),anchor:['start','end','middle'].includes(b.alt.anchor)?b.alt.anchor:'middle',angle:numeric(b.alt.angle??0)}:{})}}
  for(let k in d.stations)other(d.stations[k],obj.stations[k]);
  d.lines.forEach((l,i)=>l.p.forEach((p,j)=>{if(!p.s)other(p,obj.lines[i].p[j])}));

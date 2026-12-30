@@ -79,7 +79,7 @@ function mapBounds(withLabels=true,skipLegend=false){
   l.p.forEach((p,i)=>{
     const q=pt(p);add(q.x,q.y,Math.max(10,l.width),Math.max(10,l.width));
     if(withLabels&&p.s&&!seen.has(p.s)&&visible('labels')){
-      seen.add(p.s);const size=D.style.font;const len=Math.max(q.name.length*size+(q.icon?size+3:0),D.style.english?q.en.length*size*.5:0)+(D.style.numbers?size*2:0);
+      seen.add(p.s);const size=D.style.font;const len=Math.max(q.name.length*size+(hub410(q)?size+3:0),D.style.english?q.en.length*size*.5:0)+(D.style.numbers?size*2:0);
       const w=len/2;const angle=q.angle*Math.PI/180,off=q.anchor==='middle'?0:q.anchor==='start'?w:-w;
       add(q.x+q.dx+off*Math.cos(angle),q.y+q.dy+off*Math.sin(angle),Math.abs(w*Math.cos(angle))+size*.8,Math.abs(w*Math.sin(angle))+size*(q.en?1.55:.8))
     }
@@ -105,10 +105,10 @@ let lastUnit=0;function camera(){
  view.style.backgroundImage=grid?'radial-gradient(circle,#97a9c14d '+(step>30?'1.1':'.9')+'px,transparent 1.25px)':'none';
  view.style.backgroundSize=step+'px '+step+'px';
  const p=screen({x:0,y:0});view.style.backgroundPosition=(p.x-step/2)+'px '+(p.y-step/2)+'px';
- if(D.geo&&lastUnit!==u)art.innerHTML=artwork();lastUnit=u;ruler();tiles();$('#percent').textContent=Math.round(zoom*100)+'%';overlay()
+ if(D.geo&&lastUnit!==u)art.innerHTML=artwork();lastUnit=u;ruler();tiles();$('#percent').textContent=(zoom<.01?(zoom*100).toFixed(2):Math.round(zoom*100))+'%';overlay()
 }
 function scaleTo(v,anchor={x:W/2,y:H/2}){
- const q=point(anchor.x,anchor.y);zoom=clamp(v,.08,maxZoom());fitUnit=false;
+ const q=point(anchor.x,anchor.y);zoom=clamp(v,minZoom410(),maxZoom());fitUnit=false;
  center={x:q.x-(anchor.x-W/2)/unit(),y:q.y-(anchor.y-H/2)/unit()};camera()
 }
 function badgePlaces(l){
@@ -169,7 +169,7 @@ function artwork(out=false){
    if(!far&&visible('labels')&&(!D.only||isTransfer||smart&&keyStation(p))){
     let num=p.num||String(l.p.filter(v=>v.s).findIndex(v=>v.s===id)+1).padStart(2,'0');
     const en=sty.english&&p.en,fs=p.font||sty.font;
-    let ico=p.icon?'<g transform="translate('+(p.anchor==='end'?-fs*(p.name.length+1.3):p.anchor==='middle'?-fs*(p.name.length/2+1.3):-fs*1.4)+' '+(-fs*.58)+')" color="'+sty.color+'">'+icon(p.icon==='rail'?'rail':'Plane',fs*1.08)+'</g>':'';
+    const hub=hub410(p);let ico=hub?'<g transform="translate('+(p.anchor==='end'?-fs*(p.name.length+(sty.numbers?3.1:1.5)):p.anchor==='middle'?-fs*(p.name.length/2+(sty.numbers?2.1:1.45)):-fs*1.4)+' '+(-fs*.58)+')" color="'+sty.color+'">'+hubMark410(hub,fs)+'</g>':'';
     const txt=(x,y,size,weight,v,col=p.ink||sty.color)=>'<text text-anchor="'+p.anchor+'" font-weight="'+weight+'" x="'+x+'" y="'+y+'" font-size="'+size+'" fill="'+col+'" stroke="'+sty.bg+'" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke fill">'+v+'</text>';
     if((p.leader==='on'||!D.geo&&p.guide49)&&!smart)walk+=leader45(p.x,p.y,p.x+p.dx*dim.offset,p.y+p.dy*dim.offset);
     labels+='<g '+(p.leader==='on'?'data-leader="1" ':'')+(smart?'data-px="'+p.x+'" data-py="'+p.y+'" data-rank="'+(keyStation(p)?0:isTransfer?1:2)+'" ':'')+'transform="translate('+(p.x+p.dx*dim.offset)+' '+(p.y+p.dy*dim.offset)+') scale('+dim.label+') rotate('+p.angle+')" '+(D.layers.labels.locked?'':attr('label',id))+'>'+ico+txt(0,fs*.36,isTransfer?fs+.5:fs,isTransfer?700:500,(sty.numbers&&(custom||!['广州','东京'].includes(profile))?'<tspan font-size="'+fs*.78+'" fill="'+l.color+'" font-weight="700">'+esc(num)+' </tspan>':'')+esc(p.name))+(en?txt(0,fs*1.24,fs*.74,500,esc(en)):'')+'</g>'
@@ -290,7 +290,7 @@ function properties(){
   const id=sel.id,ls=linesAt(id),x=isX(id),more=D.lines.filter(m=>!ls.includes(m)&&!m.locked&&!m.hidden);
   let lines=ls.map(m=>'<div class="row" style="gap:8px;margin:6px 0">'+chip(m)+'<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(m.name)+'</span><div class="space"></div>'+(ls.length>1?btn('detach','移出线路','','link','data-id="'+m.id+'"'):'')+'</div>').join('');
   const links=D.links.map((v,i)=>v.a===id||v.b===id?'<div class="row">'+icon('join')+esc(S(v.a===id?v.b:v.a).name)+'<div class="space"></div>'+ib('unlink','Unlink','取消通道','data-idx="'+i+'"')+'</div>':'').join('');
-  return group(x?'换乘站':'车站属性',(p.seq46?hint('第 '+p.seq46+' 座新增车站'+(p.temp46?' · 暂用站名':'')):'')+field('站点名称','name',p.name)+((D.geo||p.alt)?buttons(btn('near46','重新查找附近地名')):'')+field('副站名','en',p.en)+pair(field('站点编号','num',p.num),pick('标志','icon',p.icon,{'':'无',rail:'铁路车站',air:'机场'}))+xy(p)+(D.geo?geoPosition(p):'')+(locked(id)?hint('所属线路已锁定，请先解锁。'):'')+(!D.geo&&!x?buttons(btn('repairHere','拉顺所在区间','Waypoints')):'')+buttons(btn('cut45','按站拆分'),btn('branch45','新建支线'))+buttons(btn('share','共线区间','Route'))+buttons(btn('linkFrom','设置换乘','join'),del('删除车站')),styleBtn)+
+  return group(x?'换乘站':'车站属性',(p.seq46?hint('第 '+p.seq46+' 座新增车站'+(p.temp46?' · 暂用站名':'')):'')+field('站点名称','name',p.name)+((D.geo||p.alt)?buttons(btn('near46','重新查找附近地名')):'')+field('副站名','en',p.en)+pair(field('站点编号','num',p.num),pick('标志','icon',p.icon,{'':'自动识别',none:'不显示',rail:'铁路车站',air:'机场'}))+xy(p)+(D.geo?geoPosition(p):'')+(locked(id)?hint('所属线路已锁定，请先解锁。'):'')+(!D.geo&&!x?buttons(btn('repairHere','拉顺所在区间','Waypoints')):'')+buttons(btn('cut45','按站拆分'),btn('branch45','新建支线'))+buttons(btn('share','共线区间','Route'))+buttons(btn('linkFrom','设置换乘','join'),del('删除车站')),styleBtn)+
    group('换乘关系',lines+links+(x?pick('换乘站样式','transfer',p.transfer,{auto:'跟随画布',...themes}):'')+(more.length?'<div class="row" style="gap:5px"><select id="joinTarget" class="sel">'+more.map(m=>'<option value="'+m.id+'">'+esc(m.name)+'</option>').join('')+'</select>'+btn('attach','接入线路','Plus','outline')+'</div>'+hint('接入后，所选线路的最近一段会经过本站。'):'')+(ls.length>1?hint('移出线路后，该线路保留原走向，本站不再与其换乘。'):'')
    )+group('站名位置',pick('站名引导线','leader',(!D.geo&&p.guide49?'on':p.leader||'off'),{off:'关闭',on:'开启'})+hint('使用选择工具拖动文字可调整站名位置。')+buttons(...Object.keys(dirs).map((k,i)=>btn('direction',['上','下','左','右','左上','右上','左下','右下'][i],null,'','data-dir="'+k+'"')))+pair(field('水平偏移','dx',p.dx,'number'),field('垂直偏移','dy',p.dy,'number'))+pair(field('旋转角度','angle',p.angle,'number',-180,180),pick('对齐','anchor',p.anchor,{start:'左对齐',middle:'居中',end:'右对齐'}))+toggle('numbers','','显示站点编号',D.style.numbers))
  }
@@ -530,7 +530,7 @@ paper.addEventListener('pointermove',e=>{
  if(pointers.has(e.pointerId))pointers.set(e.pointerId,a);
  if(pinch){
   if(pointers.size<2)return;const [v,w]=[...pointers.values()];
-  zoom=clamp(pinch.zoom*dist(v,w)/pinch.gap,.08,maxZoom());fitUnit=false;
+  zoom=clamp(pinch.zoom*dist(v,w)/pinch.gap,minZoom410(),maxZoom());fitUnit=false;
   center={x:pinch.origin.x-((v.x+w.x-W)/2)/unit(),y:pinch.origin.y-((v.y+w.y-H)/2)/unit()};camera();return
  }
  if(!drag){
@@ -763,6 +763,12 @@ function groupPoints45(ids){
 function cityMark(profile,x,r,rows,numbers){
  const a=rows[0],circle=(R,stroke,w,fill='white')=>'<circle r="'+R+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+w+'"/>',dark='#101820';
  const arrows='<path fill="currentColor" d="M-6 3C-7-2-4-6 1-6V-9L6-4.5 1 0V-3C-2-3-4-1-6 3Z"/>';
+ 
+ if(profile==='纽约')return x?circle(r+3,'#101010',3):circle(r,'white',1,'#101010');
+ if(profile==='曼彻斯特')return x?'<rect x="-10" y="-10" width="20" height="20" rx="5" fill="#ffcf00" stroke="#191919" stroke-width="2"/>'+circle(r,'#191919',2):circle(r,'#272727',2);
+ if(profile==='伦敦')return x?circle(r+4,'black',3.6):'<path transform="rotate('+(a.angle||0)+')" d="M0 0v-'+(r+5)+'" stroke="'+a.color+'" stroke-width="5"/>';
+ if(profile==='巴黎')return x?'<rect x="-13" y="-7" width="26" height="14" rx="7" fill="white" stroke="#222" stroke-width="2"/>':circle(r*.82,'#252525',1.3);
+ if(profile==='柏林')return x?circle(r+4,'#172536',2)+circle(r*.72,rows[1]?.color||a.color,3):'<rect x="-5" y="-5" width="10" height="10" fill="white" stroke="'+a.color+'" stroke-width="2"/>';
  if(profile==='北京')return !x?circle(r,'#56585d',1.5):'<g color="#111" transform="scale('+((r+5)/10)+')">'+circle(10,'#111',1.9)+arrows+'<g transform="rotate(180)">'+arrows+'</g></g>';
  if(profile==='上海')return !x?circle(r,a.color,2.6):'<g transform="scale('+((r+5)/11)+')">'+circle(11,'#63676b',1.7)+'<path fill="#4d5258" d="M-8-2L-2-8V-4H6V-1H-8ZM8 2L2 8V4H-6V1H8Z"/></g>';
  if(profile==='港铁')return !x?circle(r,'#102748',2.7):'<rect x="-15" y="-9" width="30" height="18" rx="9" fill="white" stroke="#102748" stroke-width="3" transform="scale('+(r/7)+')"/>';
@@ -777,6 +783,21 @@ function cityMark(profile,x,r,rows,numbers){
  }).join('')+'</g>'
 }
 function cityRows(id,l,x){
- return (x?linesAt(id):[l]).map(line=>({color:line.color,code:String(line.code).slice(0,3),num:String(S(id).num||String(line.p.filter(v=>v.s).findIndex(v=>v.s===id)+1).padStart(2,'0')).slice(0,3)}))
+ return (x?linesAt(id):[l]).map(line=>({angle:tickAngle410(line,id),color:line.color,code:String(line.code).slice(0,3),num:String(S(id).num||String(line.p.filter(v=>v.s).findIndex(v=>v.s===id)+1).padStart(2,'0')).slice(0,3)}))
 }
 
+
+function tickAngle410(l,id){
+ const i=l.p.findIndex(p=>p.s===id),q=l.p[i+1]||l.p[i-1],a=S(id),b=q?.s?S(q.s):q;
+ return b?Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI:0
+}
+function hub410(p){
+ if(p.icon==='none')return '';
+ if(p.icon)return p.icon;
+ if(D.geo)return '';
+ if(/机场|航站楼|空港|airport|aerodrome/i.test(p.name))return 'air';
+ return /火车站|高铁站|铁路站|铁路客站|动车站|railway station|train station|^(?!.*(?:汽车|公交|客运|地铁|加油|充电|总站|巴士|长途|客车|换乘|枢纽|汽车客运)).{2,8}站$/i.test(p.name)?'rail':''
+}
+function hubMark410(type,f){
+ return '<svg width="'+f*1.13+'" height="'+f*1.13+'" viewBox="0 0 24 24"><rect x="1" y="1" width="22" height="22" rx="5" fill="#143c68" stroke="white"/>'+(type==='rail'?'<rect x="5.5" y="4" width="13" height="13" rx="3" fill="white"/><path d="M7.5 7h9v5h-9z" fill="#143c68"/><circle cx="9" cy="14.5" r="1"/><circle cx="15" cy="14.5" r="1"/><path d="M9 16l-3 4m9-4 3 4M8 19h8" stroke="white" stroke-width="1.6"/>':'<path fill="white" d="M11 5Q12 1 13 5L13.6 10 21 14V16L13.5 13.8 13 18 16 20V21L12 20 8 21V20L11 18 10.5 13.8 3 16V14L10.4 10Z"/>')+'</svg>'
+}

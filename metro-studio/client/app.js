@@ -79,7 +79,7 @@ async function exportPic(type,m){
   if(geo){
    if(isCN(mapState().source))return show('天地图仅供在线参考，请导出 SVG 线网或切换街道底图',4500);const imgs=$('#tiles img'),s=screen(r),ratio=scale/unit();
    if(!imgs.length||!$('#mapStatus').hidden)throw Error('tiles');
-   ctx.save();ctx.globalAlpha=mapState().opacity/100;if(mapState().source==='gray')ctx.filter='grayscale(1)';
+   ctx.save();ctx.globalAlpha=mapState().opacity/100;ctx.filter=mapFilter410(mapState().source);
    await Promise.all(imgs.map(img=>img.decode()));
    for(let img of imgs)ctx.drawImage(img,(parseFloat(img.style.left)-s.x)*ratio,(parseFloat(img.style.top)-s.y)*ratio,parseFloat(img.style.width)*ratio,parseFloat(img.style.height)*ratio);
    if(mapState().source==='topo'){if(!await terrainReady)throw Error('tiles');for(const c of $('#terrain canvas'))if(c.width!==300)ctx.drawImage(c,(parseFloat(c.style.left)-s.x)*ratio,(parseFloat(c.style.top)-s.y)*ratio,parseFloat(c.style.width)*ratio,parseFloat(c.style.height)*ratio)}
@@ -87,7 +87,7 @@ async function exportPic(type,m){
   }
   const img=new Image();img.src=URL.createObjectURL(blob);await img.decode();ctx.drawImage(img,0,0);URL.revokeObjectURL(img.src);
   if(geo){
-   const fs=Math.max(10,Math.min(14*(m>10?3:m),w/28));ctx.font=fs+'px Arial';const s='© OpenStreetMap contributors'+(mapState().source==='topo'?' · Mapzen Terrain':''),width=ctx.measureText(s).width+fs;
+   const fs=Math.max(10,Math.min(14*(m>10?3:m),w/28));ctx.font=fs+'px Arial';const s=mapText410(mapState().source)+(mapState().source==='topo'?' · Mapzen Terrain':''),width=ctx.measureText(s).width+fs;
    ctx.fillStyle='white';ctx.fillRect(w-width,h-fs*1.7,width,fs*1.7);ctx.fillStyle='#253247';ctx.fillText(s,w-width+fs/2,h-fs*.5)
   }
   cv.toBlob(b=>{if(b)saveFile(b,type==='jpg'?'.jpg':'.png');else show('图片过大，请调低倍率')},type==='jpg'?'image/jpeg':'image/png',.95)
@@ -416,7 +416,7 @@ function arrangeNetwork(opt){
  labelStations49(segments);
  sel=null;
 }
-const releases=[["2026-12-30","4.9","优化示意图站名与站点对应关系、直线站距和自动引导线，排版面板可直接开关编号。"],["2026-12-30","4.8","置顶示意图风格，左下角可查看统计，恢复独立自动整理，优化站距，置顶排版入口，支持逐段勾选锁定并补充两座城市的案例介绍。"],["2026-12-30","4.7","自动整理保留地理主方向，优化城乡站名推荐，新增个人收藏夹和作者作品编辑。"],["2026-12-30","4.6","新增创作首页、七套示意图主题、印刷与透明导出、附近地名暂命名、收藏关注、精选和授权二创。"],["2026-12-30","4.5","新增智能吸附、框选批量编辑、站名引导线、按站拆分、端点合并、支线、建设状态和地理里程统计。"],["2026-12-30","4.4","新增迷你播放器、音量记忆和月份时段歌单视图，更新作品广场入口。"],["2026-12-30","4.3","新增背景音乐《☾》· 沙皮，点击底栏音符可关闭，自动记住偏好。"],["2026-12-30","4.2","修正起点续画站序，新增头像菜单、会员占位页和作品广场。"],["2026-12-30","4.1","头像入口与个人主页上线，支持更换头像、VIP 皇冠和云端工程管理。"],["2026-12-30","4.0","新增微信绑定、解绑与扫码登录支持。微信开放平台配置完成后启用，保留密码登录。"],["2026-12-30","3.9","天地图改为浏览器直连，支持站长登录免填。"],["2026-12-30","3.8","新增天地图站点服务，保留个人浏览器密钥选项。"],["2026-12-30","3.7","街道图优先加载中心区域，等高线分块显示并缓存。新增天地图矢量、影像和地形选项，需浏览器端密钥。"],["2026-12-29","3.6","等高线跟随地图实时平移，预加载视口周边地形。"],["2026-12-29","3.5","地理图支持校园级放大、70 米与 100 米预设及户外等高线底图。"],["2026-12-29","3.4","地理图与示意图独立保存拐点，切换视图保留原有站间走向。"],["2026-12-29","3.3","手机添加拐点时保持画布可见。新增整线与区间几何继承，可同步或独立复制。"],["2026-12-29","3.2","云端自动保存改为最后一次编辑后 60 秒，本机持续保存，Ctrl S 立即同步。"],["2026-12-29","3.1","新增云端自动保存、Ctrl S 快速保存与带时间的历史版本。普通工程保留最近三个版本，VIP 不限工程和版本数量。"],["2026-12-29","3.0","新增独立账号、登录注册和个人云端工程。每个账号最多保存 10 个工程。"],["2026-12-29","2.11","首次进入可选桂林、江州案例或空白画布，已有草稿自动恢复。"],
+const releases=[["2026-12-31","4.10","新增纽约、曼彻斯特、伦敦、巴黎、柏林风格，扩充底图和跨区域比例尺，自动标注铁路与机场。"],["2026-12-31","4.9.2","重绘五城换乘符号、站码和风格预览。"],["2026-12-30","4.9.1","修复顶部风格入口。"],["2026-12-30","4.9","优化示意图站名与站点对应关系、直线站距和自动引导线，排版面板可直接开关编号。"],["2026-12-30","4.8","置顶示意图风格，左下角可查看统计，恢复独立自动整理，优化站距，置顶排版入口，支持逐段勾选锁定并补充两座城市的案例介绍。"],["2026-12-30","4.7","自动整理保留地理主方向，优化城乡站名推荐，新增个人收藏夹和作者作品编辑。"],["2026-12-30","4.6","新增创作首页、七套示意图主题、印刷与透明导出、附近地名暂命名、收藏关注、精选和授权二创。"],["2026-12-30","4.5","新增智能吸附、框选批量编辑、站名引导线、按站拆分、端点合并、支线、建设状态和地理里程统计。"],["2026-12-30","4.4","新增迷你播放器、音量记忆和月份时段歌单视图，更新作品广场入口。"],["2026-12-30","4.3","新增背景音乐《☾》· 沙皮，点击底栏音符可关闭，自动记住偏好。"],["2026-12-30","4.2","修正起点续画站序，新增头像菜单、会员占位页和作品广场。"],["2026-12-30","4.1","头像入口与个人主页上线，支持更换头像、VIP 皇冠和云端工程管理。"],["2026-12-30","4.0","新增微信绑定、解绑与扫码登录支持。微信开放平台配置完成后启用，保留密码登录。"],["2026-12-30","3.9","天地图改为浏览器直连，支持站长登录免填。"],["2026-12-30","3.8","新增天地图站点服务，保留个人浏览器密钥选项。"],["2026-12-30","3.7","街道图优先加载中心区域，等高线分块显示并缓存。新增天地图矢量、影像和地形选项，需浏览器端密钥。"],["2026-12-29","3.6","等高线跟随地图实时平移，预加载视口周边地形。"],["2026-12-29","3.5","地理图支持校园级放大、70 米与 100 米预设及户外等高线底图。"],["2026-12-29","3.4","地理图与示意图独立保存拐点，切换视图保留原有站间走向。"],["2026-12-29","3.3","手机添加拐点时保持画布可见。新增整线与区间几何继承，可同步或独立复制。"],["2026-12-29","3.2","云端自动保存改为最后一次编辑后 60 秒，本机持续保存，Ctrl S 立即同步。"],["2026-12-29","3.1","新增云端自动保存、Ctrl S 快速保存与带时间的历史版本。普通工程保留最近三个版本，VIP 不限工程和版本数量。"],["2026-12-29","3.0","新增独立账号、登录注册和个人云端工程。每个账号最多保存 10 个工程。"],["2026-12-29","2.11","首次进入可选桂林、江州案例或空白画布，已有草稿自动恢复。"],
  [
   "2026-12-29",
   "2.10",
@@ -614,13 +614,18 @@ const styles46=[
  ['港铁',18,7,13,32,'pill','#f6f9fb','#102849',false,true],
  ['东京',13,7,7,6,'circle','#fffef9','#283648',true,true],
  ['极简',14,4,5,12,'circle','#ffffff','#253653',false,false],
- ['暗夜',16,5,8,22,'ring','#101c32','#e0eaff',true,false]
+ ['暗夜',16,5,8,22,'ring','#101c32','#e0eaff',true,false],
+ ['纽约',15,5,10,9,'circle','#f5f3ec','#111111',false,true],
+ ['曼彻斯特',15,5,8,16,'circle','#fffef6','#202124',false,false],
+ ['伦敦',14,5,9,15,'circle','#ffffff','#142753',false,true],
+ ['巴黎',14,5,7,22,'pill','#fffdf4','#172331',false,true],
+ ['柏林',15,6,8,5,'circle','#f5fafb','#20283b',false,false]
 ];
 
 function cityPreview([n,f,r,w,c,t,bg,color,num,en],i){
  const a={color:'#007bbf',code:i===4?'M':'2',num:'08'},b={color:'#e44359',code:i===4?'G':'1',num:'12'};
  const mark=(x,y,rows)=>'<g transform="translate('+x+' '+y+')">'+cityMark(n,rows.length>1,r,rows,num)+'</g>';
- return '<button data-theme46="'+i+'" aria-pressed="'+(D.style.profile===n)+'" style="background:'+bg+';color:'+color+'"><svg width="100%" viewBox="0 0 210 86"><path d="M0 54H210" stroke="'+a.color+'" stroke-width="'+w+'"/><path d="M134 0V86" stroke="'+b.color+'" stroke-width="'+w+'"/>'+mark(44,54,[a])+mark(134,54,[{...a,num:"09"},b])+mark(186,54,[{...a,num:"10"}])+'<text x="44" y="19" text-anchor="middle" font-size="14" fill="'+color+'">'+(i===6?'08 ':'')+'中央公园</text>'+(en?'<text x="44" y="31" text-anchor="middle" font-size="9" fill="'+color+'">Central Park</text>':'')+'</svg><strong>'+n+'</strong><span>'+['双弧箭头换乘','平行反向箭头','双色站码胶囊','深蓝描边长圆站','彩环分线站码','细线空心站','深色高对比'][i]+'</span></button>'
+ return '<button data-theme46="'+i+'" aria-pressed="'+(D.style.profile===n)+'" style="background:'+bg+';color:'+color+'"><svg width="100%" viewBox="0 0 210 86"><path d="M0 54H210" stroke="'+a.color+'" stroke-width="'+w+'"/><path d="M134 0V86" stroke="'+b.color+'" stroke-width="'+w+'"/>'+mark(44,54,[a])+mark(134,54,[{...a,num:"09"},b])+mark(186,54,[{...a,num:"10"}])+'<text x="44" y="19" text-anchor="middle" font-size="14" fill="'+color+'">'+(i===6?'08 ':'')+'中央公园</text>'+(en?'<text x="44" y="31" text-anchor="middle" font-size="9" fill="'+color+'">Central Park</text>':'')+'</svg><strong>'+n+'</strong><span>'+['双弧箭头换乘','平行反向箭头','双色站码胶囊','深蓝描边长圆站','彩环分线站码','细线空心站','深色高对比','黑点与白色换乘站','蜂黄换乘框','短刻度与黑圈','细边白点与长圆站','方站与双色换乘'][i]+'</span></button>'
 }
 function themes46(){
  closePanel();
@@ -748,7 +753,7 @@ function labelStations49(segments){
  for(const id of sorted){
   const p=S(id),f=(p.font||D.style.font)+(isX(id)?.5:0),en=D.style.english&&p.en;
   const width=(text,size)=>{ctx.font=(isX(id)?'700 ':'500 ')+size+'px "Segoe UI","PingFang SC","Microsoft YaHei UI",sans-serif';return ctx.measureText(text).width};
-  const w=Math.max(width(p.name,f)+(D.style.numbers?width((p.num||'00')+' ',f*.78)+2:0),en?width(en,f*.74):0)/2+2;
+  const w=Math.max(width(p.name,f)+(hub410(p)?f*2.7:0)+(D.style.numbers?width((p.num||'00')+' ',f*.78)+2:0),en?width(en,f*.74):0)/2+2;
   const h=f*(en?.98:.55)+1,drop=en?f*.43:0,pad=Math.max(10,D.style.station+(isX(id)?7:4),D.style.numbers&&["广州","东京"].includes(D.style.profile)?D.style.station*1.85*linesAt(id).length:0)+5;
   const adj=[...links.get(id)].map(S);
   const vertical=adj.every(v=>Math.abs(p.x-v.x)<Math.abs(p.y-v.y)*.45);

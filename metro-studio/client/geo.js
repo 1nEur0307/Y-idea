@@ -32,16 +32,16 @@ function geoUI(){
  view.classList.toggle('geo',!!D.geo);
  $('#geoTools').hidden=$('#credit').hidden=!D.geo;
  $('#geoTools').innerHTML=btn('mapSettings',esc(g.place.slice(0,8))+' · 底图','MapPin')+btn('box',boxing?'取消框选':'框选范围','SquareDashed',boxing?'on':'')+btn('size','尺寸','SlidersHorizontal')+(g.frame?ib('clearBox','X','清除范围'):'');
- $('#credit').innerHTML=isCN(g.source)?'<a href="https://www.tianditu.gov.cn/" target="_blank" rel="noopener">© 天地图 · 国家地理信息公共服务平台</a>':'<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>'+(g.source==='topo'?' · <a id="terrainInfo" href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener">Mapzen 高程</a>':'');
+ $('#credit').innerHTML=mapCredit410(g.source)|| (isCN(g.source)?'<a href="https://www.tianditu.gov.cn/" target="_blank" rel="noopener">© 天地图 · 国家地理信息公共服务平台</a>':'<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>'+(g.source==='topo'?' · <a id="terrainInfo" href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener">Mapzen 高程</a>':''))
  if(boxing)paper.setAttribute('class','box');
  if(D.geo&&tool==='line'&&!drawing&&L())$('#context').innerHTML=chip(L())+'<span>点击地图布站 · 拖空白处平移</span>'+btn('finish','完成','','primary')
 }
 function tiles(){
  const boxEl=$('#tiles');clearTimeout(tileJob);if(!D.geo||mapState().source!=='topo'){terrainRun++;$('#terrain')?.remove();terrainReady=null;terrainView=null}
  if(!D.geo){$('#frame').hidden=true;boxEl.replaceChildren();$('#mapStatus').hidden=true;return}
- const g=mapState(),cn=isCN(g.source),z=clamp(Math.round(g.z+Math.log2(unit())+(D.sizing?.tiles==='normal'?0:D.sizing?.tiles==='large'?-.45:.35)),2,cn?(g.source==='ter'?14:18):19),n=2**z,c=merc(g.lon,g.lat,g.z),sz=unit()*2**(g.z-z)*256;
+ const g=mapState(),cn=isCN(g.source),z=clamp(Math.round(g.z+Math.log2(unit())+(D.sizing?.tiles==='normal'?0:D.sizing?.tiles==='large'?-.45:.35)),2,cn?(g.source==='ter'?14:18):g.source==='lights'?8:['hike','relief'].includes(g.source)?17:19),n=2**z,c=merc(g.lon,g.lat,g.z),sz=unit()*2**(g.z-z)*256;
  const origin=screen({x:540-c.x,y:325-c.y});
- boxEl.style.opacity=g.opacity/100;boxEl.style.filter=g.source==='gray'?'grayscale(1)':'none';
+ boxEl.style.opacity=g.opacity/100;boxEl.style.filter=mapFilter410(g.source);
  paintTiles(boxEl,g,origin,z,n,sz,cn);
  const r=g.frame;
  const frame=$('#frame');
@@ -80,7 +80,7 @@ function paintTiles(boxEl,g,origin,z,n,sz,cn){
  if(cn&&!key){status.hidden=false;status.textContent=mapKeyChecked?'请在底图设置中填写个人密钥':'正在连接天地图…';if(authToken)getMapKey();else status.textContent='请登录授权账号或在底图设置中填写个人密钥';return}
  status.hidden=true;
  if(sz<95){status.hidden=false;status.textContent='请放大查看地图';return}
- const layers=cn?[g.source,{vec:'cva',img:'cia',ter:'cta'}[g.source]]:['osm'],need=new Set();
+ const layers=cn?[g.source,{vec:'cva',img:'cia',ter:'cta'}[g.source]]:['hike','relief','lights'].includes(g.source)?[g.source]:['osm'],need=new Set();
  const visible=visibleTiles(origin,sz,n);
  for(const {x,y} of visible)for(const [rank,type] of layers.entries()){
  const id=[type,z,x,y].join('-');need.add(id);
@@ -89,8 +89,8 @@ function paintTiles(boxEl,g,origin,z,n,sz,cn){
  img=new Image();img.id=id;img.decoding='async';img.fetchPriority=need.size<=6?'high':'auto';
  if(!cn)img.crossOrigin='anonymous';
  img.referrerPolicy='strict-origin-when-cross-origin';
- img.onerror=()=>{streetCache.delete(id);if(img.isConnected){img.remove();status.hidden=false;status.textContent=cn?'天地图加载失败，请核对密钥、域名授权与网络':'街道底图加载失败，请检查网络'}};
- img.src=cn?'https://t'+((x+y)%4)+'.tianditu.gov.cn/'+type+'_w/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER='+type+'&STYLE=default&TILEMATRIXSET=w&FORMAT=tiles&TILEMATRIX='+z+'&TILEROW='+y+'&TILECOL='+x+'&tk='+encodeURIComponent(key):'https://tile.openstreetmap.org/'+z+'/'+x+'/'+y+'.png'
+ img.onerror=()=>{streetCache.delete(id);if(img.isConnected){img.remove();status.hidden=false;status.textContent=cn?'天地图加载失败，请核对密钥、域名授权与网络':'底图加载失败，请切换图源或检查网络'}};
+ img.src=cn?'https://t'+((x+y)%4)+'.tianditu.gov.cn/'+type+'_w/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER='+type+'&STYLE=default&TILEMATRIXSET=w&FORMAT=tiles&TILEMATRIX='+z+'&TILEROW='+y+'&TILECOL='+x+'&tk='+encodeURIComponent(key):type==='lights'?'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_CityLights_2012/default/2012-01-01/GoogleMapsCompatible_Level8/'+z+'/'+y+'/'+x+'.jpg':['hike','relief'].includes(type)?'https://tile.openmaps.fr/'+(type==='hike'?'openhikingmap':'opentopomap')+'/'+z+'/'+x+'/'+y+'.png':'https://tile.openstreetmap.org/'+z+'/'+x+'/'+y+'.png'
  }
  streetCache.delete(id);streetCache.set(id,img);
  if(!img.isConnected)boxEl.append(img);
@@ -198,7 +198,7 @@ function boxEnd(e){
 const cities={'桂林':[110.295,25.275],'南宁':[108.366,22.817],'柳州':[109.415,24.325],'北京':[116.397,39.905],'广州':[113.264,23.13],'深圳':[114.058,22.543],'上海':[121.474,31.23],'杭州':[120.16,30.27],'成都':[104.066,30.572],'重庆':[106.55,29.56],'武汉':[114.305,30.59],'香港':[114.17,22.316],'南京':[118.797,32.06],'西安':[108.94,34.265],'长沙':[112.94,28.23]};
 function mapOptions(){
  const g=mapState();
- dialog('在线底图','<div class="fields"><label class="field">搜索城市或输入经度,纬度<input id="city" placeholder="桂林 或 110.295,25.275"></label>'+btn('lookup','查找','','outline','style="margin-top:25px"')+'</div><div id="searchResults"></div><div class="buttons">'+Object.keys(cities).slice(0,6).map(n=>btn('city',n,'','','data-city="'+n+'"')).join('')+'</div>'+pick('地图样式','source',g.source,{osm:'OpenStreetMap · 标准街道',gray:'OpenStreetMap · 浅灰街道',topo:'户外地形 · 等高线与街道',vec:'天地图 · 矢量街道',img:'天地图 · 卫星影像',ter:'天地图 · 地形'})+'<div id="cnSetup" hidden><label class="field">自备浏览器密钥（可选）<input id="tdtKey" type="password" autocomplete="off"></label><small>站长账号登录后可留空，其他用户请填写个人密钥。自备密钥仅保存在本浏览器。<a target="_blank" rel="noopener" href="https://lbs.tianditu.gov.cn/">申请密钥</a> · <a target="_blank" rel="noopener" href="https://bzdt.ch.mnr.gov.cn/">自然资源部标准地图</a>。仅供在线参考，发布请核对审图要求。</small></div>'+field('底图不透明度 (%)','opacity',g.opacity,'number',10,100)+hint('选择城市会将当前线网套入该城市，站位须手动校准。只调整地图样式不会移动站点。')+'<small>城市检索 · <a target="_blank" href="https://open-meteo.com/">Open-Meteo</a> / GeoNames</small>'+'<label class="field">查看范围<select id="mapScale"><option value="0">保持当前比例尺</option><option value="100">约 1 厘米代表 100 米</option><option value="70">约 1 厘米代表 70 米</option></select></label>'+hint('比例按浏览器标准厘米估算，以图上标尺为准。地形仅供规划参考。')+foot('应用底图'));
+ dialog('在线底图','<div class="fields"><label class="field">搜索城市或输入经度,纬度<input id="city" placeholder="桂林 或 110.295,25.275"></label>'+btn('lookup','查找','','outline','style="margin-top:25px"')+'</div><div id="searchResults"></div><div class="buttons">'+Object.keys(cities).slice(0,6).map(n=>btn('city',n,'','','data-city="'+n+'"')).join('')+'</div>'+pick('地图样式','source',g.source,{osm:'OpenStreetMap · 标准街道',gray:'OpenStreetMap · 浅灰街道',night:'街道 · 暗夜',paper:'街道 · 复古纸张',blue:'街道 · 冰蓝',hike:'OpenMaps · 徒步路径',relief:'OpenMaps · 山地地形',lights:'NASA · 2012 全球夜光（区域级）',topo:'户外地形 · 等高线与街道',vec:'天地图 · 矢量街道',img:'天地图 · 卫星影像',ter:'天地图 · 地形'})+'<div id="cnSetup" hidden><label class="field">自备浏览器密钥（可选）<input id="tdtKey" type="password" autocomplete="off"></label><small>站长账号登录后可留空，其他用户请填写个人密钥。自备密钥仅保存在本浏览器。<a target="_blank" rel="noopener" href="https://lbs.tianditu.gov.cn/">申请密钥</a> · <a target="_blank" rel="noopener" href="https://bzdt.ch.mnr.gov.cn/">自然资源部标准地图</a>。仅供在线参考，发布请核对审图要求。</small></div>'+field('底图不透明度 (%)','opacity',g.opacity,'number',10,100)+hint('选择城市会将当前线网套入该城市，站位须手动校准。只调整地图样式不会移动站点。')+'<small>城市检索 · <a target="_blank" href="https://open-meteo.com/">Open-Meteo</a> / GeoNames</small>'+'<label class="field">查看范围<select id="mapScale"><option value="0">保持当前比例尺</option><option value="300000">约 1 厘米代表 300 公里</option><option value="100000">约 1 厘米代表 100 公里</option><option value="10000">约 1 厘米代表 10 公里</option><option value="100">约 1 厘米代表 100 米</option><option value="70">约 1 厘米代表 70 米</option></select></label>'+hint('比例按浏览器标准厘米估算，以图上标尺为准。地形仅供规划参考。')+foot('应用底图'));
  let place=null;
  function select(n,lon,lat){place={place:n,lon,lat};$('#city').value=n;$('#searchResults').textContent='已选　'+n+'　'+lon.toFixed(4)+', '+lat.toFixed(4)}
  modal.querySelectorAll('[data-city]').forEach(b=>b.onclick=()=>select(b.dataset.city,...cities[b.dataset.city]));
@@ -385,3 +385,16 @@ function renderContour(cv,img,sz,step){
   }
  }
  ctx.putImageData(im,0,0);}
+
+function minZoom410(){
+ if(!D.geo)return .08;
+ const z=mapState().z,lat=unprojectPoint(center).lat;
+ return Math.max(4,40075016.686*Math.cos(lat*Math.PI/180)*96/(2.54*300000*256))/(2**z*base)
+}
+function mapFilter410(s){return ({gray:'grayscale(1)',paper:'sepia(.73) saturate(.76)',blue:'grayscale(1) sepia(.44) hue-rotate(160deg) saturate(1.9)',night:'invert(.93) hue-rotate(180deg) brightness(.86)'})[s]||'none'}
+function mapText410(s){return s==='lights'?'NASA EOSDIS GIBS · VIIRS 2012':(s==='hike'?'© OpenHikingMap · openmaps.fr/donate · ':s==='relief'?'© OpenTopoMap-R · openmaps.fr/donate · ':'')+'© OpenStreetMap contributors'}
+function mapCredit410(s){
+ if(s==='lights')return '<a href="https://www.earthdata.nasa.gov/" target="_blank" rel="noopener">NASA EOSDIS GIBS · VIIRS 2012</a>';
+ if(!['hike','relief'].includes(s))return '';
+ return (s==='hike'?'<a href="https://wiki.openstreetmap.org/wiki/OpenHikingMap">© OpenHikingMap</a>':'<a href="https://github.com/sletuffe/OpenTopoMap">© OpenTopoMap-R</a>')+' <a href="https://openmaps.fr/donate">❤️ Donation</a> <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a>'
+}

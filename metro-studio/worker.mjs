@@ -318,6 +318,6 @@ export default {async fetch(req,env){
  const key=url.pathname==='/'||url.pathname==='/wechat/callback'?'/index.html':url.pathname;
  if(!Object.hasOwn(assets,key))return new Response('Not found',{status:404});
  const type={js:'text/javascript',css:'text/css',html:'text/html',svg:'image/svg+xml'}[key.split('.').pop()]||'text/plain';
- return new Response(assets[key],{headers:{'Content-Type':type+'; charset=utf-8','Referrer-Policy':'no-referrer','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.tianditu.gov.cn https://tile.openstreetmap.org https://s3.amazonaws.com; connect-src 'self' https://photon.komoot.io https://api.tianditu.gov.cn https://geocoding-api.open-meteo.com; object-src 'none'; base-uri 'none'; form-action 'self'"}})
+ return new Response(assets[key],{headers:{'Content-Type':type+'; charset=utf-8','Referrer-Policy':'no-referrer','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.tianditu.gov.cn https://tile.openstreetmap.org https://tile.openmaps.fr https://gibs.earthdata.nasa.gov https://s3.amazonaws.com; connect-src 'self' https://photon.komoot.io https://api.tianditu.gov.cn https://geocoding-api.open-meteo.com; object-src 'none'; base-uri 'none'; form-action 'self'"}})
 }}
 
