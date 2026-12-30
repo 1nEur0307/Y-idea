@@ -76,6 +76,7 @@ function loadDoc(raw){
  for(let k in d.stations)other(d.stations[k],obj.stations[k]);
  d.lines.forEach((l,i)=>l.p.forEach((p,j)=>{if(!p.s)other(p,obj.lines[i].p[j])}));
  d.texts.forEach((p,i)=>other(p,obj.texts[i]));
+ if(Array.isArray(obj.timeline))d.timeline=obj.timeline.filter(e=>e&&d.lines.some(l=>l.id===e.l)&&d.stations[e.a]&&d.stations[e.b]&&Number.isInteger(e.o)&&e.o>=12000&&e.o<120000).map(({l,a,b,p,c,o})=>({l,a,b,p:Number.isInteger(p)&&p>0&&p<=o?p:0,c:Number.isInteger(c)&&c>0&&c<=o?c:0,o}));
  return d
 }
 function pathFor(points,r,closed){

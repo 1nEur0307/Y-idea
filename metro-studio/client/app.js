@@ -416,7 +416,7 @@ function arrangeNetwork(opt){
  labelStations49(segments);
  sel=null;
 }
-const releases=[["2026-12-31","4.10","新增纽约、曼彻斯特、伦敦、巴黎、柏林风格，扩充底图和跨区域比例尺，自动标注铁路与机场。"],["2026-12-31","4.9.2","重绘五城换乘符号、站码和风格预览。"],["2026-12-30","4.9.1","修复顶部风格入口。"],["2026-12-30","4.9","优化示意图站名与站点对应关系、直线站距和自动引导线，排版面板可直接开关编号。"],["2026-12-30","4.8","置顶示意图风格，左下角可查看统计，恢复独立自动整理，优化站距，置顶排版入口，支持逐段勾选锁定并补充两座城市的案例介绍。"],["2026-12-30","4.7","自动整理保留地理主方向，优化城乡站名推荐，新增个人收藏夹和作者作品编辑。"],["2026-12-30","4.6","新增创作首页、七套示意图主题、印刷与透明导出、附近地名暂命名、收藏关注、精选和授权二创。"],["2026-12-30","4.5","新增智能吸附、框选批量编辑、站名引导线、按站拆分、端点合并、支线、建设状态和地理里程统计。"],["2026-12-30","4.4","新增迷你播放器、音量记忆和月份时段歌单视图，更新作品广场入口。"],["2026-12-30","4.3","新增背景音乐《☾》· 沙皮，点击底栏音符可关闭，自动记住偏好。"],["2026-12-30","4.2","修正起点续画站序，新增头像菜单、会员占位页和作品广场。"],["2026-12-30","4.1","头像入口与个人主页上线，支持更换头像、VIP 皇冠和云端工程管理。"],["2026-12-30","4.0","新增微信绑定、解绑与扫码登录支持。微信开放平台配置完成后启用，保留密码登录。"],["2026-12-30","3.9","天地图改为浏览器直连，支持站长登录免填。"],["2026-12-30","3.8","新增天地图站点服务，保留个人浏览器密钥选项。"],["2026-12-30","3.7","街道图优先加载中心区域，等高线分块显示并缓存。新增天地图矢量、影像和地形选项，需浏览器端密钥。"],["2026-12-29","3.6","等高线跟随地图实时平移，预加载视口周边地形。"],["2026-12-29","3.5","地理图支持校园级放大、70 米与 100 米预设及户外等高线底图。"],["2026-12-29","3.4","地理图与示意图独立保存拐点，切换视图保留原有站间走向。"],["2026-12-29","3.3","手机添加拐点时保持画布可见。新增整线与区间几何继承，可同步或独立复制。"],["2026-12-29","3.2","云端自动保存改为最后一次编辑后 60 秒，本机持续保存，Ctrl S 立即同步。"],["2026-12-29","3.1","新增云端自动保存、Ctrl S 快速保存与带时间的历史版本。普通工程保留最近三个版本，VIP 不限工程和版本数量。"],["2026-12-29","3.0","新增独立账号、登录注册和个人云端工程。每个账号最多保存 10 个工程。"],["2026-12-29","2.11","首次进入可选桂林、江州案例或空白画布，已有草稿自动恢复。"],
+const releases=[["2026-12-31","5.0","建设时间轴上线，支持自动分期、区段编辑和动态运营预览。"],["2026-12-31","4.10","新增纽约、曼彻斯特、伦敦、巴黎、柏林风格，扩充底图和跨区域比例尺，自动标注铁路与机场。"],["2026-12-31","4.9.2","重绘五城换乘符号、站码和风格预览。"],["2026-12-30","4.9.1","修复顶部风格入口。"],["2026-12-30","4.9","优化示意图站名与站点对应关系、直线站距和自动引导线，排版面板可直接开关编号。"],["2026-12-30","4.8","置顶示意图风格，左下角可查看统计，恢复独立自动整理，优化站距，置顶排版入口，支持逐段勾选锁定并补充两座城市的案例介绍。"],["2026-12-30","4.7","自动整理保留地理主方向，优化城乡站名推荐，新增个人收藏夹和作者作品编辑。"],["2026-12-30","4.6","新增创作首页、七套示意图主题、印刷与透明导出、附近地名暂命名、收藏关注、精选和授权二创。"],["2026-12-30","4.5","新增智能吸附、框选批量编辑、站名引导线、按站拆分、端点合并、支线、建设状态和地理里程统计。"],["2026-12-30","4.4","新增迷你播放器、音量记忆和月份时段歌单视图，更新作品广场入口。"],["2026-12-30","4.3","新增背景音乐《☾》· 沙皮，点击底栏音符可关闭，自动记住偏好。"],["2026-12-30","4.2","修正起点续画站序，新增头像菜单、会员占位页和作品广场。"],["2026-12-30","4.1","头像入口与个人主页上线，支持更换头像、VIP 皇冠和云端工程管理。"],["2026-12-30","4.0","新增微信绑定、解绑与扫码登录支持。微信开放平台配置完成后启用，保留密码登录。"],["2026-12-30","3.9","天地图改为浏览器直连，支持站长登录免填。"],["2026-12-30","3.8","新增天地图站点服务，保留个人浏览器密钥选项。"],["2026-12-30","3.7","街道图优先加载中心区域，等高线分块显示并缓存。新增天地图矢量、影像和地形选项，需浏览器端密钥。"],["2026-12-29","3.6","等高线跟随地图实时平移，预加载视口周边地形。"],["2026-12-29","3.5","地理图支持校园级放大、70 米与 100 米预设及户外等高线底图。"],["2026-12-29","3.4","地理图与示意图独立保存拐点，切换视图保留原有站间走向。"],["2026-12-29","3.3","手机添加拐点时保持画布可见。新增整线与区间几何继承，可同步或独立复制。"],["2026-12-29","3.2","云端自动保存改为最后一次编辑后 60 秒，本机持续保存，Ctrl S 立即同步。"],["2026-12-29","3.1","新增云端自动保存、Ctrl S 快速保存与带时间的历史版本。普通工程保留最近三个版本，VIP 不限工程和版本数量。"],["2026-12-29","3.0","新增独立账号、登录注册和个人云端工程。每个账号最多保存 10 个工程。"],["2026-12-29","2.11","首次进入可选桂林、江州案例或空白画布，已有草稿自动恢复。"],
  [
   "2026-12-29",
   "2.10",
@@ -812,4 +812,101 @@ function labelStations49(segments){
  }
  for(const [id,q] of placed)Object.assign(S(id),{dx:round(q.dx),dy:round(q.dy),anchor:q.anchor,angle:0,guide49:q.guide})
 }
+
+
+function history50(){
+ const routes=D.lines.filter(l=>!l.hidden&&l.p.filter(p=>p.s).length>1);
+ if(!routes.length)return show('先画一条至少包含两站的线路，再来设置建设时间');
+ const stops=l=>l.p.filter(p=>p.s).map(p=>p.s), month=v=>!v?0:+v.slice(0,4)*12+Number(v.slice(5))-1, date=m=>Math.floor(m/12)+'-'+String(m%12+1).padStart(2,'0');
+ const opt=(i,v)=>'<option value="'+i+'">'+esc(v)+'</option>';
+ const bounds=mapBounds(true,true),pad=Math.max(bounds.w,bounds.h)*.06+20;
+ let box=[bounds.x-pad,bounds.y-pad,bounds.w+2*pad,bounds.h+2*pad],timer,at,dates=[],edit=-1;
+ dialog('线网发展时间轴',`<div id="hist50"><section><svg id="scene50" preserveAspectRatio="xMidYMid meet"></svg><div id="score50"></div><div class="bar50"><button id="prev50">◀</button><button id="play50">播放</button><button id="next50">▶</button><input type="month" id="when50"><label><input id="only50" type="checkbox"> 仅运营</label></div><input id="range50" type="range" step="1"><div id="ends50"></div><small>滚轮缩放 · 拖动画面平移 · 双击复位　灰点线为规划，彩色虚线为在建</small></section>
+ <aside><b>① 生成分期草案</b><p>填写首末开通年份，一键预览。原线路和站位保持不变。</p><div class="bar50"><input type="number" id="start50" value="2030"><span>至</span><input type="number" id="end50" value="2060"></div>
+ <select id="mode50"><option>稳健 · 中心优先</option><option>快速 · 多线并进</option><option>枢纽 · 铁路机场优先</option></select>
+ <button id="auto50" class="primary">自动生成建设历史</button>
+ <hr><b>② 手动分期</b><p>选线路和首末站，沿站序分段。未安排区段暂不显示。</p>
+ <select id="line50">`+routes.map((l,i)=>opt(i,l.name)).join('')+`</select><div class="bar50"><select id="from50"></select> → <select id="to50"></select></div>
+ <label>规划<input type="month" id="plan50"></label><label>开工<input type="month" id="build50"></label><label>开通<input type="month" id="open50" value="2030-09"></label><button id="add50" class="primary">添加区段</button><button id="cancel50" hidden>取消编辑</button><p id="err50"></p><b>建设项目 · 点击修改</b><div id="list50"></div></aside></div>`);
+ const el=k=>document.getElementById(k+'50'),events=()=>D.timeline||[],line=()=>routes[+el('line').value],svg=el('scene');
+ const reset=()=>svg.setAttribute('viewBox',box.join(' '));reset();svg.ondblclick=reset;
+ svg.onwheel=e=>{e.preventDefault();let b=svg.viewBox.baseVal,f=e.deltaY>0?1.2:1/1.2,p=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());if(b.width*f>box[2]*3||b.width*f<box[2]/60)return;b.x+=(p.x-b.x)*(1-f);b.y+=(p.y-b.y)*(1-f);b.width*=f;b.height*=f};
+ svg.onpointerdown=e=>{svg.setPointerCapture(e.pointerId);let x=e.clientX,y=e.clientY;svg.onpointermove=v=>{let b=svg.viewBox.baseVal,k=svg.getScreenCTM().a;b.x-=(v.clientX-x)/k;b.y-=(v.clientY-y)/k;x=v.clientX;y=v.clientY}};svg.onlostpointercapture=()=>svg.onpointermove=null;
+ function options(){let l=line(),s=stops(l),html=s.map((id,i)=>opt(i,(i+1)+' '+S(id).name)).join('');el('from').innerHTML=html;el('to').innerHTML=html+(l.closed?opt(s.length,'回到 '+S(s[0]).name):'');el('to').selectedIndex=el('to').options.length-1}
+ el('line').onchange=options;options();
+ function indices(l,e){let s=stops(l),a=s.indexOf(e.a),b=s.indexOf(e.b);if(a<0||b<0)return [0,0];if(l.closed&&(a>b||a===b))b+=s.length;return [Math.min(a,b),Math.max(a,b)]}
+ function draw(){
+ const draft=!events().length,lines=[],ids=new Set(),stations=new Set();let ghost='',km=0,hasKm=false;
+ for(let l of routes){
+ let ix=l.p.flatMap((p,i)=>p.s?[i]:[]),n=ix.length,ph=Array(n-1+Number(l.closed)).fill(draft?3:0);
+ for(const e of events().filter(e=>e.l===l.id)){
+ let [a,b]=indices(l,e),v=at>=e.o?3:e.c&&at>=e.c?2:e.p&&at>=e.p?1:0;
+ for(let i=a;i<b;i++)ph[i%n]=v
+ }
+ const slice=(path,a,b)=>{let I=path.flatMap((p,i)=>p.s?[i]:[]);return b===n?[...path.slice(I[a]),...path.slice(0,I[0]+1)]:path.slice(I[a],I[b]+1)};
+ for(let a=0,b;a<ph.length;a=b){
+ b=a+1;while(b<ph.length&&ph[b]===ph[a])b++;
+ if(!ph[a])continue;
+ let p=slice(l.p,a,b);
+ if(ph[a]<3){if(!el('only').checked)ghost+='<path d="'+pathFor(p.map(pt),l.radius,false)+'" stroke="'+(ph[a]===2?l.color:'#9aa8bc')+'" stroke-width="'+l.width*.78+'" fill="none" stroke-dasharray="'+(ph[a]===2?'18 9':'4 7')+'"/>';continue}
+ let part={...l,p,other:l.other?.length?slice(l.other,a,b):undefined,closed:false,phase:'open',dash:'solid',id:l.id+'_'+a};
+ let dist=km45(part);if(dist!=null){km+=dist;hasKm=true}
+ lines.push(part);ids.add(l.id);p.forEach(q=>{if(q.s)stations.add(q.s)})
+ }}
+ let orig=D;
+ try{
+ D={...orig,lines,geo:false,smart:false,links:orig.links.filter(k=>stations.has(k.a)&&stations.has(k.b)),layout:{...orig.layout,legend:false},layers:{...orig.layers,badges:{hidden:true}},water:false};
+ const counts=new Map();for(let l of lines)for(let s of stops(l)){if(!counts.has(s))counts.set(s,new Set());counts.get(s).add(l.name+'-'+l.id.split('_').slice(0,-1).join('_'))}
+ const transfers=[...stations].filter(s=>counts.get(s).size>1||D.links.some(k=>k.a===s||k.b===s)).length;
+ svg.style.background=D.style.bg;
+ svg.innerHTML=ghost+(lines.length?artwork(true):'');
+ el('score').textContent=(draft?'完整线网预览 · 先生成或添加项目　':'')+ids.size+' 条运营线路　'+stations.size+' 站　'+transfers+' 换乘'+(hasKm?'　'+km.toFixed(1)+' km':'');
+ }finally{D=orig}
+ el('ends').innerHTML=routes.filter(l=>ids.has(l.id)).map(l=>'<span style="background:'+l.color+';color:white;border-radius:4px;padding:2px 6px;margin:2px;display:inline-block">'+esc(l.name)+'</span>').join('');for(let k of ['range','play','prev','next','when'])el(k).disabled=draft;el('range').value=at;el('when').value=date(at)
+ }
+ function stop(){clearInterval(timer);timer=null;el('play').textContent='播放'}
+ modal.addEventListener('close',stop,{once:true});
+ function go(t){at=clamp(t,+el('range').min,+el('range').max);draw()}
+ el('range').oninput=e=>{stop();go(+e.target.value)};el('when').onchange=e=>{if(e.target.value)go(month(e.target.value))};el('only').onchange=draw;
+ el('next').onclick=()=>go(dates.find(d=>d>at)??at);el('prev').onclick=()=>go([...dates].reverse().find(d=>d<at)??at);
+ el('play').onclick=()=>{if(timer)return stop();if(at>=dates.at(-1))go(dates[0]);el('play').textContent='暂停';timer=setInterval(()=>{el('next').click();if(at>=dates.at(-1))stop()},1100)};
+ function refresh(t){
+ stop();let es=events();dates=[...new Set(es.flatMap(e=>[e.p,e.c,e.o]).filter(Boolean))].sort((a,b)=>a-b);
+ if(!dates.length)dates=[24360,24720];
+ let r=el('range');r.min=dates[0]-1;r.max=dates.at(-1);el('ends').textContent=date(+r.min)+' — '+date(+r.max);
+ el('list').innerHTML=es.map((e,i)=>({e,i})).sort((a,b)=>a.e.o-b.e.o).map(({e,i})=>'<div><button data-edit="'+i+'">'+date(e.o)+' · '+esc(D.lines.find(l=>l.id===e.l)?.name)+'<br>'+esc(S(e.a)?.name)+' → '+esc(S(e.b)?.name)+'</button><button data-del="'+i+'" title="移除">×</button></div>').join('')||'<p>还没有项目，先点上方自动生成。</p>';
+ go(t??+r.max)
+ }
+ function save(es,t){change(()=>D.timeline=es);el('cancel').onclick();refresh(t)}
+ el('cancel').onclick=()=>{edit=-1;el('add').textContent='添加区段';el('cancel').hidden=true;el('err').textContent=''};
+ el('list').onclick=ev=>{let b=ev.target.closest('button');if(!b)return;let i=+(b.dataset.edit??b.dataset.del),e=events()[i];if(b.hasAttribute('data-del'))return save(events().filter((_,k)=>k!==i),at);
+ let j=routes.findIndex(l=>l.id===e.l);if(j<0)return;
+ edit=i;el('line').value=j;options();let [a,z]=indices(line(),e);el('from').value=a;el('to').value=z>stops(line()).length?z-stops(line()).length:z;
+ for(let [k,v] of [['plan',e.p],['build',e.c],['open',e.o]])el(k).value=v?date(v):'';
+ el('cancel').hidden=false;el('add').textContent='保存修改';el('line').scrollIntoView({block:'center'});stop();go(e.o)};
+ const err=s=>el('err').textContent=s;
+ el('add').onclick=()=>{
+ let l=line(),s=stops(l),a=+el('from').value,b=+el('to').value,[p,c,o]=['plan','build','open'].map(k=>month(el(k).value)||0);
+ if(a===b||!o||p>(c||o)||c>o)return err('请选择不同的站，并按规划、开工、开通的顺序填写日期。');
+ let e={l:l.id,a:s[a],b:s[b%s.length],p,c,o},es=events().filter((_,i)=>i!==edit);
+ const edges=q=>{let [x,y]=indices(l,q);return Array.from({length:y-x},(_,i)=>(i+x)%s.length)};
+ if(es.some(q=>q.l===l.id&&edges(q).some(i=>edges(e).includes(i))))return err('区段已安排，请点击下方对应项目修改或移除。');
+ save([...es,e],o)
+ };
+ el('auto').onclick=()=>{
+ let y=+el('start').value,z=+el('end').value,mode=el('mode').selectedIndex;
+ if(y<1000||z>9999||y>z)return err('请检查首末年份');
+ if(events().length&&!confirm('用新草案替换当前建设项目？关闭时间轴后可撤销。'))return;
+ const pts50=routes.flatMap(l=>stops(l).map(S)),midX=pts50.map(q=>q.x).sort((a,b)=>a-b)[pts50.length>>1],midY=pts50.map(q=>q.y).sort((a,b)=>a-b)[pts50.length>>1],jobs=[];
+ for(let l of routes){let s=stops(l),n=s.length-1+Number(l.closed),m=Math.ceil(n/8);
+ for(let i=0;i<m;i++){let a=Math.round(n*i/m),b=Math.round(n*(i+1)/m),group=[...s,s[0]].slice(a,b+1);
+ let score=group.reduce((v,id)=>{let q=S(id);return v+Math.hypot(q.x-midX,q.y-midY)/Math.max(box[2],box[3])-(isX(id)?.14:0)-(hub410(q)?mode===2?2:.1:0)},0)/group.length;
+ jobs.push({l:l.id,a:s[a],b:s[b%s.length],score})}}
+ jobs.sort((a,b)=>a.score-b.score);
+ save(jobs.map(({score,...e},i)=>{let t=i/Math.max(1,jobs.length-1),o=y*12+8+Math.round((z-y)*12*(mode===1?jobs.length<=3?t:Math.floor(i/3)/Math.max(1,Math.floor((jobs.length-1)/3)):mode===0?Math.sqrt(t):t));return {...e,o,p:o-60,c:o-36}}),y*12+8)
+ };
+ refresh()
+}
+$('#topStyle').insertAdjacentHTML('afterend','<button id="history50" title="设置建设区段并播放发展历史">时间轴</button>');
+$('#history50').onclick=history50;
 
