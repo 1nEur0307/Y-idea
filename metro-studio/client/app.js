@@ -416,7 +416,7 @@ function arrangeNetwork(opt){
  labelStations49(segments);
  sel=null;
 }
-const releases=[["2026-12-31","5.3","地理图可仅显示主要站名，线路支持选填交通制式，线网分析统一为五个直接切换的标签页。"],["2026-12-31","5.2.1","地理历史预览按缩放避让站名，优先交通枢纽、换乘站及首末站，支持双指缩放与主要站名筛选。"],["2026-12-31","5.2","环线双向分期、暂缓开站、快捷年月、标号避让、路径与拓扑分析、等时圈及历年图表。"],["2026-12-31","5.1","线网分析、覆盖范围和问题定位。时间轴支持终版叠图、清空历史和年月联动。"],["2026-12-31","5.0","建设时间轴上线，支持自动分期、区段编辑和动态运营预览。"],["2026-12-31","4.10","新增纽约、曼彻斯特、伦敦、巴黎、柏林风格，扩充底图和跨区域比例尺，自动标注铁路与机场。"],["2026-12-31","4.9.2","重绘五城换乘符号、站码和风格预览。"],["2026-12-30","4.9.1","修复顶部风格入口。"],["2026-12-30","4.9","优化示意图站名与站点对应关系、直线站距和自动引导线，排版面板可直接开关编号。"],["2026-12-30","4.8","置顶示意图风格，左下角可查看统计，恢复独立自动整理，优化站距，置顶排版入口，支持逐段勾选锁定并补充两座城市的案例介绍。"],["2026-12-30","4.7","自动整理保留地理主方向，优化城乡站名推荐，新增个人收藏夹和作者作品编辑。"],["2026-12-30","4.6","新增创作首页、七套示意图主题、印刷与透明导出、附近地名暂命名、收藏关注、精选和授权二创。"],["2026-12-30","4.5","新增智能吸附、框选批量编辑、站名引导线、按站拆分、端点合并、支线、建设状态和地理里程统计。"],["2026-12-30","4.4","新增迷你播放器、音量记忆和月份时段歌单视图，更新作品广场入口。"],["2026-12-30","4.3","新增背景音乐《☾》· 沙皮，点击底栏音符可关闭，自动记住偏好。"],["2026-12-30","4.2","修正起点续画站序，新增头像菜单、会员占位页和作品广场。"],["2026-12-30","4.1","头像入口与个人主页上线，支持更换头像、VIP 皇冠和云端工程管理。"],["2026-12-30","4.0","新增微信绑定、解绑与扫码登录支持。微信开放平台配置完成后启用，保留密码登录。"],["2026-12-30","3.9","天地图改为浏览器直连，支持站长登录免填。"],["2026-12-30","3.8","新增天地图站点服务，保留个人浏览器密钥选项。"],["2026-12-30","3.7","街道图优先加载中心区域，等高线分块显示并缓存。新增天地图矢量、影像和地形选项，需浏览器端密钥。"],["2026-12-29","3.6","等高线跟随地图实时平移，预加载视口周边地形。"],["2026-12-29","3.5","地理图支持校园级放大、70 米与 100 米预设及户外等高线底图。"],["2026-12-29","3.4","地理图与示意图独立保存拐点，切换视图保留原有站间走向。"],["2026-12-29","3.3","手机添加拐点时保持画布可见。新增整线与区间几何继承，可同步或独立复制。"],["2026-12-29","3.2","云端自动保存改为最后一次编辑后 60 秒，本机持续保存，Ctrl S 立即同步。"],["2026-12-29","3.1","新增云端自动保存、Ctrl S 快速保存与带时间的历史版本。普通工程保留最近三个版本，VIP 不限工程和版本数量。"],["2026-12-29","3.0","新增独立账号、登录注册和个人云端工程。每个账号最多保存 10 个工程。"],["2026-12-29","2.11","首次进入可选桂林、江州案例或空白画布，已有草稿自动恢复。"],
+const releases=[["2026-12-31","5.4","逐站估时、制式限速、停站与换乘明细，多方案规划与动态等时圈。"],["2026-12-31","5.3","地理图可仅显示主要站名，线路支持选填交通制式，线网分析统一为五个直接切换的标签页。"],["2026-12-31","5.2.1","地理历史预览按缩放避让站名，优先交通枢纽、换乘站及首末站，支持双指缩放与主要站名筛选。"],["2026-12-31","5.2","环线双向分期、暂缓开站、快捷年月、标号避让、路径与拓扑分析、等时圈及历年图表。"],["2026-12-31","5.1","线网分析、覆盖范围和问题定位。时间轴支持终版叠图、清空历史和年月联动。"],["2026-12-31","5.0","建设时间轴上线，支持自动分期、区段编辑和动态运营预览。"],["2026-12-31","4.10","新增纽约、曼彻斯特、伦敦、巴黎、柏林风格，扩充底图和跨区域比例尺，自动标注铁路与机场。"],["2026-12-31","4.9.2","重绘五城换乘符号、站码和风格预览。"],["2026-12-30","4.9.1","修复顶部风格入口。"],["2026-12-30","4.9","优化示意图站名与站点对应关系、直线站距和自动引导线，排版面板可直接开关编号。"],["2026-12-30","4.8","置顶示意图风格，左下角可查看统计，恢复独立自动整理，优化站距，置顶排版入口，支持逐段勾选锁定并补充两座城市的案例介绍。"],["2026-12-30","4.7","自动整理保留地理主方向，优化城乡站名推荐，新增个人收藏夹和作者作品编辑。"],["2026-12-30","4.6","新增创作首页、七套示意图主题、印刷与透明导出、附近地名暂命名、收藏关注、精选和授权二创。"],["2026-12-30","4.5","新增智能吸附、框选批量编辑、站名引导线、按站拆分、端点合并、支线、建设状态和地理里程统计。"],["2026-12-30","4.4","新增迷你播放器、音量记忆和月份时段歌单视图，更新作品广场入口。"],["2026-12-30","4.3","新增背景音乐《☾》· 沙皮，点击底栏音符可关闭，自动记住偏好。"],["2026-12-30","4.2","修正起点续画站序，新增头像菜单、会员占位页和作品广场。"],["2026-12-30","4.1","头像入口与个人主页上线，支持更换头像、VIP 皇冠和云端工程管理。"],["2026-12-30","4.0","新增微信绑定、解绑与扫码登录支持。微信开放平台配置完成后启用，保留密码登录。"],["2026-12-30","3.9","天地图改为浏览器直连，支持站长登录免填。"],["2026-12-30","3.8","新增天地图站点服务，保留个人浏览器密钥选项。"],["2026-12-30","3.7","街道图优先加载中心区域，等高线分块显示并缓存。新增天地图矢量、影像和地形选项，需浏览器端密钥。"],["2026-12-29","3.6","等高线跟随地图实时平移，预加载视口周边地形。"],["2026-12-29","3.5","地理图支持校园级放大、70 米与 100 米预设及户外等高线底图。"],["2026-12-29","3.4","地理图与示意图独立保存拐点，切换视图保留原有站间走向。"],["2026-12-29","3.3","手机添加拐点时保持画布可见。新增整线与区间几何继承，可同步或独立复制。"],["2026-12-29","3.2","云端自动保存改为最后一次编辑后 60 秒，本机持续保存，Ctrl S 立即同步。"],["2026-12-29","3.1","新增云端自动保存、Ctrl S 快速保存与带时间的历史版本。普通工程保留最近三个版本，VIP 不限工程和版本数量。"],["2026-12-29","3.0","新增独立账号、登录注册和个人云端工程。每个账号最多保存 10 个工程。"],["2026-12-29","2.11","首次进入可选桂林、江州案例或空白画布，已有草稿自动恢复。"],
  [
   "2026-12-29",
   "2.10",
@@ -1117,7 +1117,7 @@ function analysis52(initial='path'){
  const name=id=>esc(S(id)?.name),fmt=t=>Math.floor(t/12)+'-'+String(t%12+1).padStart(2,'0');
  dialog('线网分析','<div id="a52">'+tabs53(initial)+'<div id="period52">分析范围 <select id="at52"><option value="full">完整规划</option><option value="live">当前运营标记</option>'+epochs.map(t=>'<option value="'+t+'">'+fmt(t)+' 已开通</option>').join('')+'</select></div><div id="out52"></div></div>');
  
- let mode=initial,holder=$('#out52'),source='',target='',speed=35,penalty=4,metric='time';
+ let mode=initial,holder=$('#out52'),source='',target='',speed=35,penalty=4,metric='best';
  function build(t){
  let adj=new Map(),by=new Map(),ls=new Set(),km=0,miss=0,arcs=[];
  function add(a,b,line,k,walk=false){
@@ -1169,30 +1169,87 @@ function analysis52(initial='path'){
  }
  if(!ids.includes(source))source=ids[0];if(!ids.includes(target))target=ids.at(-1);
  const opts=v=>ids.map(id=>'<option value="'+esc(id)+'" '+(v===id?'selected':'')+'>'+name(id)+'</option>').join('');
- holder.innerHTML='<div class="row52">从 <select id="src52">'+opts(source)+'</select><span '+(mode==='iso'?'hidden':'')+'> 到 <select id="dst52">'+opts(target)+'</select> <select id="sort52"><option value="time">时间最短</option><option value="x">换乘最少</option><option value="km">距离最短</option></select></span></div><div class="row52">旅行速度 <input id="speed52" type="number" min="1" max="300" value="'+speed+'"> km/h　换乘 <input id="cost52" type="number" min="0" max="60" value="'+penalty+'"> 分钟</div><div id="result52"></div>';
+ holder.innerHTML='<div class="row52">从 <select id="src52">'+opts(source)+'</select><span '+(mode==='iso'?'hidden':'')+'> 到 <select id="dst52">'+opts(target)+'</select> <select id="sort52"><option value="best">综合推荐</option><option value="time">时间最短</option><option value="x">换乘最少</option><option value="km">距离最短</option></select></span></div><div class="row52">自动估时 · 每次换乘 <input id="cost52" type="number" min="0" max="60" value="'+penalty+'"> 分钟</div><div id="result52"></div>';
  $('#sort52').value=metric;
  function calc(){
- source=$('#src52').value;target=$('#dst52').value;metric=$('#sort52').value;speed=clamp(+$('#speed52').value,1,300);penalty=clamp(+$('#cost52').value,0,60);
+ source=$('#src52').value;target=$('#dst52').value;metric=$('#sort52').value;penalty=clamp(+$('#cost52').value,0,60);
  const output=$('#result52');
  if(g.miss){output.textContent='存在未定位的区段。请先在地理图校准线路后查询距离和时间。';return}
- function route(key){
- let best=new Map(),todo=new Set(),cmp=(a,b)=>a[key]-b[key]||a.time-b.time||a.x-b.x;
- for(let l of g.by.get(source)){let u=l+'|'+source;todo.add(u);best.set(u,{time:0,x:0,km:0,u})}
+
+ const adj=new Map(),modes=new Map(D.lines.map(l=>[l.id,l.railMode]));
+ const station=u=>u.split('|')[1],open=u=>g.by.get(station(u))?.has(u.split('|')[0]);
+ function physics(k,line){
+ const m=modes.get(line),[cap,a,b]=({'地铁':[80,.82,.95],'轻轨':[70,.8,.9],'有轨电车':[50,.7,.85],'市郊铁路':[120,.65,.8],'城际铁路':[160,.55,.75],'高速铁路':[250,.45,.65],'单轨':[75,.8,.9],'磁悬浮':[120,.9,1]})[m]||[k>=6?120:k>=3?100:80,.8,.95];
+ const v=Math.min(cap/3.6,Math.sqrt(2000*k/(1/a+1/b))),run=v/a+v/b+Math.max(0,k*1000-v*v*(1/a+1/b)/2)/(v||1);
+ return {time:run*1.08/60,peak:Math.round(v*3.6)}
+ }
+ for(let u of g.adj.keys()){
+ if(!open(u))continue;
+ let next=[];adj.set(u,next);
+ for(let e of g.adj.get(u)){
+ if(e.walk){next.push({...e,time:penalty});continue}
+ let q=e.to,k=e.k,prev=u,visited=new Set([u]);
+ while(!open(q)&&!visited.has(q)){
+ visited.add(q);let f=g.adj.get(q)?.find(v=>!v.walk&&v.to!==prev);if(!f)break;
+ prev=q;q=f.to;k+=f.k
+ }
+ if(q!==u&&open(q))next.push({...e,to:q,k,...physics(k,e.line)})
+ }}
+ const compare=(a,b,key)=>(key==="best"?a.time+3*a.x-b.time-3*b.x:a[key]-b[key])||a.time-b.time||a.x-b.x||a.km-b.km;
+ function route(key,ban=''){
+ let best=new Map(),todo=new Set(),cmp=(a,b)=>compare(a,b,key);
+ for(let l of g.by.get(source)){let u=l+'|'+source;todo.add(u);best.set(u,{time:0,x:0,km:0,u,ride:0,wait:0,n:0})}
  while(todo.size){
  let u=[...todo].reduce((a,b)=>cmp(best.get(a),best.get(b))<=0?a:b);todo.delete(u);
  let p=best.get(u);
- for(let e of g.adj.get(u)||[]){let n={time:p.time+(e.walk?penalty:e.k*60/speed),km:p.km+e.k,x:p.x+Number(e.walk),u:e.to,prev:p};if(!best.has(e.to)||cmp(n,best.get(e.to))<0){best.set(e.to,n);todo.add(e.to)}}
- }
+ for(let e of adj.get(u)||[]){
+ let edge=u+'>'+e.to;if(edge===ban)continue;
+ let dwell=!e.walk&&p.e&&!p.e.walk?(g.by.get(station(u)).size>1?.75:.5):0;
+ let n={time:p.time+e.time+dwell,km:p.km+e.k,x:p.x+Number(e.walk),ride:p.ride+(e.walk?0:e.time),wait:p.wait+dwell,n:p.n+Number(!e.walk),u:e.to,prev:p,e,edge};
+ if(!best.has(e.to)||cmp(n,best.get(e.to))<0){best.set(e.to,n);todo.add(e.to)}
+ }}
  return id=>[...g.by.get(id)].map(l=>best.get(l+'|'+id)).filter(Boolean).sort(cmp)[0]
  }
- const fastest=route('time'),ans=(metric==='time'?fastest:route(metric))(target),steps=[];
- for(let q=ans;q;q=q.prev)steps.unshift(q.u.split('|'));
- let pts=ids.map(S),minX=Math.min(...pts.map(p=>p.x)),minY=Math.min(...pts.map(p=>p.y)),w=Math.max(...pts.map(p=>p.x))-minX,h=Math.max(...pts.map(p=>p.y))-minY,r=Math.max(w,h,1)/110;
- let summary=ans?'约 '+Math.ceil(ans.time)+' 分钟 · '+ans.km.toFixed(2)+' km · '+ans.x+' 次换乘':'两站之间暂无可达路径';
- let map='<svg viewBox="'+[minX-r*3,minY-r*3,w+r*6,h+r*6].join(' ')+'">'+g.arcs.map(e=>'<line stroke="#abbccb" stroke-width="'+r*.5+'" x1="'+S(e.a).x+'" y1="'+S(e.a).y+'" x2="'+S(e.b).x+'" y2="'+S(e.b).y+'"/>').join('')+ids.map(id=>{let t=fastest(id)?.time??Infinity;return '<circle cx="'+S(id).x+'" cy="'+S(id).y+'" r="'+r+'" fill="'+(t<=15?'#009669':t<=30?'#2575ee':t<=45?'#e2a113':t<=60?'#d45443':'#afb9c4')+'"><title>'+name(id)+' '+(isFinite(t)?Math.ceil(t)+' 分钟':'不可达')+'</title></circle>'}).join('')+'</svg>';
- output.innerHTML=(mode==='iso'?'':'<b>'+summary+'</b><p>'+steps.map(([l,id],i)=>{let line=D.lines.find(v=>v.id===l);return (i===0||steps[i-1][0]!==l?'<strong style="color:'+line.color+'">'+esc(line.name)+(line.railMode?'（'+esc(line.railMode)+'）':'')+'</strong> ':'')+(g.by.get(id)?.has(l)?name(id):'通过不停')}).join(' → ')+'</p>')+(mode==='iso'?'<b>从 '+name(source)+' 出发 · 站点等时圈</b><p>🟢 15　🔵 30　🟡 45　🔴 60 分钟内　灰色超时或不可达</p>'+map:'')+'<small>按地理里程和设定速度估算，不含首班候车与步行接驳。图中直线连接相邻站。'+(D.map?.estimated?'地理坐标未经校准。':'')+'</small>'
+ const fastest=route('time');
+ const note='<small>沿地理线路逐段估算，计入加速、巡航、制动及 8% 运行余量。中间普通站停 30 秒，换乘站停 45 秒。换乘用时含站内步行和候车，不含起点候车。未填制式时按站距估计限速。'+(D.map?.estimated?'坐标未经校准，里程和用时仅供参考。':'')+'</small>';
+ if(mode==='path'){
+ const candidates=new Map();
+ function add54(p){
+ if(!p)return;
+ let steps=[];for(let q=p;q;q=q.prev)steps.unshift(q);
+ let seq=steps.map(q=>station(q.u)).filter((v,i,a)=>v!==a[i-1]);
+ if(new Set(seq).size!==seq.length||steps.some((q,i)=>q.e?.walk&&steps[i-1]?.e?.walk))return;
+ let id=steps.filter(q=>q.e&&!q.e.walk).map(q=>q.edge).join('/');
+ if(!candidates.has(id))candidates.set(id,{...p,steps})
  }
- for(let k of ['src','dst','sort','speed','cost'])$('#'+k+'52').onchange=calc;calc()
+ add54(fastest(target));add54(route('x')(target));add54(route('km')(target));
+ const sort=()=>[...candidates.values()].sort((a,b)=>compare(a,b,metric));
+ let tried=new Set();
+ for(let i=0;i<3;i++){
+ let a=sort()[i];if(!a)break;
+ for(let q of a.steps.slice(1)){if(tried.has(q.edge))continue;tried.add(q.edge);add54(route(metric,q.edge)(target))}
+ if(candidates.size>=5)break
+ }
+ const plans=sort().slice(0,3),dur=t=>Math.floor(Math.round(t*60)/60)+'分'+String(Math.round(t*60)%60).padStart(2,'0')+'秒';
+ output.innerHTML=(!plans.length?'暂无可达路线':plans.map((p,i)=>{
+ let rows='',legs=[],last;
+ for(let q of p.steps.slice(1)){
+ let u=station(q.u),l=D.lines.find(l=>l.id===q.e.line);
+ if(q.e.walk){last=null;continue}
+ if(last!==l.id){legs.push('<strong style="color:'+l.color+'">'+esc(l.name)+(l.railMode?' · '+esc(l.railMode):'')+'</strong> '+name(station(q.prev.u)));last=l.id}
+ rows+='<tr><td>'+name(station(q.prev.u))+' → '+name(u)+'</td><td>'+q.e.k.toFixed(2)+'</td><td>'+q.e.peak+'</td><td>'+dur(q.e.time)+'</td></tr>'
+ }
+ return '<details class="plan54" '+(!i?'open':'')+'><summary><b>'+(i?'备选 '+i:({time:'最快',km:'最短',x:'少换乘',best:'推荐'})[metric])+'　约 '+Math.ceil(p.time)+' 分钟</b>　'+p.n+' 站 · '+p.x+' 次换乘 · '+p.km.toFixed(2)+' km<br>'+legs.join(' → ')+' → '+name(target)+'</summary><p>行驶 '+dur(p.ride)+'　停站 '+dur(p.wait)+'　换乘 '+dur(p.x*penalty)+'</p><details><summary>逐段里程与峰值速度</summary><table><tr><th>区间</th><th>km</th><th>km/h</th><th>行驶</th></tr>'+rows+'</table></details></details>'
+ }).join(''))+note;
+ return
+ }
+
+ let pts=ids.map(S),minX=Math.min(...pts.map(p=>p.x)),minY=Math.min(...pts.map(p=>p.y)),w=Math.max(...pts.map(p=>p.x))-minX,h=Math.max(...pts.map(p=>p.y))-minY,r=Math.max(w,h,1)/110;
+
+ let map='<svg viewBox="'+[minX-r*3,minY-r*3,w+r*6,h+r*6].join(' ')+'">'+g.arcs.map(e=>'<line stroke="#abbccb" stroke-width="'+r*.5+'" x1="'+S(e.a).x+'" y1="'+S(e.a).y+'" x2="'+S(e.b).x+'" y2="'+S(e.b).y+'"/>').join('')+ids.map(id=>{let t=fastest(id)?.time??Infinity;return '<circle cx="'+S(id).x+'" cy="'+S(id).y+'" r="'+r+'" fill="'+(t<=15?'#009669':t<=30?'#2575ee':t<=45?'#e2a113':t<=60?'#d45443':'#afb9c4')+'"><title>'+name(id)+' '+(isFinite(t)?Math.ceil(t)+' 分钟':'不可达')+'</title></circle>'}).join('')+'</svg>';
+ output.innerHTML='<b>从 '+name(source)+' 出发 · 站点等时圈</b><p>🟢 15　🔵 30　🟡 45　🔴 60 分钟内　灰色超时或不可达</p>'+map+note
+ }
+ for(let k of ['src','dst','sort','cost'])$('#'+k+'52').onchange=calc;calc()
  }
  modal.querySelectorAll('[data-tab53]').forEach(b=>b.onclick=()=>{if(b.dataset.tab53==='home')return network51();mode=b.dataset.tab53;run()});$('#at52').onchange=run;run()
 }

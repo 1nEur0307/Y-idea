@@ -314,3 +314,5 @@ dialog .tabs53,#a52 nav.tabs53{display:flex;flex-wrap:nowrap;gap:3px;padding:4px
 #a52 #period52{margin:12px 0 20px;color:#506582}#a52 .row52{align-items:center;margin:14px 0}#a52 select,#a52 input{border:1px solid #d8e1ed;border-radius:8px;background:#fff;padding:8px;color:#243955}
 #result52{margin-top:20px;background:#f5f9ff;padding:16px;border-radius:14px;line-height:2}#result52>b{font-size:17px;color:#163b78}#a52 table{font-variant-numeric:tabular-nums}#a52 th{background:#f1f5fa;padding:9px}
 @media(max-width:610px){.tabs53 button{font-size:12px;white-space:normal;line-height:1.4}dialog:has(.tabs53){padding:12px}#a52 .row52 select{max-width:145px}#result52{padding:10px}}
+
+.plan54{background:white;border:1px solid #d7e4f2;border-radius:12px;padding:12px;margin:8px 0;overflow:auto}.plan54 summary{cursor:pointer}.plan54[open]{border-color:#78a5ef}.plan54 b{color:#165ec6}.plan54 table{font-size:13px}
