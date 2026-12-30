@@ -206,7 +206,7 @@ function tidy(){
  const radio=(k,title,items)=>'<fieldset><legend>'+title+'</legend><div class="choices">'+Object.entries(items).map(([v,s])=>'<label><input type="radio" name="'+k+'" value="'+v+'" '+(opt[k]===v?'checked':'')+'><span>'+s+'</span></label>').join('')+'</div></fieldset>';
  const select=(k,label)=>'<label class="field">'+label+'<select name="'+k+'"></select></label>';
  dialog('示意图排版','<div id="arrange">'+radio('base','排版方式',{current:'保持当前',auto:'自动整理',geo:'沿地理走向'})+'<p class="hint" id="mode48"></p>'+
- radio('density','站距与留白',{compact:'紧凑',normal:'标准',loose:'宽松'})+
+ '<label class="lock48"><input type="checkbox" name="numbers" '+(D.style.numbers?'checked':'')+'>显示站名前编号</label>'+radio('density','站距与留白',{compact:'紧凑',normal:'标准',loose:'宽松'})+
  '<label class="lock48"><input type="checkbox" name="lock48">手动锁定区间</label><div id="strength48">'+radio('axis','拉直程度',{soft:'轻度拉直',strict:'完全拉直'})+'</div>'+
  '<div id="axisFields">'+pair(select('line','线路'),select('direction','方向'))+pair(select('start','起点'),select('end','终点'))+'<button type="button" id="pin" class="outline full">＋ 固定这段走向</button></div><label id="all48" class="lock48"><input id="bulk48" type="checkbox">启用全部已存区间</label><div id="rules"></div><hr>'+['sx','sy'].map((k,i)=>'<label>'+['水平站距','垂直站距'][i]+' <output id="o'+k+'"></output><input type="range" name="'+k+'" min="45" max="160" step="5" value="'+opt[k]+'"></label>').join('')+
  '<label class="row">示意图线宽<span class="space"></span><output id="weightVal"></output></label><input type="range" min=".3" max="2.5" step=".05" name="weight" value="'+opt.weight+'"><label class="row">共线净间距<span class="space"></span><output id="gapValue"></output></label><input type="range" min="0" max="9" step=".5" name="gap" value="'+opt.gap+'">'+
@@ -245,7 +245,7 @@ function tidy(){
  $('#accept').disabled=invalid;
   $('#layoutHint').textContent=invalid?'请选择同一线路上的两个不同车站。':opt.axis==='none'?'实时预览 · 取消可恢复原排版。':'仅拉直选中区间，环线按站序处理。';
   if(invalid)return;
-  D=clone(original.D);D.layout={...opt,rules:opt.axis==='strict'?[...opt.rules.filter(r=>ruleKey(r)!==ruleKey(opt)),{line:opt.line,start:opt.start,end:opt.end,direction:opt.direction}]:opt.rules};
+  D=clone(original.D);D.style.numbers=input('numbers').checked;D.layout={...opt,rules:opt.axis==='strict'?[...opt.rules.filter(r=>ruleKey(r)!==ruleKey(opt)),{line:opt.line,start:opt.start,end:opt.end,direction:opt.direction}]:opt.rules};
   if(opt.base!=='current'||opt.axis!=='none'||opt.density!=='normal'&&opt.rules.length||JSON.stringify(opt.rules)!==JSON.stringify(original.D.layout?.rules||[])||opt.sx!==(original.D.layout?.sx||100)||opt.sy!==(original.D.layout?.sy||100))arrangeNetwork({...opt,previous:{x:original.D.layout?.sx,y:original.D.layout?.sy}});
   else if(opt.density!=='normal'){
    const ratio=opt.density==='compact'?.78:1.24;
@@ -256,7 +256,7 @@ function tidy(){
  panel.oninput=e=>{
  const b=e.target,k=b.name;
  if(!k)return;
- if(k==='lock48'){opt.axis=b.checked?'strict':'none';panel.querySelector('[value=strict]').checked=b.checked;update();return}
+ if(k==='numbers'){update();return}if(k==='lock48'){opt.axis=b.checked?'strict':'none';panel.querySelector('[value=strict]').checked=b.checked;update();return}
  opt[k]=b.type==='checkbox'?b.checked:['gap','sx','sy','weight'].includes(k)?Number(b.value):b.value;
  if(k==='line')stations(true);
  update()

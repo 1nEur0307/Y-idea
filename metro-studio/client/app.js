@@ -382,7 +382,7 @@ function arrangeNetwork(opt){
  const x=(left.p.x+right.p.x)/2,y=(left.p.y+right.p.y)/2;
  Object.assign(left.p,{x:x-37,y});Object.assign(right.p,{x:x+37,y})
  }
- }pack(opt);constrain(opt);const fixedBends=refitRuns(opt);if(opt.base!=="current")preserveBearings(N,edges,tracks,opt,fixedBends);const segments=[],cache=new Map();
+ }pack(opt);constrain(opt);const fixedBends=refitRuns(opt);if(opt.base!=="current"){preserveBearings(N,edges,tracks,opt,fixedBends);evenRuns49(tracks,opt,fixedBends)}const segments=[],cache=new Map();
  for(const l of D.lines){
  const ps=l.p.filter(v=>v.s);if(ps.length<2)continue;l.p=[];l.radius=14;
  ps.forEach((v,i)=>{
@@ -413,22 +413,10 @@ function arrangeNetwork(opt){
  })
  }
  D.style.font=Math.max(18,D.style.font);D.style.station=Math.max(6,D.style.station);
- const labels=D.lines.flatMap(l=>badgePlaces(l).map(p=>({...p,w:17})));
- for(const id of Object.keys(D.stations).sort((a,b)=>Number(isX(b))-Number(isX(a)))){
- const p=S(id),h=D.style.font*.64,w=(p.name.length+(D.style.numbers?1.6:0))*D.style.font*.51;
- let best,low=Infinity;
- for(const extra of [0,12,24,40])for(const k of ['t','b','r','l','tr','bl','br','tl']){
- let [dx,dy,anchor]=dirs[k];dx+=Math.sign(dx)*extra;dy+=Math.sign(dy)*extra;let x=p.x+dx+(anchor==='start'?w:anchor==='end'?-w:0),y=p.y+dy,cost=extra*.65;
- for(const q of labels)if(Math.abs(x-q.x)<w+q.w+4&&Math.abs(y-q.y)<h*2+3)cost+=90;
- for(const q of nodes)if(q!==p&&Math.abs(q.x-x)<w+10&&Math.abs(q.y-y)<h+10)cost+=50;
- for(const [a,b] of segments)for(let f=-.95;f<=1;f+=.3){let z={x:x+w*f,y};if(dist(project(z,a,b),z)<h+4)cost+=3}
- if(cost<low){low=cost;best={dx,dy,anchor,x,y,w}}
- }
- Object.assign(p,{dx:best.dx,dy:best.dy,anchor:best.anchor,angle:0});labels.push(best)
- }
+ labelStations49(segments);
  sel=null;
 }
-const releases=[["2026-12-30","4.8","置顶示意图风格，左下角可查看统计，恢复独立自动整理，优化站距，置顶排版入口，支持逐段勾选锁定并补充两座城市的案例介绍。"],["2026-12-30","4.7","自动整理保留地理主方向，优化城乡站名推荐，新增个人收藏夹和作者作品编辑。"],["2026-12-30","4.6","新增创作首页、七套示意图主题、印刷与透明导出、附近地名暂命名、收藏关注、精选和授权二创。"],["2026-12-30","4.5","新增智能吸附、框选批量编辑、站名引导线、按站拆分、端点合并、支线、建设状态和地理里程统计。"],["2026-12-30","4.4","新增迷你播放器、音量记忆和月份时段歌单视图，更新作品广场入口。"],["2026-12-30","4.3","新增背景音乐《☾》· 沙皮，点击底栏音符可关闭，自动记住偏好。"],["2026-12-30","4.2","修正起点续画站序，新增头像菜单、会员占位页和作品广场。"],["2026-12-30","4.1","头像入口与个人主页上线，支持更换头像、VIP 皇冠和云端工程管理。"],["2026-12-30","4.0","新增微信绑定、解绑与扫码登录支持。微信开放平台配置完成后启用，保留密码登录。"],["2026-12-30","3.9","天地图改为浏览器直连，支持站长登录免填。"],["2026-12-30","3.8","新增天地图站点服务，保留个人浏览器密钥选项。"],["2026-12-30","3.7","街道图优先加载中心区域，等高线分块显示并缓存。新增天地图矢量、影像和地形选项，需浏览器端密钥。"],["2026-12-29","3.6","等高线跟随地图实时平移，预加载视口周边地形。"],["2026-12-29","3.5","地理图支持校园级放大、70 米与 100 米预设及户外等高线底图。"],["2026-12-29","3.4","地理图与示意图独立保存拐点，切换视图保留原有站间走向。"],["2026-12-29","3.3","手机添加拐点时保持画布可见。新增整线与区间几何继承，可同步或独立复制。"],["2026-12-29","3.2","云端自动保存改为最后一次编辑后 60 秒，本机持续保存，Ctrl S 立即同步。"],["2026-12-29","3.1","新增云端自动保存、Ctrl S 快速保存与带时间的历史版本。普通工程保留最近三个版本，VIP 不限工程和版本数量。"],["2026-12-29","3.0","新增独立账号、登录注册和个人云端工程。每个账号最多保存 10 个工程。"],["2026-12-29","2.11","首次进入可选桂林、江州案例或空白画布，已有草稿自动恢复。"],
+const releases=[["2026-12-30","4.9","优化示意图站名与站点对应关系、直线站距和自动引导线，排版面板可直接开关编号。"],["2026-12-30","4.8","置顶示意图风格，左下角可查看统计，恢复独立自动整理，优化站距，置顶排版入口，支持逐段勾选锁定并补充两座城市的案例介绍。"],["2026-12-30","4.7","自动整理保留地理主方向，优化城乡站名推荐，新增个人收藏夹和作者作品编辑。"],["2026-12-30","4.6","新增创作首页、七套示意图主题、印刷与透明导出、附近地名暂命名、收藏关注、精选和授权二创。"],["2026-12-30","4.5","新增智能吸附、框选批量编辑、站名引导线、按站拆分、端点合并、支线、建设状态和地理里程统计。"],["2026-12-30","4.4","新增迷你播放器、音量记忆和月份时段歌单视图，更新作品广场入口。"],["2026-12-30","4.3","新增背景音乐《☾》· 沙皮，点击底栏音符可关闭，自动记住偏好。"],["2026-12-30","4.2","修正起点续画站序，新增头像菜单、会员占位页和作品广场。"],["2026-12-30","4.1","头像入口与个人主页上线，支持更换头像、VIP 皇冠和云端工程管理。"],["2026-12-30","4.0","新增微信绑定、解绑与扫码登录支持。微信开放平台配置完成后启用，保留密码登录。"],["2026-12-30","3.9","天地图改为浏览器直连，支持站长登录免填。"],["2026-12-30","3.8","新增天地图站点服务，保留个人浏览器密钥选项。"],["2026-12-30","3.7","街道图优先加载中心区域，等高线分块显示并缓存。新增天地图矢量、影像和地形选项，需浏览器端密钥。"],["2026-12-29","3.6","等高线跟随地图实时平移，预加载视口周边地形。"],["2026-12-29","3.5","地理图支持校园级放大、70 米与 100 米预设及户外等高线底图。"],["2026-12-29","3.4","地理图与示意图独立保存拐点，切换视图保留原有站间走向。"],["2026-12-29","3.3","手机添加拐点时保持画布可见。新增整线与区间几何继承，可同步或独立复制。"],["2026-12-29","3.2","云端自动保存改为最后一次编辑后 60 秒，本机持续保存，Ctrl S 立即同步。"],["2026-12-29","3.1","新增云端自动保存、Ctrl S 快速保存与带时间的历史版本。普通工程保留最近三个版本，VIP 不限工程和版本数量。"],["2026-12-29","3.0","新增独立账号、登录注册和个人云端工程。每个账号最多保存 10 个工程。"],["2026-12-29","2.11","首次进入可选桂林、江州案例或空白画布，已有草稿自动恢复。"],
  [
   "2026-12-29",
   "2.10",
@@ -701,5 +689,113 @@ function rankPlaces47(lon,lat,c,features,station){
   if(/[镇乡]$/.test(p.city||''))add(p.city,83,d)
  }
  return Array.from(scores,([name,score])=>({name,score})).sort((a,b)=>b.score-a.score)[0]
+}
+
+
+
+function evenRuns49(tracks,opt,bends){
+ const frozen=new Set(),all=Object.values(D.stations);
+ for(const r of [...opt.rules,...(opt.axis==='strict'?[opt]:[])]){
+  const ids=L(r.line)?.p.filter(v=>v.s).map(v=>v.s)||[],i=ids.indexOf(r.start),j=ids.indexOf(r.end);
+  if(i>=0&&j>=0)ids.slice(Math.min(i,j),Math.max(i,j)+1).forEach(id=>frozen.add(S(id)))
+ }
+ for(const [id,p] of Object.entries(D.stations))if(isX(id)||locked(id))frozen.add(p);
+ const moved=new Set();
+ for(const track of tracks){
+  const ps=track.map(a=>a.p);
+  for(let i=0;i<ps.length-2;i++){
+   const a=ps[i],b=ps[i+1],dx=b.x-a.x,dy=b.y-a.y,len=dist(a,b);
+   if(len<1)continue;
+   let j=i+1;
+   while(j+1<ps.length&&!frozen.has(ps[j])){
+    const c=ps[j+1],x=c.x-a.x,y=c.y-a.y;
+    if(Math.abs(x*dy-y*dx)>len*3||dist(c,a)<=dist(ps[j],a))break;
+    j++
+   }
+   if(j-i<2)continue;
+   const end=ps[j],step=dist(a,end)/(j-i),off=all.filter(p=>!ps.slice(i,j+1).includes(p));
+   const pts=ps.slice(i+1,j).map((p,t)=>({x:round(a.x+(end.x-a.x)*(t+1)/(j-i)),y:round(a.y+(end.y-a.y)*(t+1)/(j-i))}));
+   if(step>=32&&pts.every(q=>off.every(p=>dist(p,q)>36)))pts.forEach((q,t)=>{const p=ps[i+t+1];Object.assign(p,q);moved.add(p)});
+   i=j-1
+  }
+ }
+ for(const k of bends.keys())if(k.split('|').some(id=>moved.has(S(id))))bends.delete(k)
+}
+function labelStations49(segments){
+ const ctx=document.createElement('canvas').getContext('2d'),links=new Map(),labels=[],nodes=[];
+ for(const l of D.lines){
+  if(l.hidden)continue;
+  for(const p of badgePlaces(l))labels.push({...p,w:Math.max(16,l.code.length*5.5+6),h:13});
+  const ps=l.p.filter(v=>v.s);
+  ps.forEach(({s},i)=>{
+   if(!links.has(s))links.set(s,new Set());
+   for(let j of [i-1,i+1]){const other=ps[l.closed?(j+ps.length)%ps.length:j];if(other)links.get(s).add(other.s)}
+  })
+ }
+ for(const id of links.keys())nodes.push(S(id));
+ const sorted=[...links.keys()].sort((a,b)=>Number(isX(b))-Number(isX(a))||S(b).name.length-S(a).name.length);
+ const boxes=new Map();
+ const gap=(a,b)=>Math.hypot(Math.max(0,Math.abs(a.x-b.x)-b.w),Math.max(0,Math.abs(a.y-b.y)-b.h));
+ for(const id of sorted){
+  const p=S(id),f=(p.font||D.style.font)+(isX(id)?.5:0),en=D.style.english&&p.en;
+  const width=(text,size)=>{ctx.font=(isX(id)?'700 ':'500 ')+size+'px "Segoe UI","PingFang SC","Microsoft YaHei UI",sans-serif';return ctx.measureText(text).width};
+  const w=Math.max(width(p.name,f)+(D.style.numbers?width((p.num||'00')+' ',f*.78)+2:0),en?width(en,f*.74):0)/2+2;
+  const h=f*(en?.98:.55)+1,drop=en?f*.43:0,pad=Math.max(10,D.style.station+(isX(id)?7:4))+5;
+  const adj=[...links.get(id)].map(S);
+  const vertical=adj.every(v=>Math.abs(p.x-v.x)<Math.abs(p.y-v.y)*.45);
+  const horizontal=adj.every(v=>Math.abs(p.y-v.y)<Math.abs(p.x-v.x)*.45);
+  const nearby=nodes.filter(q=>q!==p&&Math.abs(p.x-q.x)<w*2+110&&Math.abs(p.y-q.y)<h*2+110);
+  const rails=segments.filter(([a,b])=>Math.min(a.x,b.x)<p.x+2*w+75&&Math.max(a.x,b.x)>p.x-2*w-75&&Math.min(a.y,b.y)<p.y+2*h+75&&Math.max(a.y,b.y)>p.y-2*h-75);
+  const opts=[];
+  for(const extra of [0,13,29,48])for(const [sx,sy] of [[1,0],[-1,0],[0,-1],[0,1],[1,-1],[-1,-1],[1,1],[-1,1]]){
+   const anchor=sx===1?'start':sx===-1?'end':'middle';
+   const dx=sx*(pad+extra+(sy?-4:0)),dy=sy*(h+pad+extra-(sx?6:3))-drop;
+   const x=p.x+dx+sx*w,y=p.y+dy+drop;
+   const q={x,y,w,h,dx,dy,anchor,sx,sy};
+   const d=gap(p,q);
+   let cost=extra*1.7+(sx&&sy?12:0)+(vertical?(sy?24:sx<0?3:0):horizontal?(sx?30:sy>0?2:0):0);
+   let ambiguous=false;
+   for(const v of nearby){
+    const g=gap(v,q);
+    if(g<12)cost+=900;
+    if(g<d+8){cost+=90+(d+8-g)*5;ambiguous=true}
+    if(dist(v,q)+3<dist(p,q)){cost+=32;ambiguous=true}
+    if(dist(project(v,p,{x:p.x+dx,y:p.y+dy}),v)<12)cost+=300
+   }
+   for(const [a,b] of rails){
+    let hit=false;
+    for(let i=-2;i<=2;i++){
+     const z={x:x+i*w/2,y},v=project(z,a,b);
+     if(gap(v,q)<6){hit=true;break}
+    }
+    if(hit)cost+=85
+   }
+   q.guide=ambiguous||extra>0;
+   q.cost=cost;opts.push(q)
+  }
+  boxes.set(id,opts)
+ }
+ const placed=new Map();
+ for(let pass=0;pass<3;pass++)for(const id of sorted){
+  const opts=boxes.get(id);placed.delete(id);
+  let low=Infinity,best;
+  for(const q of opts){
+   let cost=q.cost;
+   if(cost>=low)continue;
+   for(const box of [...labels,...placed.values()]){
+    const ox=q.w+box.w+5-Math.abs(q.x-box.x),oy=q.h+box.h+4-Math.abs(q.y-box.y);
+    if(ox>0&&oy>0)cost+=1500+ox*oy
+   }
+   for(const s of links.get(id)){
+    const other=placed.get(s);if(!other)continue;
+    const a=S(id),b=S(s),k=Math.abs(a.x-b.x)>Math.abs(a.y-b.y)?'x':'y';
+    if((q[k]-other[k])*(a[k]-b[k])<0)cost+=125;
+    if(q.sx!==other.sx||q.sy!==other.sy)cost+=6
+   }
+   if(cost<low){low=cost;best=q}
+  }
+  placed.set(id,best)
+ }
+ for(const [id,q] of placed)Object.assign(S(id),{dx:round(q.dx),dy:round(q.dy),anchor:q.anchor,angle:0,guide49:q.guide})
 }
 
