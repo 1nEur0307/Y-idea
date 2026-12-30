@@ -110,7 +110,7 @@ async function cloudList(filesOnly=false){
  '<button id="newCloud" class="'+(entry?'':'primary')+'" '+(full?'disabled':'')+'>'+(entry||link?'另存为新工程':'保存到云端')+'</button></div><small>'+
  (full?'名额已满。可更新已打开的工程或删除不再需要的工程。':link&&!entry?'云端已有更新，请重新打开或另存为新工程。':'编辑停顿 60 秒后自动同步，Ctrl S 立即保存。每次最多 16 MiB。'+(vip?'保留全部版本。':'最近 3 次保存循环覆盖。')+'')+'</small></div>'+
  '<div id="cloudError" role="alert"></div><div id="cloudRows">'+(rows||hint('还没有云端工程。保存后可在其他设备登录并打开。'))+'</div>');
- $('#newCloud').onclick=()=>save(null);
+ if(!filesOnly)$('#newCloud').closest('.cloudSave').before(nav46(true,vip,true));$('#newCloud').onclick=()=>save(null);
  if(entry)$('#overwrite').onclick=()=>save(entry);
  function save(old){
  const title=$('#cloudTitle').value.trim();if(!title)return cloudError('请填写工程名称');
@@ -248,15 +248,16 @@ $('#myFiles').onclick=()=>cloudRun(()=>cloudList(true));
 $('#myWorks').onclick=()=>square(true);
 $('#upgrade').onclick=()=>dialog('充值会员','<div class="memberCard">'+crownMark+' 轨绘 VIP</div>'+hint('暂未开放充值'));
 $('#signOut').onclick=signOut;
-$('#plaza').onclick=()=>square();
+$('#plaza').onclick=()=>browse46('最新');
 function square(mine=false,offset=0){
  dialog('作品广场','<div id="cloudError"></div>'+hint('正在加载作品…'));
  cloudRun(()=>feed(mine,offset))
 }
 async function feed(mine=false,offset=0){
- const {items,more}=await cloudRequest('gallery',{mine,offset});
- dialog('作品广场','<div class="row"><button id="allWorks" class="'+(!mine?'on':'')+'">最新作品</button><button id="mineOnly" class="'+(mine?'on':'')+'">我的作品</button><span class="space"></span><button id="publish" class="primary">发布作品</button></div><div id="cloudError"></div><div id="board">'+items.map((w,i)=>'<button data-work="'+i+'"><img loading="lazy" src="/art/'+encodeURIComponent(w.id)+'"><b>'+esc(w.title)+'</b><small>'+esc(w.author)+' · ♡ '+w.hearts+' · '+w.comments+' 条评论</small></button>').join('')+'</div>'+(!items.length?hint(mine?'你还没有发布作品。':'还没有作品，欢迎分享你的第一张线路图。'):'')+'<div class="row">'+(offset?'<button id="newer">上一页</button>':'')+(more?'<button id="older">下一页</button>':'')+'</div>');
- $('#allWorks').onclick=()=>square();$('#mineOnly').onclick=()=>authToken?square(true):authForm();
+ const {items,more,admin}=await cloudRequest('gallery',{mine,offset,mode:mine?'':mode46,author:author46});admin46=admin;
+ dialog('作品广场','<div class="row"><button id="allWorks" class="'+(!mine?'on':'')+'">最新作品</button><button id="mineOnly" class="'+(mine?'on':'')+'">我的作品</button><span class="space"></span><button id="publish" class="primary">发布作品</button></div><div id="cloudError"></div><div id="board">'+items.map((w,i)=>'<button data-work="'+i+'"><img loading="lazy" src="/art/'+encodeURIComponent(w.id)+'"><b>'+esc(w.title)+'</b><small>'+esc(w.author)+' · '+tags46(w)+' ♡ '+w.hearts+' · '+w.comments+' 条评论</small></button>').join('')+'</div>'+(!items.length?hint(mine?'你还没有发布作品。':'还没有作品，欢迎分享你的第一张线路图。'):'')+'<div class="row">'+(offset?'<button id="newer">上一页</button>':'')+(more?'<button id="older">下一页</button>':'')+'</div>');
+ $('#allWorks').onclick=()=>browse46('最新');
+ $('#allWorks').parentElement.after(nav46(mine,admin));$('#mineOnly').onclick=()=>authToken?square(true):authForm();
  if($('#older'))$('#older').onclick=()=>square(mine,offset+12);
  if($('#newer'))$('#newer').onclick=()=>square(mine,offset-12);
  $('#publish').onclick=()=>authToken?cloudRun(composeWork):authForm();
@@ -271,13 +272,14 @@ async function composeWork(){
  const pic=new Image();pic.src=URL.createObjectURL(new Blob([src],{type:'image/svg+xml'}));
  try{await pic.decode();const ctx=cv.getContext('2d');ctx.fillStyle=D.style.bg||'#fff';ctx.fillRect(0,0,cv.width,cv.height);ctx.drawImage(pic,0,0)}finally{URL.revokeObjectURL(pic.src)}
  const image=cv.toDataURL('image/jpeg',.9);
- dialog('发布作品','<img class="workPic" src="'+image+'"><label class="field">作品名<input id="workTitle" maxlength="60" value="'+esc(D.title.slice(0,60))+'"></label><label class="field">设计说明<textarea maxlength="240" id="workNote"></textarea></label>'+hint('所有访客可查看这张图片、用户名和说明。请检查图中隐私信息。不会公开工程文件，后续编辑也不会同步到广场。')+'<div id="cloudError"></div>'+foot('确认公开发布'));
- $('#accept').onclick=()=>cloudRun(async()=>{await cloudRequest('publish',{title:$('#workTitle').value,note:$('#workNote').value,image});await feed(true)})
+ const doc=clone(D);doc.photo=null;
+ dialog('发布作品',field('城市','city46',D.map?.place||'')+pick('工程权限','share46','',{'':'仅展示图片',download:'允许下载',remix:'允许下载与二次创作'})+'<img class="workPic" src="'+image+'"><label class="field">作品名<input id="workTitle" maxlength="60" value="'+esc(D.title.slice(0,60))+'"></label><label class="field">设计说明<textarea maxlength="240" id="workNote"></textarea></label>'+hint('所有访客可查看这张图片、用户名和说明。请检查图中隐私信息。默认只分享图片。若开放工程，所有站点坐标及隐藏图层也会公开，不含图片底图。')+'<div id="cloudError"></div>'+foot('确认公开发布'));
+ $('#accept').onclick=()=>cloudRun(async()=>{await cloudRequest('publish',{title:$('#workTitle').value,note:$('#workNote').value,image,city:$('[data-field=city46]').value,share:$('[data-field=share46]').value,doc:$('[data-field=share46]').value?doc:{origin:doc.origin},tracks:doc.lines.length,stops:Object.keys(doc.stations).length});await feed(true)})
 }
 async function discussion(w,mine,offset){
- const id=w.id,items=(await cloudRequest('discussion',{id})).items;
+ const id=w.id,{items,reports}=await cloudRequest('discussion',{id});
  dialog('作品详情','<button id="backWorks" class="link">返回广场</button><a href="/art/'+id+'" target="_blank" rel="noopener"><img class="workPic" src="/art/'+id+'"></a><h3>'+esc(w.title)+'</h3><small>'+esc(w.author)+' · '+dateTime(w.created)+'</small><p>'+esc(w.note)+'</p><div class="row"><button id="heart">'+(w.liked?'♥':'♡')+' '+w.hearts+'</button><span class="space"></span>'+(w.canDelete?'<button id="delWork" class="danger">删除作品</button>':'')+'</div><div id="cloudError"></div><div class="row"><input id="replyText" maxlength="300" placeholder="聊聊你的想法"><button id="replyNow" class="primary">评论</button></div>'+items.map((v,i)=>'<p class="reply"><b>'+esc(v.author)+'</b> <small>'+dateTime(v.created)+'</small>'+(v.canDelete?'<button class="link" data-removecomment="'+i+'">删除</button>':'')+'<br>'+esc(v.body)+'</p>').join(''));
- $('#backWorks').onclick=()=>square(mine,offset);
+ detail46(w,mine,offset,reports);$('#backWorks').onclick=()=>square(mine,offset);
  $('#heart').onclick=()=>authToken?cloudRun(async()=>{await cloudRequest('heart',{id,like:!w.liked});w.liked=!w.liked;w.hearts+=w.liked?1:-1;$('#heart').textContent=(w.liked?'♥ ':'♡ ')+w.hearts}):authForm();
  $('#replyNow').onclick=()=>authToken?cloudRun(async()=>{await cloudRequest('reply',{id,body:$('#replyText').value});await discussion(w,mine,offset)}):authForm();
  for(const b of modal.querySelectorAll('[data-removecomment]'))b.onclick=()=>cloudRun(async()=>{await cloudRequest('removeReply',{id,reply:items[b.dataset.removecomment].id});await discussion(w,mine,offset)});

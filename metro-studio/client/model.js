@@ -45,10 +45,10 @@ function loadDoc(raw){
  const numeric=(v,min=-100000,max=100000)=>{if(!Number.isFinite(v))fail();return clamp(v,min,max)};
  const xy=p=>({x:numeric(p.x),y:numeric(p.y)});
  const d=blank(str(obj.title));
- d.water=!!obj.water;d.lines=[];const used=new Set();
+ d.origin=typeof obj.origin==="string"?obj.origin.slice(0,40):null;d.seq46=Number.isSafeInteger(obj.seq46)?obj.seq46:0;d.near46=obj.near46!==false;d.water=!!obj.water;d.lines=[];const used=new Set();
  const id=v=>{if(used.has(v))fail();used.add(v);return key(v)};
  for(let [k,v] of Object.entries(obj.stations)){
-   d.stations[id(k)]={...xy(v),font:v.font?numeric(v.font,6,72):undefined,ink:v.ink?color(v.ink):undefined,leader:v.leader==="on"?"on":"off",name:str(v.name),en:str(v.en),num:str(v.num,16),angle:numeric(v.angle,-180,180),dx:numeric(v.dx),dy:numeric(v.dy),anchor:['start','end','middle'].includes(v.anchor)?v.anchor:'middle',icon:str(v.icon,6),transfer:str(v.transfer,8)};
+   d.stations[id(k)]={...xy(v),seq46:Number.isSafeInteger(v.seq46)?v.seq46:0,temp46:!!v.temp46,font:v.font?numeric(v.font,6,72):undefined,ink:v.ink?color(v.ink):undefined,leader:v.leader==="on"?"on":"off",name:str(v.name),en:str(v.en),num:str(v.num,16),angle:numeric(v.angle,-180,180),dx:numeric(v.dx),dy:numeric(v.dy),anchor:['start','end','middle'].includes(v.anchor)?v.anchor:'middle',icon:str(v.icon,6),transfer:str(v.transfer,8)};
  }
  const stopId=s=>{if(!d.stations[key(s)])fail();return s};
  for(const l of obj.lines){

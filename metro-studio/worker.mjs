@@ -2,8 +2,14 @@ async function gallery(op,input,sql,bucket,owner,admin,now){
  const id=String(input.id||''),tidy=(v,n)=>typeof v==='string'?v.trim().slice(0,n):'';
  if(op==='gallery'){
  const offset=Math.max(0,Math.min(1000000,parseInt(input.offset)||0));
- const rows=await sql('SELECT w.id,w.title,w.note,w.created,m.display AS author,(w.author=? OR ?=1) AS canDelete,(SELECT COUNT(*) FROM likes WHERE work=w.id) AS hearts,(SELECT COUNT(*) FROM replies WHERE work=w.id) AS comments,EXISTS(SELECT 1 FROM likes WHERE work=w.id AND author=?) AS liked FROM works w JOIN members m ON w.author=m.id WHERE ?=0 OR w.author=? ORDER BY w.created DESC LIMIT 13 OFFSET ?',owner,+admin,owner,+!!input.mine,owner,offset).all();
- return json({items:rows.results.slice(0,12),more:rows.results.length>12})
+ const mode=input.mode||'',filter=input.mine?'w.author=?':mode==='收藏'?"EXISTS(SELECT 1 FROM social46 WHERE work=w.id AND who=? AND kind='saveWork')":mode==='关注'?'EXISTS(SELECT 1 FROM follows46 WHERE who=? AND creator=w.author)':mode==='精选'?'i.featured=1':mode==='举报'&&admin?"EXISTS(SELECT 1 FROM social46 WHERE work=w.id AND kind='flagWork')":mode==='作者'?'m.display=?':'1';
+ const sort=mode==='热门'?'hearts DESC,comments DESC,':'';
+ const rows=await sql(`SELECT w.id,w.title,w.note,w.created,m.display AS author,(w.author=? OR ?=1) AS canDelete,(SELECT COUNT(*) FROM likes WHERE work=w.id) AS hearts,(SELECT COUNT(*) FROM replies WHERE work=w.id) AS comments,EXISTS(SELECT 1 FROM likes WHERE work=w.id AND author=?) AS liked,
+ EXISTS(SELECT 1 FROM social46 WHERE work=w.id AND who=? AND kind='saveWork') AS saved,
+ EXISTS(SELECT 1 FROM follows46 WHERE who=? AND creator=w.author) AS following,
+ i.city,i.tracks,i.stops,i.share,i.credit,i.featured
+ FROM works w JOIN members m ON w.author=m.id LEFT JOIN info46 i ON i.work=w.id WHERE ${filter} ORDER BY ${sort}w.created DESC,w.id LIMIT 13 OFFSET ?`,owner,+admin,owner,owner,owner,...(filter.includes('?')?[mode==='作者'?tidy(input.author,80):owner]:[]),offset).all();
+ return json({admin,items:rows.results.slice(0,12),more:rows.results.length>12})
  }
  if(['publish','reply'].includes(op)){
  const k=await hash('forum'+op+owner+Math.floor(now/600000));
@@ -14,20 +20,38 @@ async function gallery(op,input,sql,bucket,owner,admin,now){
  const title=tidy(input.title,60),note=tidy(input.note,240),data=input.image;
  if(!title||typeof data!=='string'||!/^data:image[/]jpeg;base64,[/]9j[/][A-Za-z0-9+/]+={0,2}$/.test(data))return error('请填写标题并检查图片');
  const key=crypto.randomUUID(),bytes=Uint8Array.from(atob(data.split(',')[1]),c=>c.charCodeAt(0));
+ const share=['download','remix'].includes(input.share)?input.share:'',doc=input.doc;
+ let credit='';
+ if(doc?.origin){const src=await sql('SELECT m.display AS author,w.title FROM works w JOIN members m ON m.id=w.author JOIN info46 i ON i.work=w.id WHERE w.id=? AND i.share=?',String(doc.origin),'remix').first();if(src)credit=src.author+' · '+src.title}
+ if(share){if(!doc||doc.version!==1||!Array.isArray(doc.lines)||doc.photo)return error('请检查公开工程');await bucket.put('public46/'+key,JSON.stringify(doc))}
  await bucket.put('gallery/'+key,bytes);
  try{await sql('INSERT INTO works VALUES (?,?,?,?,?)',key,owner,title,note,now).run()}catch(e){await bucket.delete('gallery/'+key);throw e}
+ await sql('INSERT INTO info46(work,city,tracks,stops,share,credit) VALUES(?,?,?,?,?,?)',key,tidy(input.city,32),parseInt(input.tracks)||0,parseInt(input.stops)||0,share,credit).run();
  return json({id:key})
  }
  const w=await sql('SELECT author FROM works WHERE id=?',id).first();
  if(!w)return error('作品已移除',404);
  const manage=admin||w.author===owner;
+ if(op==='source46'){
+ const info=await sql('SELECT share FROM info46 WHERE work=?',id).first();
+ if(!info?.share)return error('作者未公开工程',403);
+ const file=await bucket.get('public46/'+id);if(!file)return error('工程不存在',404);
+ const doc=JSON.parse(await file.text());doc.origin=info.share==='remix'?id:null;return json({doc})
+ }
+ if(op==='saveWork'||op==='flagWork'){
+ if(input.on)await sql('INSERT OR REPLACE INTO social46 VALUES(?,?,?,?)',id,owner,op,tidy(input.reason,180)).run();
+ else if(op==='flagWork'&&admin)await sql('DELETE FROM social46 WHERE work=? AND kind=?',id,op).run();
+ else await sql('DELETE FROM social46 WHERE work=? AND who=? AND kind=?',id,owner,op).run()
+ }
+ if(op==='follow46')await sql(input.on?'INSERT OR IGNORE INTO follows46 VALUES(?,?)':'DELETE FROM follows46 WHERE who=? AND creator=?',owner,w.author).run();
+ if(op==='feature46'&&admin)await sql('INSERT INTO info46(work,featured) VALUES(?,?) ON CONFLICT(work) DO UPDATE SET featured=excluded.featured',id,+!!input.on).run();
  if(op==='discussion'){
  const rows=await sql('SELECT r.id,r.body,r.created,m.display AS author,(r.author=? OR ?=1) AS canDelete FROM replies r JOIN members m ON r.author=m.id WHERE r.work=? ORDER BY r.created DESC LIMIT 100',owner,+manage,id).all();
- return json({items:rows.results})
+ return json({items:rows.results,reports:admin?(await sql('SELECT reason FROM social46 WHERE work=? AND kind=? LIMIT 50',id,'flagWork').all()).results:[]})
  }
  if(op==='removeWork'){
  if(!manage)return error('无权删除',403);
- await sql('DELETE FROM works WHERE id=?',id).run();await bucket.delete('gallery/'+id)
+ await sql('DELETE FROM works WHERE id=?',id).run();await bucket.delete('gallery/'+id);await bucket.delete('public46/'+id)
  }else if(op==='removeReply'){
  await sql('DELETE FROM replies WHERE work=? AND id=? AND (author=? OR ?=1)',id,String(input.reply),owner,+manage).run()
  }else if(op==='heart'){
@@ -146,7 +170,7 @@ async function api(req,env,url){
  const db=env.DB,bucket=env.BUCKET,now=Date.now(),op=url.pathname.slice(5);
  const sql=(s,...values)=>db.prepare(s).bind(...values);
  if(req.method!=='POST'||!req.headers.get('content-type')?.startsWith('application/json')||req.headers.get('sec-fetch-site')==='cross-site')return error('无效请求',403);
- const limit=op==='publish'?6000000:op==='save'?max:op==='portrait'?180000:4096;
+ const limit=op==='publish'?max:op==='save'?max:op==='portrait'?180000:4096;
  if(+req.headers.get('content-length')>limit)return error('工程超过 16 MiB，请压缩图片底图',413);
  const body=await req.text();
  if(encoder.encode(body).length>limit)return error('请求过大',413);
@@ -198,7 +222,7 @@ async function api(req,env,url){
   }
   return json({ok:true})
  }
- if(['publish','gallery','discussion','heart','reply','removeWork','removeReply'].includes(op))return gallery(op,input,sql,bucket,owner,vip,now);
+ if(['publish','gallery','discussion','heart','reply','removeWork','removeReply','saveWork','flagWork','follow46','feature46','source46'].includes(op))return gallery(op,input,sql,bucket,owner,vip,now);
  if(op==='mapKey')return json({key:(vip)?env.TIANDITU_KEY||'':''});
  if(op==='logout'){await sql('DELETE FROM sessions WHERE digest=?',digest).run();return json({ok:true})}
  if(op==='list'){
@@ -277,6 +301,6 @@ export default {async fetch(req,env){
  const key=url.pathname==='/'||url.pathname==='/wechat/callback'?'/index.html':url.pathname;
  if(!Object.hasOwn(assets,key))return new Response('Not found',{status:404});
  const type={js:'text/javascript',css:'text/css',html:'text/html',svg:'image/svg+xml'}[key.split('.').pop()]||'text/plain';
- return new Response(assets[key],{headers:{'Content-Type':type+'; charset=utf-8','Referrer-Policy':'no-referrer','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.tianditu.gov.cn https://tile.openstreetmap.org https://s3.amazonaws.com; connect-src 'self' https://geocoding-api.open-meteo.com; object-src 'none'; base-uri 'none'; form-action 'self'"}})
+ return new Response(assets[key],{headers:{'Content-Type':type+'; charset=utf-8','Referrer-Policy':'no-referrer','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.tianditu.gov.cn https://tile.openstreetmap.org https://s3.amazonaws.com; connect-src 'self' https://photon.komoot.io https://api.tianditu.gov.cn https://geocoding-api.open-meteo.com; object-src 'none'; base-uri 'none'; form-action 'self'"}})
 }}
 

@@ -43,12 +43,12 @@ function persist(sync=false){if(sync)planCloud();
  catch{saved(false,'请导出备份')}
 }
 function restore(){
- let r;try{r=indexedDB.open('guihui-v1',1)}catch{saved(false,'请导出备份');examples(true);return}
+ let r;try{r=indexedDB.open('guihui-v1',1)}catch{saved(false,'请导出备份');!direct46()&&home46(true);return}
  r.onupgradeneeded=()=>r.result.createObjectStore('draft');
- r.onerror=()=>{saved(false,'请导出备份');if(!changed&&!modal.open)examples(true)};
+ r.onerror=()=>{saved(false,'请导出备份');if(!changed&&!modal.open)!direct46()&&home46(true)};
  r.onsuccess=()=>{db=r.result;const q=db.transaction('draft').objectStore('draft').get('recent');
  q.onsuccess=()=>{if(changed){persist();return}
- if(!q.result){if(!modal.open)examples(true);return}try{if(q.result){D=loadDoc(q.result.D);currentCloud=q.result.currentCloud||null;cloudContext.link=currentCloud;if(q.result.cloudDirty)planCloud(q.result.cloudDue||undefined);active=L(q.result.active)?.id||D.lines[0]?.id;fit();render()}saved(true,'已保存到本机')}catch{saved(false,'请导出备份')}}}
+ if(!q.result){if(!modal.open)!direct46()&&home46(true);return}try{if(q.result){D=loadDoc(q.result.D);currentCloud=q.result.currentCloud||null;cloudContext.link=currentCloud;if(q.result.cloudDirty)planCloud(q.result.cloudDue||undefined);active=L(q.result.active)?.id||D.lines[0]?.id;fit();render();if(!direct46()&&!modal.open)home46(false)}saved(true,'已保存到本机')}catch{saved(false,'请导出备份')}}}
 }
 const snapshot=()=>({D:clone(D),active,currentCloud,cloudContext});
 function commit(old){syncTracks(old.D);syncPairs();
@@ -233,7 +233,7 @@ function layerRow(k,l,isLine){
 function layerPane(){
  return buttons(btn('box45','框选车站','Scan'),btn('stats45','线网统计','tracks'))+group('线路图层 <span class="count">'+D.lines.length+'</span>',D.lines.map(l=>layerRow(l.id,l,true)).join('')+btn('inherit','线路几何继承','Copy','full'),btn('addLine','新增线路','Plus','link'))+
  group('地图元素',Object.keys(D.layers).filter(k=>k!=='water'||(D.water&&!D.geo)).filter(k=>k!=='texts'||D.texts.length).filter(k=>k!=='image'||D.photo).map(k=>layerRow(k,D.layers[k],false)).join(''),ib('image','ImagePlus','添加图片底图'))+
- group('绘图辅助',(D.geo?toggle('smart','Type','智能站名避让',D.smart!==false)+buttons(btn('whole','全线网视野','Scan')):'')+toggle('only','Type','仅显示换乘站名',D.only)+(!D.geo?buttons(btn('tidy','自动整理与图例','Waypoints'),btn('export','导出示意图','Download')):'')+toggle('grid','Grid3X3','显示网格',grid)+toggle('magnet','Magnet','智能吸附 · 站点与延长线',magnet)+toggle('snap','Magnet','网格吸附',D.geo?geoSnap:snap)+toggle('angles','angle','45° 走线',D.geo?geoAngles:angles),ib('style','Settings2','画布样式与网格设置'))
+ group('绘图辅助',(D.geo?toggle('near46','Map','附近地名暂命名',D.near46!==false)+hint('新增站坐标将发给天地图或 Photon（© OpenStreetMap 贡献者）。'):buttons(btn('themes46','示意图主题','Palette')))+(D.geo?toggle('smart','Type','智能站名避让',D.smart!==false)+buttons(btn('whole','全线网视野','Scan')):'')+toggle('only','Type','仅显示换乘站名',D.only)+(!D.geo?buttons(btn('tidy','自动整理与图例','Waypoints'),btn('export','导出示意图','Download')):'')+toggle('grid','Grid3X3','显示网格',grid)+toggle('magnet','Magnet','智能吸附 · 站点与延长线',magnet)+toggle('snap','Magnet','网格吸附',D.geo?geoSnap:snap)+toggle('angles','angle','45° 走线',D.geo?geoAngles:angles),ib('style','Settings2','画布样式与网格设置'))
 }
 function sidebar(reset=false){
  const top=reset?0:pane.scrollTop;
@@ -287,7 +287,7 @@ function properties(){
   const id=sel.id,ls=linesAt(id),x=isX(id),more=D.lines.filter(m=>!ls.includes(m)&&!m.locked&&!m.hidden);
   let lines=ls.map(m=>'<div class="row" style="gap:8px;margin:6px 0">'+chip(m)+'<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(m.name)+'</span><div class="space"></div>'+(ls.length>1?btn('detach','移出线路','','link','data-id="'+m.id+'"'):'')+'</div>').join('');
   const links=D.links.map((v,i)=>v.a===id||v.b===id?'<div class="row">'+icon('join')+esc(S(v.a===id?v.b:v.a).name)+'<div class="space"></div>'+ib('unlink','Unlink','取消通道','data-idx="'+i+'"')+'</div>':'').join('');
-  return group(x?'换乘站':'车站属性',field('站点名称','name',p.name)+field('副站名','en',p.en)+pair(field('站点编号','num',p.num),pick('标志','icon',p.icon,{'':'无',rail:'铁路车站',air:'机场'}))+xy(p)+(D.geo?geoPosition(p):'')+(locked(id)?hint('所属线路已锁定，请先解锁。'):'')+(!D.geo&&!x?buttons(btn('repairHere','拉顺所在区间','Waypoints')):'')+buttons(btn('cut45','按站拆分'),btn('branch45','新建支线'))+buttons(btn('share','共线区间','Route'))+buttons(btn('linkFrom','设置换乘','join'),del('删除车站')),styleBtn)+
+  return group(x?'换乘站':'车站属性',(p.seq46?hint('第 '+p.seq46+' 座新增车站'+(p.temp46?' · 暂用站名':'')):'')+field('站点名称','name',p.name)+((D.geo||p.alt)?buttons(btn('near46','重新查找附近地名')):'')+field('副站名','en',p.en)+pair(field('站点编号','num',p.num),pick('标志','icon',p.icon,{'':'无',rail:'铁路车站',air:'机场'}))+xy(p)+(D.geo?geoPosition(p):'')+(locked(id)?hint('所属线路已锁定，请先解锁。'):'')+(!D.geo&&!x?buttons(btn('repairHere','拉顺所在区间','Waypoints')):'')+buttons(btn('cut45','按站拆分'),btn('branch45','新建支线'))+buttons(btn('share','共线区间','Route'))+buttons(btn('linkFrom','设置换乘','join'),del('删除车站')),styleBtn)+
    group('换乘关系',lines+links+(x?pick('换乘站样式','transfer',p.transfer,{auto:'跟随画布',...themes}):'')+(more.length?'<div class="row" style="gap:5px"><select id="joinTarget" class="sel">'+more.map(m=>'<option value="'+m.id+'">'+esc(m.name)+'</option>').join('')+'</select>'+btn('attach','接入线路','Plus','outline')+'</div>'+hint('接入后，所选线路的最近一段会经过本站。'):'')+(ls.length>1?hint('移出线路后，该线路保留原走向，本站不再与其换乘。'):'')
    )+group('站名位置',pick('站名引导线','leader',p.leader||'off',{off:'关闭',on:'开启'})+hint('使用选择工具拖动文字可调整站名位置。')+buttons(...Object.keys(dirs).map((k,i)=>btn('direction',['上','下','左','右','左上','右上','左下','右下'][i],null,'','data-dir="'+k+'"')))+pair(field('水平偏移','dx',p.dx,'number'),field('垂直偏移','dy',p.dy,'number'))+pair(field('旋转角度','angle',p.angle,'number',-180,180),pick('对齐','anchor',p.anchor,{start:'左对齐',middle:'居中',end:'右对齐'}))+toggle('numbers','','显示站点编号',D.style.numbers))
  }
@@ -379,9 +379,12 @@ function nearest(l,p){
  return best
 }
 function autoStop(p,dir='t'){
- let n=Object.keys(D.stations).length+1,id=uid();
- while(Object.values(D.stations).some(t=>t.name==='车站'+n))n++;
- D.stations[id]=station(round(p.x),round(p.y),'车站'+n,dir);
+ let n=D.seq46=Math.max(D.seq46||0,Object.keys(D.stations).length)+1,id=uid();
+ const nearby=Object.values(D.stations).filter(t=>!t.temp46&&!/^车站\d+$/.test(t.name)&&t.name).sort((a,b)=>dist(p,a)-dist(p,b))[0];
+ let label='待命名 · '+n;
+ if(nearby){let dx=p.x-nearby.x,dy=p.y-nearby.y;label=nearby.name.slice(0,18)+(Math.abs(dx)>Math.abs(dy)?dx>0?'东':'西':dy>0?'南':'北');if(Object.values(D.stations).some(v=>v.name===label))label+=' · '+n}
+ D.stations[id]={...station(round(p.x),round(p.y),label,dir),seq46:n,temp46:true};
+ if(D.geo&&D.near46!==false)nearby46(id);
  return {s:id}
 }
 function insert(l,i,p,stop){
@@ -607,7 +610,7 @@ pane.addEventListener('pointerup',()=>{
 pane.addEventListener('pointercancel',()=>{grip=null;sidebar()});
 pane.addEventListener('change',e=>{
  const el=e.target,k=el.dataset.field,t=el.dataset.toggle;
- if(t==='magnet'){magnet=el.checked;return}if(t==='smart'){change(()=>{D.smart=el.checked;if(D.smart)D.only=false});return}if(t==='only'){change(()=>D.only=el.checked);return}if(t){
+ if(t==='near46'){change(()=>D.near46=el.checked);return}if(t==='magnet'){magnet=el.checked;return}if(t==='smart'){change(()=>{D.smart=el.checked;if(D.smart)D.only=false});return}if(t==='only'){change(()=>D.only=el.checked);return}if(t){
   if(['grid','snap','angles'].includes(t)){if(t==='grid')grid=el.checked;if(t==='snap'){if(D.geo)geoSnap=el.checked;else snap=el.checked}if(t==='angles'){if(D.geo)geoAngles=el.checked;else angles=el.checked}camera();return}
   if(t==='bold'&&!canEdit()){sidebar();return}
   change(()=>{if(t==='bold')object().bold=el.checked;else D.style[t]=el.checked});return
@@ -624,7 +627,7 @@ pane.addEventListener('change',e=>{
   if(k==='w')obj.h=round(obj.h*val/obj.w);
   if(k==='num'&&val)D.style.numbers=true;
   if(k==='en'&&val)D.style.english=true;
-  obj[k]=val
+  if(k==='name'&&sel?.kind==='stop')obj.temp46=false;obj[k]=val
  })
 });
 

@@ -56,7 +56,7 @@ $('#open').onchange=async e=>{
  }catch{show('文件无法读取，请选择轨绘工程或 PNG、JPG、WebP 图片')}
 };
 function exportDialog(){
- dialog('导出',choice('png','FileImage','PNG 高清图片',D.geo?'含可见在线底图，按框选范围或当前视野导出。':'白底高清图片，自动裁切至完整线网。')+choice('svg','FileCode','SVG 矢量图','可无损放大，保留站名文字，不含在线瓦片。')+choice('json','FileJson','可编辑工程 · JSON','保存两种布局、线路、标注、图层和底图设置。')+pick('图片倍率','mult','2',{1:'1×',2:'2× 高清',4:'4× 印刷'}));
+ dialog('导出',choice('png','FileImage','PNG 高清图片',D.geo?'含可见在线底图，按框选范围或当前视野导出。':'白底高清图片，自动裁切至完整线网。')+(!D.geo?choice('transparent','FileImage','透明 PNG','适合海报叠图')+choice('jpg','FileImage','JPEG 图片','适合压缩分享'):'')+choice('svg','FileCode','SVG 矢量图','可无损放大，保留站名文字，不含在线瓦片。')+choice('json','FileJson','可编辑工程 · JSON','保存两种布局、线路、标注、图层和底图设置。')+pick('图片倍率','mult','2',{1:'1×',2:'2× 高清',4:'4× 印刷',3508:'长边 3508 px',4961:'长边 4961 px'}));
  modal.querySelectorAll('[data-choice]').forEach(el=>el.onclick=()=>{
   const type=el.dataset.choice,m=Number(modal.querySelector('select').value);modal.close();if(type==='json')json();else exportPic(type,m)
  })
@@ -70,12 +70,12 @@ async function exportPic(type,m){
    await new Promise(res=>setTimeout(res,290));
    r=mapState().frame||{...point(0,0),w:W/unit(),h:H/unit()}
   }
-  const scale=Math.min(m*(geo?unit():1),7800/Math.max(r.w,r.h),Math.sqrt(32000000/(r.w*r.h)));
+  const scale=Math.min(m>10?m/Math.max(r.w,r.h):m*(geo?unit():1),7800/Math.max(r.w,r.h),Math.sqrt(32000000/(r.w*r.h)));
   const w=Math.max(1,Math.round(r.w*scale)),h=Math.max(1,Math.round(r.h*scale));
-  const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'" viewBox="'+[r.x,r.y,r.w,r.h].join(' ')+'" preserveAspectRatio="none">'+(geo?'':'<rect x="'+r.x+'" y="'+r.y+'" width="'+r.w+'" height="'+r.h+'" fill="'+D.style.bg+'"/>')+artwork(true)+'</svg>';
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'" viewBox="'+[r.x,r.y,r.w,r.h].join(' ')+'" preserveAspectRatio="none">'+(geo||type==='transparent'?'':'<rect x="'+r.x+'" y="'+r.y+'" width="'+r.w+'" height="'+r.h+'" fill="'+D.style.bg+'"/>')+artwork(true)+'</svg>';
   const blob=new Blob([svg],{type:'image/svg+xml;charset=utf-8'});
   if(type==='svg'){saveFile(blob,'.svg');return}
-  const cv=document.createElement('canvas');cv.width=w;cv.height=h;const ctx=cv.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,w,h);
+  const cv=document.createElement('canvas');cv.width=w;cv.height=h;const ctx=cv.getContext('2d');if(type!=='transparent'){ctx.fillStyle='white';ctx.fillRect(0,0,w,h)}
   if(geo){
    if(isCN(mapState().source))return show('天地图仅供在线参考，请导出 SVG 线网或切换街道底图',4500);const imgs=$('#tiles img'),s=screen(r),ratio=scale/unit();
    if(!imgs.length||!$('#mapStatus').hidden)throw Error('tiles');
@@ -87,10 +87,10 @@ async function exportPic(type,m){
   }
   const img=new Image();img.src=URL.createObjectURL(blob);await img.decode();ctx.drawImage(img,0,0);URL.revokeObjectURL(img.src);
   if(geo){
-   const fs=Math.max(10,Math.min(14*m,w/28));ctx.font=fs+'px Arial';const s='© OpenStreetMap contributors'+(mapState().source==='topo'?' · Mapzen Terrain':''),width=ctx.measureText(s).width+fs;
+   const fs=Math.max(10,Math.min(14*(m>10?3:m),w/28));ctx.font=fs+'px Arial';const s='© OpenStreetMap contributors'+(mapState().source==='topo'?' · Mapzen Terrain':''),width=ctx.measureText(s).width+fs;
    ctx.fillStyle='white';ctx.fillRect(w-width,h-fs*1.7,width,fs*1.7);ctx.fillStyle='#253247';ctx.fillText(s,w-width+fs/2,h-fs*.5)
   }
-  cv.toBlob(b=>{if(b)saveFile(b,'.png');else show('图片过大，请调低倍率')})
+  cv.toBlob(b=>{if(b)saveFile(b,type==='jpg'?'.jpg':'.png');else show('图片过大，请调低倍率')},type==='jpg'?'image/jpeg':'image/png',.95)
  }catch{show(D.geo?'底图未加载完整，请稍后重试或导出 SVG 线网':'图片生成失败，请尝试 SVG',4500)}
 }
 function action(a,ds={}){
@@ -98,7 +98,7 @@ function action(a,ds={}){
  if(a==='project'){$('#fileMenu').hidden=!$('#fileMenu').hidden;return}
  $('#fileMenu').hidden=true;
  switch(a){
- case 'box45':boxing=false;setTool('marquee');break;
+ case 'home46':home46(false);break;case 'themes46':themes46();break;case 'near46':if(canEdit())nearby46(sel.id);break;case 'box45':boxing=false;setTool('marquee');break;
  case 'batch45':editBatch();break;
  case 'stats45':report45();break;
  case 'cut45':case 'branch45':case 'merge45':route45(a);break;
@@ -427,7 +427,7 @@ function arrangeNetwork(opt){
  }
  sel=null;
 }
-const releases=[["2026-12-30","4.5","新增智能吸附、框选批量编辑、站名引导线、按站拆分、端点合并、支线、建设状态和地理里程统计。"],["2026-12-30","4.4","新增迷你播放器、音量记忆和月份时段歌单视图，更新作品广场入口。"],["2026-12-30","4.3","新增背景音乐《☾》· 沙皮，点击底栏音符可关闭，自动记住偏好。"],["2026-12-30","4.2","修正起点续画站序，新增头像菜单、会员占位页和作品广场。"],["2026-12-30","4.1","头像入口与个人主页上线，支持更换头像、VIP 皇冠和云端工程管理。"],["2026-12-30","4.0","新增微信绑定、解绑与扫码登录支持。微信开放平台配置完成后启用，保留密码登录。"],["2026-12-30","3.9","天地图改为浏览器直连，支持站长登录免填。"],["2026-12-30","3.8","新增天地图站点服务，保留个人浏览器密钥选项。"],["2026-12-30","3.7","街道图优先加载中心区域，等高线分块显示并缓存。新增天地图矢量、影像和地形选项，需浏览器端密钥。"],["2026-12-29","3.6","等高线跟随地图实时平移，预加载视口周边地形。"],["2026-12-29","3.5","地理图支持校园级放大、70 米与 100 米预设及户外等高线底图。"],["2026-12-29","3.4","地理图与示意图独立保存拐点，切换视图保留原有站间走向。"],["2026-12-29","3.3","手机添加拐点时保持画布可见。新增整线与区间几何继承，可同步或独立复制。"],["2026-12-29","3.2","云端自动保存改为最后一次编辑后 60 秒，本机持续保存，Ctrl S 立即同步。"],["2026-12-29","3.1","新增云端自动保存、Ctrl S 快速保存与带时间的历史版本。普通工程保留最近三个版本，VIP 不限工程和版本数量。"],["2026-12-29","3.0","新增独立账号、登录注册和个人云端工程。每个账号最多保存 10 个工程。"],["2026-12-29","2.11","首次进入可选桂林、江州案例或空白画布，已有草稿自动恢复。"],
+const releases=[["2026-12-30","4.6","新增创作首页、七套示意图主题、印刷与透明导出、附近地名暂命名、收藏关注、精选和授权二创。"],["2026-12-30","4.5","新增智能吸附、框选批量编辑、站名引导线、按站拆分、端点合并、支线、建设状态和地理里程统计。"],["2026-12-30","4.4","新增迷你播放器、音量记忆和月份时段歌单视图，更新作品广场入口。"],["2026-12-30","4.3","新增背景音乐《☾》· 沙皮，点击底栏音符可关闭，自动记住偏好。"],["2026-12-30","4.2","修正起点续画站序，新增头像菜单、会员占位页和作品广场。"],["2026-12-30","4.1","头像入口与个人主页上线，支持更换头像、VIP 皇冠和云端工程管理。"],["2026-12-30","4.0","新增微信绑定、解绑与扫码登录支持。微信开放平台配置完成后启用，保留密码登录。"],["2026-12-30","3.9","天地图改为浏览器直连，支持站长登录免填。"],["2026-12-30","3.8","新增天地图站点服务，保留个人浏览器密钥选项。"],["2026-12-30","3.7","街道图优先加载中心区域，等高线分块显示并缓存。新增天地图矢量、影像和地形选项，需浏览器端密钥。"],["2026-12-29","3.6","等高线跟随地图实时平移，预加载视口周边地形。"],["2026-12-29","3.5","地理图支持校园级放大、70 米与 100 米预设及户外等高线底图。"],["2026-12-29","3.4","地理图与示意图独立保存拐点，切换视图保留原有站间走向。"],["2026-12-29","3.3","手机添加拐点时保持画布可见。新增整线与区间几何继承，可同步或独立复制。"],["2026-12-29","3.2","云端自动保存改为最后一次编辑后 60 秒，本机持续保存，Ctrl S 立即同步。"],["2026-12-29","3.1","新增云端自动保存、Ctrl S 快速保存与带时间的历史版本。普通工程保留最近三个版本，VIP 不限工程和版本数量。"],["2026-12-29","3.0","新增独立账号、登录注册和个人云端工程。每个账号最多保存 10 个工程。"],["2026-12-29","2.11","首次进入可选桂林、江州案例或空白画布，已有草稿自动恢复。"],
  [
   "2026-12-29",
   "2.10",
@@ -580,4 +580,80 @@ function inheritTrack(){
  }
 }
 
+
+
+let mode46='最新',author46='',admin46=false;
+function browse46(k){mode46=k;square(k==='我的')}
+function tags46(w){return esc([w.city,w.tracks?w.tracks+'线 '+w.stops+'站':'',w.featured?'精选':''].filter(Boolean).join(' · '))}
+function nav46(mine,admin,profile=false){
+ const row=document.createElement('div');row.className='nav46';
+ for(const label of [...(profile?['我的']:[]),'热门','精选','收藏','关注',...(admin?['举报']:[])]){
+ const b=document.createElement('button');b.textContent=label;b.className=!mine&&label===mode46?'on':'';
+ b.onclick=()=>!authToken&&['收藏','关注'].includes(label)?authForm():browse46(label);row.append(b)
+ }
+ if(!mine&&mode46==='作者')row.append(author46+' 的作品集');return row
+}
+function detail46(w,mine,offset,reports){
+ const row=document.createElement('div');row.className='nav46';$('#heart').parentElement.before(row);
+ function add(label,fn){let b=document.createElement('button');b.textContent=label;b.onclick=fn;row.append(b)}
+ add(w.author+' 的作品',()=>{author46=w.author;browse46('作者')});
+ const task=f=>()=>authToken?cloudRun(f):authForm();
+ const act=(label,op,on,reason)=>add(label,task(async()=>{let v=reason?prompt('请输入举报原因'):'';if(reason&&!v)return;await cloudRequest(op,{id:w.id,on,reason:v});await feed(mine,offset)}));
+ act(w.following?'取消关注':'关注作者','follow46',!w.following);act(w.saved?'取消收藏':'收藏','saveWork',!w.saved);
+ act('举报','flagWork',true,true);
+ if(admin46){act(w.featured?'移出精选':'设为精选','feature46',!w.featured);if(reports.length)act('处理完成','flagWork',false)}
+ if(w.share){
+ add('下载工程',task(async()=>{const {doc}=await cloudRequest('source46',{id:w.id});saveFile(new Blob([JSON.stringify(doc)],{type:'application/json'}),'.metro.json')}));
+ if(w.share==='remix')add('二次创作',task(async()=>{let {doc}=await cloudRequest('source46',{id:w.id});let d=loadDoc(doc);d.title=('改编 · '+d.title).slice(0,80);confirmAction('二次创作','打开公开工程副本，替换当前草稿，可撤销。','打开',()=>switchDoc(d))}))
+ }
+ row.insertAdjacentHTML('afterend',hint(tags46(w)+(w.credit?'　原作 · '+esc(w.credit):''))+reports.map(r=>hint('举报 · '+esc(r.reason))).join(''))
+}
+function home46(initial){
+ examples(initial);
+ const list=modal.querySelector('.examples');
+ modal.querySelector('h2').textContent='轨绘 · 创作中心';
+ list.insertAdjacentHTML('beforebegin','<div class="hero46"><small>最近编辑</small><h2>'+esc(D.title)+'</h2><span>'+D.lines.length+' 条线路　'+Object.keys(D.stations).length+' 座车站</span><button id="resume46">继续创作 →</button></div><div class="nav46"><button id="go46">作品广场</button><button id="space46">我的空间</button><button id="news46">版本动态 · v4.6</button></div><h3>新建工程</h3>');
+ $('#resume46').onclick=()=>modal.close();$('#space46').onclick=()=>{modal.close();cloudHome()};$('#news46').onclick=()=>$('#versions').click();$('#go46').onclick=()=>browse46('最新');
+ modal.insertAdjacentHTML('beforeend','<label class="nav46"><input type="checkbox" id="skip46">启动时直接进入编辑器</label>');
+ $('#skip46').checked=direct46();$('#skip46').onchange=e=>{try{localStorage.setItem('direct46',+e.target.checked)}catch{}}
+}
+function direct46(){try{return localStorage.getItem('direct46')==='1'}catch{return false}}
+const styles46=[
+ ['北京',14,5,8,14,'ring','#fafafa','#172438',true,false],
+ ['上海',16,6,9,10,'circle','#ffffff','#172844',false,true],
+ ['广州',16,6,10,24,'ring','#fffcf6','#142d37',true,true],
+ ['港铁',18,7,13,32,'pill','#f6f9fb','#102849',false,true],
+ ['东京',13,5,7,6,'circle','#fffef9','#283648',true,true],
+ ['极简',14,4,5,12,'circle','#ffffff','#253653',false,false],
+ ['暗夜',16,5,8,22,'ring','#101c32','#e0eaff',true,false]
+];
+function themes46(){
+ dialog('示意图主题',hint('更改全图样式及未锁定线路的线宽和圆角，保留站位、折点和自定义线色。可撤销。')+'<div class="themes46">'+styles46.map(([n,f,r,w,c,t,bg,color,num,en],i)=>'<button data-theme46="'+i+'" style="background:'+bg+';color:'+color+'"><svg width="100%" height="66" viewBox="0 0 160 66"><path d="M0 42H160" stroke="#177ae7" stroke-width="'+w+'"/><path d="M86 0V66" stroke="#f05a52" stroke-width="'+w+'"/><circle cx="30" cy="42" r="'+r+'" stroke="#177ae7" stroke-width="2" fill="white"/><circle cx="86" cy="42" r="'+(r+3)+'" fill="white" stroke="#172641" stroke-width="2"/><text x="6" y="18" font-size="'+f+'" fill="'+color+'">'+(num?'01 ':'')+'中央公园</text></svg>'+n+(en?' · 双语':'')+'</button>').join('')+'</div>');
+ modal.querySelectorAll('[data-theme46]').forEach(b=>b.onclick=()=>{
+ const [n,font,station,width,radius,transfer,bg,color,numbers,english]=styles46[b.dataset.theme46];
+ modal.close();change(()=>{Object.assign(D.style,{font,station,transfer,bg,color,numbers,english});for(const l of D.lines)if(!l.locked)Object.assign(l,{width,radius})});show('已应用'+n+'主题')
+ })
+}
+let names46=Promise.resolve();
+function nearby46(id){
+ const doc=D,s=S(id),geo=D.geo?s:s.alt;if(!geo||!D.map)return;
+ const {lon,lat}=unprojectPoint(geo),name=s.name,x=geo.x,y=geo.y;
+ names46=names46.then(async()=>{
+ if(D!==doc||S(id)!==s||s.name!==name)return;
+ const opts={signal:AbortSignal.timeout(4500),referrerPolicy:'no-referrer'};
+ let choices=[],key=siteMapKey||browserKey();
+ if(key)try{
+ const j=await (await fetch('https://api.tianditu.gov.cn/geocoder?type=geocode&postStr='+encodeURIComponent(JSON.stringify({lon,lat,ver:1}))+'&tk='+encodeURIComponent(key),opts)).json(),v=j.result.addressComponent;
+ choices.push(v.poi,v.road,v.address)
+ }catch{}
+ if(!choices.some(Boolean)){
+ const u='https://photon.komoot.io/reverse?lon='+lon.toFixed(5)+'&lat='+lat.toFixed(5)+'&radius=0.8&limit=8';
+ const j=await (await fetch(u,{...opts,signal:AbortSignal.timeout(5000)})).json();
+ for(const {properties:p} of j.features)choices.push(p.street,p.name,p.district)
+ }
+ const candidate=choices.find(v=>typeof v==='string'&&v.trim()&&v.length<=24&&!Object.values(D.stations).some(p=>p.name===v));
+ if(!candidate||D!==doc||S(id)!==s||s.name!==name||geo.x!==x||geo.y!==y||document.activeElement?.dataset.field==='name')return;
+ s.name=candidate.trim();s.temp46=true;persist(true);renderArt();if(sel?.id===id&&!pane.contains(document.activeElement))sidebar()
+ }).catch(()=>{}).then(()=>new Promise(r=>setTimeout(r,700)))
+}
 
