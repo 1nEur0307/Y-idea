@@ -290,3 +290,6 @@ dialog:has(#board),dialog:has(#backWorks){width:min(760px,95vw);overflow-wrap:an
 @media(max-width:1040px) and (min-width:851px){#tools button{padding:0 7px;gap:4px}}
 @media(max-width:850px){#tools{max-width:calc(100vw - 12px)}#tools button{padding-inline:clamp(3px,calc((100vw - 242px)/14),10px);white-space:nowrap}}
 @media(max-width:400px){#tools .sep{display:none}#tools button{padding-inline:clamp(3px,calc((100vw - 230px)/14),9px)}}
+
+dialog:has(.themes46){width:min(620px,96vw)}.themes46 button{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:4px;padding:9px;text-align:left;white-space:normal}.themes46 svg{grid-column:1/-1}.themes46 span{font-size:12px;opacity:.85;text-align:right}.themes46 button[aria-pressed=true]{box-shadow:inset 0 0 0 2px #2463ed}.themes46 button:hover{box-shadow:0 0 0 2px #508cff}
+@media(max-width:510px){.themes46 button{display:flex;padding:6px}.themes46 span{font-size:11px;text-align:center}}

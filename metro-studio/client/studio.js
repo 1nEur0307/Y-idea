@@ -163,6 +163,8 @@ function artwork(out=false){
     const dark='#182333';
     shape=theme==='pill'?'<rect x="'+(-R*1.45)+'" y="'+(-R*.9)+'" rx="'+R*.9+'" width="'+R*2.9+'" height="'+R*1.8+'" fill="white" stroke="'+dark+'" stroke-width="3"/><circle cx="-4" r="2" fill="'+dark+'"/><circle cx="4" r="2" fill="'+dark+'"/>':'<circle r="'+R+'" fill="white" stroke="'+dark+'" stroke-width="3"/>'+(theme==='ring'?'<circle r="'+R*.48+'" fill="white" stroke="'+dark+'" stroke-width="2"/>':'')
    }
+   const profile=!D.geo&&sty.profile,custom=isTransfer&&p.transfer&&p.transfer!=='auto';
+   if(profile&&!custom&&!far)shape=cityMark(profile,isTransfer,r,cityRows(id,l,isTransfer),sty.numbers&&visible('labels')&&(!D.only||isTransfer));
    if(!far)symbols+='<g transform="translate('+p.x+' '+p.y+') scale('+dim.dot+')" '+attr('stop',id)+'>'+shape+(out?'':'<circle r="'+Math.max(D.geo?10/unit()/dim.dot:11,R)+'" fill="transparent"/>')+'</g>';
    if(!far&&visible('labels')&&(!D.only||isTransfer||smart&&keyStation(p))){
     let num=p.num||String(l.p.filter(v=>v.s).findIndex(v=>v.s===id)+1).padStart(2,'0');
@@ -170,7 +172,7 @@ function artwork(out=false){
     let ico=p.icon?'<g transform="translate('+(p.anchor==='end'?-fs*(p.name.length+1.3):p.anchor==='middle'?-fs*(p.name.length/2+1.3):-fs*1.4)+' '+(-fs*.58)+')" color="'+sty.color+'">'+icon(p.icon==='rail'?'rail':'Plane',fs*1.08)+'</g>':'';
     const txt=(x,y,size,weight,v,col=p.ink||sty.color)=>'<text text-anchor="'+p.anchor+'" font-weight="'+weight+'" x="'+x+'" y="'+y+'" font-size="'+size+'" fill="'+col+'" stroke="'+sty.bg+'" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke fill">'+v+'</text>';
     if((p.leader==='on'||!D.geo&&p.guide49)&&!smart)walk+=leader45(p.x,p.y,p.x+p.dx*dim.offset,p.y+p.dy*dim.offset);
-    labels+='<g '+(p.leader==='on'?'data-leader="1" ':'')+(smart?'data-px="'+p.x+'" data-py="'+p.y+'" data-rank="'+(keyStation(p)?0:isTransfer?1:2)+'" ':'')+'transform="translate('+(p.x+p.dx*dim.offset)+' '+(p.y+p.dy*dim.offset)+') scale('+dim.label+') rotate('+p.angle+')" '+(D.layers.labels.locked?'':attr('label',id))+'>'+ico+txt(0,fs*.36,isTransfer?fs+.5:fs,isTransfer?700:500,(sty.numbers?'<tspan font-size="'+fs*.78+'" fill="'+l.color+'" font-weight="700">'+esc(num)+' </tspan>':'')+esc(p.name))+(en?txt(0,fs*1.24,fs*.74,500,esc(en)):'')+'</g>'
+    labels+='<g '+(p.leader==='on'?'data-leader="1" ':'')+(smart?'data-px="'+p.x+'" data-py="'+p.y+'" data-rank="'+(keyStation(p)?0:isTransfer?1:2)+'" ':'')+'transform="translate('+(p.x+p.dx*dim.offset)+' '+(p.y+p.dy*dim.offset)+') scale('+dim.label+') rotate('+p.angle+')" '+(D.layers.labels.locked?'':attr('label',id))+'>'+ico+txt(0,fs*.36,isTransfer?fs+.5:fs,isTransfer?700:500,(sty.numbers&&(custom||!['广州','东京'].includes(profile))?'<tspan font-size="'+fs*.78+'" fill="'+l.color+'" font-weight="700">'+esc(num)+' </tspan>':'')+esc(p.name))+(en?txt(0,fs*1.24,fs*.74,500,esc(en)):'')+'</g>'
    }
  }
  if(smart)labels=avoidGeoLabels(labels,dim);if(visible('texts'))for(let t of D.texts)texts+='<text '+(D.layers.texts.locked?'':attr('text',t.id))+' transform="translate('+t.x+' '+t.y+') rotate('+t.angle+')" text-anchor="middle" dominant-baseline="central" fill="'+t.color+'" font-size="'+t.size+'" font-weight="'+(t.bold?700:400)+'">'+esc(t.text)+'</text>';
@@ -757,3 +759,24 @@ function groupPoints45(ids){
  }
  return points
 }
+
+function cityMark(profile,x,r,rows,numbers){
+ const a=rows[0],circle=(R,stroke,w,fill='white')=>'<circle r="'+R+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+w+'"/>',dark='#101820';
+ const arrows='<path fill="currentColor" d="M-6 3C-7-2-4-6 1-6V-9L6-4.5 1 0V-3C-2-3-4-1-6 3Z"/>';
+ if(profile==='北京')return !x?circle(r,'#56585d',1.5):'<g color="#111" transform="scale('+((r+5)/10)+')">'+circle(10,'#111',1.9)+arrows+'<g transform="rotate(180)">'+arrows+'</g></g>';
+ if(profile==='上海')return !x?circle(r,a.color,2.6):'<g transform="scale('+((r+5)/11)+')">'+circle(11,'#63676b',1.7)+'<path fill="#4d5258" d="M-8-2L-2-8V-4H6V-1H-8ZM8 2L2 8V4H-6V1H8Z"/></g>';
+ if(profile==='港铁')return !x?circle(r,'#102748',2.7):'<rect x="-15" y="-9" width="30" height="18" rx="9" fill="white" stroke="#102748" stroke-width="3" transform="scale('+(r/7)+')"/>';
+ if(profile==='暗夜')return circle(r+(x?5:1),'#101c32',2,a.color)+circle(x?r:r*.55,'white',1.5,'#101c32');
+ if(profile==='极简')return x?circle(r+3,dark,2):circle(r,a.color,1.3);
+ const tokyo=profile==='东京';
+ if(!numbers)return x?circle(r+4,dark,2)+circle(r*.63,a.color,2):circle(r,a.color,2);
+ const k=rows.length,w=tokyo?21:25;
+ return '<g text-anchor="middle" font-weight="bold" font-family="Arial,sans-serif" transform="scale('+(r/7)+')">'+(k>1?'<rect x="'+(-w*k/2-1)+'" y="-11" width="'+(w*k+2)+'" height="22" fill="white" rx="11" stroke="#262f39" stroke-width="1.4"/>':'')+rows.map(({code,color,num},i)=>{
+ const txt=(x,y,size,ink,str)=>'<text x="'+x+'" y="'+y+'" font-size="'+size+'" fill="'+ink+'">'+esc(str)+'</text>';
+ return '<g transform="translate('+((i-(k-1)/2)*w)+' 0)">'+(tokyo?circle(8.65,color,2.8)+txt(0,-.7,7,dark,code)+txt(0,6,7,dark,num):'<rect x="-12" y="-6.4" width="24" height="12.8" rx="6.4" fill="white" stroke="'+color+'" stroke-width="1.4"/><circle cx="-5.5" r="5.2" fill="'+color+'"/>'+txt(-5.5,2.6,code.length>1?6:8,'white',code)+txt(5,2.8,8,dark,num))+'</g>'
+ }).join('')+'</g>'
+}
+function cityRows(id,l,x){
+ return (x?linesAt(id):[l]).map(line=>({color:line.color,code:String(line.code).slice(0,3),num:String(S(id).num||String(line.p.filter(v=>v.s).findIndex(v=>v.s===id)+1).padStart(2,'0')).slice(0,3)}))
+}
+

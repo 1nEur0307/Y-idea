@@ -608,21 +608,28 @@ function home46(initial){
 }
 function direct46(){try{return localStorage.getItem('direct46')==='1'}catch{return false}}
 const styles46=[
- ['北京',14,5,8,14,'ring','#fafafa','#172438',true,false],
+ ['北京',14,5,8,14,'ring','#ffffff','#15191c',false,true],
  ['上海',16,6,9,10,'circle','#ffffff','#172844',false,true],
- ['广州',16,6,10,24,'ring','#fffcf6','#142d37',true,true],
+ ['广州',16,7,10,24,'ring','#fffcf6','#142d37',true,true],
  ['港铁',18,7,13,32,'pill','#f6f9fb','#102849',false,true],
- ['东京',13,5,7,6,'circle','#fffef9','#283648',true,true],
+ ['东京',13,7,7,6,'circle','#fffef9','#283648',true,true],
  ['极简',14,4,5,12,'circle','#ffffff','#253653',false,false],
  ['暗夜',16,5,8,22,'ring','#101c32','#e0eaff',true,false]
 ];
+
+function cityPreview([n,f,r,w,c,t,bg,color,num,en],i){
+ const a={color:'#007bbf',code:i===4?'M':'2',num:'08'},b={color:'#e44359',code:i===4?'G':'1',num:'12'};
+ const mark=(x,y,rows)=>'<g transform="translate('+x+' '+y+')">'+cityMark(n,rows.length>1,r,rows,num)+'</g>';
+ return '<button data-theme46="'+i+'" aria-pressed="'+(D.style.profile===n)+'" style="background:'+bg+';color:'+color+'"><svg width="100%" viewBox="0 0 210 86"><path d="M0 54H210" stroke="'+a.color+'" stroke-width="'+w+'"/><path d="M134 0V86" stroke="'+b.color+'" stroke-width="'+w+'"/>'+mark(44,54,[a])+mark(134,54,[{...a,num:"09"},b])+mark(186,54,[{...a,num:"10"}])+'<text x="44" y="19" text-anchor="middle" font-size="14" fill="'+color+'">'+(i===6?'08 ':'')+'中央公园</text>'+(en?'<text x="44" y="31" text-anchor="middle" font-size="9" fill="'+color+'">Central Park</text>':'')+'</svg><strong>'+n+'</strong><span>'+['双弧箭头换乘','平行反向箭头','双色站码胶囊','深蓝描边长圆站','彩环分线站码','细线空心站','深色高对比'][i]+'</span></button>'
+}
 function themes46(){
  closePanel();
- dialog('示意图风格',(D.geo?'<button class="outline full" id="geoStyle">地图图层 · 字号、站点和线宽</button>'+hint('选择下方风格将切换到示意图。'):'')+hint('更改全图样式及未锁定线路的线宽和圆角，保留站位、折点和自定义线色。可撤销。')+'<div class="themes46">'+styles46.map(([n,f,r,w,c,t,bg,color,num,en],i)=>'<button data-theme46="'+i+'" style="background:'+bg+';color:'+color+'"><svg width="100%" height="66" viewBox="0 0 160 66"><path d="M0 42H160" stroke="#177ae7" stroke-width="'+w+'"/><path d="M86 0V66" stroke="#f05a52" stroke-width="'+w+'"/><circle cx="30" cy="42" r="'+r+'" stroke="#177ae7" stroke-width="2" fill="white"/><circle cx="86" cy="42" r="'+(r+3)+'" fill="white" stroke="#172641" stroke-width="2"/><text x="6" y="18" font-size="'+f+'" fill="'+color+'">'+(num?'01 ':'')+'中央公园</text></svg>'+n+(en?' · 双语':'')+'</button>').join('')+'</div>');
+ dialog('地图与风格','<div class="buttons"><button class="outline" id="geoBase">地理底图</button>'+(D.geo?'<button class="outline" id="geoStyle">地理图字号与线宽</button>':'')+'</div><h3>示意图风格</h3>'+hint((D.geo?'选择下方卡片会切换到示意图。':'')+'参考各城市线路图绘制，保留线色、站位和单站自定义换乘符号。双语需填写英文站名。')+'<div class="themes46">'+styles46.map(cityPreview).join('')+'</div>');
+ $('#geoBase').onclick=()=>{modal.close();if(!D.geo)swapMode(true);mapOptions()};
  if($('#geoStyle'))$('#geoStyle').onclick=()=>{modal.close();sizeControls()};
  modal.querySelectorAll('[data-theme46]').forEach(b=>b.onclick=()=>{
  const [n,font,station,width,radius,transfer,bg,color,numbers,english]=styles46[b.dataset.theme46];
- modal.close();if(D.geo)swapMode(false);change(()=>{Object.assign(D.style,{font,station,transfer,bg,color,numbers,english});for(const l of D.lines)if(!l.locked)Object.assign(l,{width,radius})});show('已应用'+n+'主题')
+ modal.close();if(D.geo)swapMode(false);change(()=>{Object.assign(D.style,{profile:n,font,station,transfer,bg,color,numbers,english});for(const l of D.lines)if(!l.locked)Object.assign(l,{width,radius})});show('已应用'+n+'主题')
  })
 }
 let names46=Promise.resolve();
@@ -742,7 +749,7 @@ function labelStations49(segments){
   const p=S(id),f=(p.font||D.style.font)+(isX(id)?.5:0),en=D.style.english&&p.en;
   const width=(text,size)=>{ctx.font=(isX(id)?'700 ':'500 ')+size+'px "Segoe UI","PingFang SC","Microsoft YaHei UI",sans-serif';return ctx.measureText(text).width};
   const w=Math.max(width(p.name,f)+(D.style.numbers?width((p.num||'00')+' ',f*.78)+2:0),en?width(en,f*.74):0)/2+2;
-  const h=f*(en?.98:.55)+1,drop=en?f*.43:0,pad=Math.max(10,D.style.station+(isX(id)?7:4))+5;
+  const h=f*(en?.98:.55)+1,drop=en?f*.43:0,pad=Math.max(10,D.style.station+(isX(id)?7:4),D.style.numbers&&["广州","东京"].includes(D.style.profile)?D.style.station*1.85*linesAt(id).length:0)+5;
   const adj=[...links.get(id)].map(S);
   const vertical=adj.every(v=>Math.abs(p.x-v.x)<Math.abs(p.y-v.y)*.45);
   const horizontal=adj.every(v=>Math.abs(p.y-v.y)<Math.abs(p.x-v.x)*.45);

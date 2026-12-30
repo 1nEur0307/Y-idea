@@ -59,7 +59,7 @@ function loadDoc(raw){
  d.texts=obj.texts.map(v=>({id:id(v.id),...xy(v),text:str(v.text,260),color:color(v.color),size:numeric(v.size,6,180),angle:numeric(v.angle,-180,180),bold:!!v.bold}));
  for(const k in d.layers)d.layers[k]={hidden:!!obj.layers[k]?.hidden,locked:!!obj.layers[k]?.locked};
  const s=obj.style;
- d.style={font:numeric(s.font,6,72),color:color(s.color),bg:color(s.bg),grid:numeric(s.grid,2,100),station:numeric(s.station,1,28),transfer:str(s.transfer),numbers:!!s.numbers,english:!!s.english};
+ d.style={profile:str(s.profile||''),font:numeric(s.font,6,72),color:color(s.color),bg:color(s.bg),grid:numeric(s.grid,2,100),station:numeric(s.station,1,28),transfer:str(s.transfer),numbers:!!s.numbers,english:!!s.english};
  if(obj.photo){
   const p=obj.photo;if(!/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(p.src))fail();
   d.photo={...xy(p),src:p.src,w:numeric(p.w,1,50000),h:numeric(p.h,1,50000),opacity:numeric(p.opacity,0,100)}
