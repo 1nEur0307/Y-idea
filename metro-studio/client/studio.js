@@ -111,7 +111,7 @@ function scaleTo(v,anchor={x:W/2,y:H/2}){
  const q=point(anchor.x,anchor.y);zoom=clamp(v,minZoom410(),maxZoom());fitUnit=false;
  center={x:q.x-(anchor.x-W/2)/unit(),y:q.y-(anchor.y-H/2)/unit()};camera()
 }
-function badgePlaces(l){
+function rawBadge52(l){
  if(l.p.length<2||!l.code)return [];
  if(l.closed){
    let j=0;for(let t=1;t<l.p.length;t++){const a=pt(l.p[t]),b=pt(l.p[(t+1)%l.p.length]);if(a.y===b.y&&Math.abs(a.x-b.x)>95){j=t;break}}const p=pt(l.p[j]),q=pt(l.p[(j+1)%l.p.length]);
@@ -134,7 +134,7 @@ function artwork(out=false){
  const attr=(...args)=>out?'':data(...args);
  if(visible('image')&&D.photo){let p=D.photo;back+='<image x="'+p.x+'" y="'+p.y+'" width="'+p.w+'" height="'+p.h+'" opacity="'+p.opacity/100+'" href="'+p.src+'" '+(D.layers.image.locked?'':attr('image','image'))+' />'}
  if(D.layout?.stream&&D.layout.stream!=='off')back+=streamArt();else if(!D.geo&&D.water&&visible('water'))back+=river;
- const seen=new Map(),parallel=parallelPaths();
+ const seen=new Map(),parallel=parallelPaths(),moved52=[];
  for(let l of [...D.lines].reverse()){
    if(l.hidden||!l.p.length)continue;
    const ps=l.p.map(pt);l={...l,width:l.width*dim.line};
@@ -145,7 +145,7 @@ function artwork(out=false){
     if(l.p[i].s)seen.set(l.p[i].s,l);
     if(!out&&(i<ps.length-1||l.closed))hits+='<path d="M'+a.x+' '+a.y+'L'+b.x+' '+b.y+'" fill="none" stroke="transparent" stroke-width="'+Math.max(D.geo?16/unit():19,l.width+(D.geo?8/unit():9))+'" '+attr('seg',l.id,i)+'/>';
    }
-   if(!far&&visible('badges'))for(let q of badgePlaces(l)){
+   if(!far&&visible('badges'))for(let q of badgePlaces(l,moved52)){
     const w=Math.max(30,l.code.length*11+12);
     badges+='<g transform="translate('+q.x+' '+q.y+') scale('+dim.label+')" '+(D.layers.badges.locked?'':attr('line',l.id))+'><rect x="'+(-w/2)+'" y="-13" width="'+w+'" height="26" rx="6" fill="'+l.color+'"/><text x="0" y="6" text-anchor="middle" font-family="Arial,sans-serif" font-weight="bold" font-size="17" fill="white">'+esc(l.code)+'</text></g>'
    }
@@ -176,7 +176,7 @@ function artwork(out=false){
    }
  }
  if(smart)labels=avoidGeoLabels(labels,dim);if(visible('texts'))for(let t of D.texts)texts+='<text '+(D.layers.texts.locked?'':attr('text',t.id))+' transform="translate('+t.x+' '+t.y+') rotate('+t.angle+')" text-anchor="middle" dominant-baseline="central" fill="'+t.color+'" font-size="'+t.size+'" font-weight="'+(t.bold?700:400)+'">'+esc(t.text)+'</text>';
- return '<g font-family="Segoe UI, PingFang SC, Microsoft YaHei UI, Microsoft YaHei, sans-serif">'+back+strokes+hits+walk+badges+symbols+labels+texts+legendArt()+'</g>'
+ return '<g font-family="Segoe UI, PingFang SC, Microsoft YaHei UI, Microsoft YaHei, sans-serif">'+back+strokes+hits+walk+symbols+labels+texts+badges+legendArt()+'</g>'
 }
 function overlay(){
  let a='';const u=unit(),r=5/u,blue='#2463ed';
@@ -801,3 +801,13 @@ function hub410(p){
 function hubMark410(type,f){
  return '<svg width="'+f*1.13+'" height="'+f*1.13+'" viewBox="0 0 24 24"><rect x="1" y="1" width="22" height="22" rx="5" fill="#143c68" stroke="white"/>'+(type==='rail'?'<rect x="5.5" y="4" width="13" height="13" rx="3" fill="white"/><path d="M7.5 7h9v5h-9z" fill="#143c68"/><circle cx="9" cy="14.5" r="1"/><circle cx="15" cy="14.5" r="1"/><path d="M9 16l-3 4m9-4 3 4M8 19h8" stroke="white" stroke-width="1.6"/>':'<path fill="white" d="M11 5Q12 1 13 5L13.6 10 21 14V16L13.5 13.8 13 18 16 20V21L12 20 8 21V20L11 18 10.5 13.8 3 16V14L10.4 10Z"/>')+'</svg>'
 }
+
+function badgePlaces(l,used=[]){
+ let ps=rawBadge52(l);if(D.geo||!ps.length)return ps;
+ const obs=Object.values(D.stations).flatMap(p=>{let f=p.font||D.style.font,w=f*(p.name.length+(D.style.numbers?1.6:0)+(hub410(p)?1.5:0))/2+4;return [{x:p.x,y:p.y,w:13,h:13},{x:p.x+p.dx+(p.anchor==='start'?w:p.anchor==='end'?-w:0),y:p.y+p.dy,w,h:f*1.2}]});
+ return ps.map(p=>{let w=Math.max(16,l.code.length*6+7);for(let r=0;r<=300;r+=12)for(let i=0;i<(r?16:1);i++){
+ let q={x:p.x+r*Math.cos(i*Math.PI/8),y:p.y+r*Math.sin(i*Math.PI/8),w,h:14};
+ if(!obs.concat(used).some(t=>Math.abs(q.x-t.x)<w+t.w+3&&Math.abs(q.y-t.y)<17+t.h)){used.push(q);return q}
+ }return p})
+}
+
