@@ -238,7 +238,7 @@ function mapSizes(){
  const font=clamp((v.font||13)*f,v.min||11,28),radius=clamp((v.radius||4)*f,v.floor||2,17);
  return {font,radius,label:font/(16*u),dot:radius/(5.5*u),line:clamp((v.line||5)*f,1,24)/(9*u),offset:Math.max(font/16,radius/6)/u}
 }
-function sizes(){return D.geo?mapSizes():{label:1,dot:1,line:D.layout?.weight||1,offset:1}}
+function sizes(){return D.preview521||(D.geo?mapSizes():{label:1,dot:1,line:D.layout?.weight||1,offset:1})}
 function coverage(){
  const ps=D.lines.filter(l=>!l.hidden).flatMap(l=>l.p.map(pt));
  if(!ps.length)return 1;

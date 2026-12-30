@@ -416,7 +416,7 @@ function arrangeNetwork(opt){
  labelStations49(segments);
  sel=null;
 }
-const releases=[["2026-12-31","5.2","环线双向分期、暂缓开站、快捷年月、标号避让、路径与拓扑分析、等时圈及历年图表。"],["2026-12-31","5.1","线网分析、覆盖范围和问题定位。时间轴支持终版叠图、清空历史和年月联动。"],["2026-12-31","5.0","建设时间轴上线，支持自动分期、区段编辑和动态运营预览。"],["2026-12-31","4.10","新增纽约、曼彻斯特、伦敦、巴黎、柏林风格，扩充底图和跨区域比例尺，自动标注铁路与机场。"],["2026-12-31","4.9.2","重绘五城换乘符号、站码和风格预览。"],["2026-12-30","4.9.1","修复顶部风格入口。"],["2026-12-30","4.9","优化示意图站名与站点对应关系、直线站距和自动引导线，排版面板可直接开关编号。"],["2026-12-30","4.8","置顶示意图风格，左下角可查看统计，恢复独立自动整理，优化站距，置顶排版入口，支持逐段勾选锁定并补充两座城市的案例介绍。"],["2026-12-30","4.7","自动整理保留地理主方向，优化城乡站名推荐，新增个人收藏夹和作者作品编辑。"],["2026-12-30","4.6","新增创作首页、七套示意图主题、印刷与透明导出、附近地名暂命名、收藏关注、精选和授权二创。"],["2026-12-30","4.5","新增智能吸附、框选批量编辑、站名引导线、按站拆分、端点合并、支线、建设状态和地理里程统计。"],["2026-12-30","4.4","新增迷你播放器、音量记忆和月份时段歌单视图，更新作品广场入口。"],["2026-12-30","4.3","新增背景音乐《☾》· 沙皮，点击底栏音符可关闭，自动记住偏好。"],["2026-12-30","4.2","修正起点续画站序，新增头像菜单、会员占位页和作品广场。"],["2026-12-30","4.1","头像入口与个人主页上线，支持更换头像、VIP 皇冠和云端工程管理。"],["2026-12-30","4.0","新增微信绑定、解绑与扫码登录支持。微信开放平台配置完成后启用，保留密码登录。"],["2026-12-30","3.9","天地图改为浏览器直连，支持站长登录免填。"],["2026-12-30","3.8","新增天地图站点服务，保留个人浏览器密钥选项。"],["2026-12-30","3.7","街道图优先加载中心区域，等高线分块显示并缓存。新增天地图矢量、影像和地形选项，需浏览器端密钥。"],["2026-12-29","3.6","等高线跟随地图实时平移，预加载视口周边地形。"],["2026-12-29","3.5","地理图支持校园级放大、70 米与 100 米预设及户外等高线底图。"],["2026-12-29","3.4","地理图与示意图独立保存拐点，切换视图保留原有站间走向。"],["2026-12-29","3.3","手机添加拐点时保持画布可见。新增整线与区间几何继承，可同步或独立复制。"],["2026-12-29","3.2","云端自动保存改为最后一次编辑后 60 秒，本机持续保存，Ctrl S 立即同步。"],["2026-12-29","3.1","新增云端自动保存、Ctrl S 快速保存与带时间的历史版本。普通工程保留最近三个版本，VIP 不限工程和版本数量。"],["2026-12-29","3.0","新增独立账号、登录注册和个人云端工程。每个账号最多保存 10 个工程。"],["2026-12-29","2.11","首次进入可选桂林、江州案例或空白画布，已有草稿自动恢复。"],
+const releases=[["2026-12-31","5.2.1","地理历史预览按缩放避让站名，优先交通枢纽、换乘站及首末站，支持双指缩放与主要站名筛选。"],["2026-12-31","5.2","环线双向分期、暂缓开站、快捷年月、标号避让、路径与拓扑分析、等时圈及历年图表。"],["2026-12-31","5.1","线网分析、覆盖范围和问题定位。时间轴支持终版叠图、清空历史和年月联动。"],["2026-12-31","5.0","建设时间轴上线，支持自动分期、区段编辑和动态运营预览。"],["2026-12-31","4.10","新增纽约、曼彻斯特、伦敦、巴黎、柏林风格，扩充底图和跨区域比例尺，自动标注铁路与机场。"],["2026-12-31","4.9.2","重绘五城换乘符号、站码和风格预览。"],["2026-12-30","4.9.1","修复顶部风格入口。"],["2026-12-30","4.9","优化示意图站名与站点对应关系、直线站距和自动引导线，排版面板可直接开关编号。"],["2026-12-30","4.8","置顶示意图风格，左下角可查看统计，恢复独立自动整理，优化站距，置顶排版入口，支持逐段勾选锁定并补充两座城市的案例介绍。"],["2026-12-30","4.7","自动整理保留地理主方向，优化城乡站名推荐，新增个人收藏夹和作者作品编辑。"],["2026-12-30","4.6","新增创作首页、七套示意图主题、印刷与透明导出、附近地名暂命名、收藏关注、精选和授权二创。"],["2026-12-30","4.5","新增智能吸附、框选批量编辑、站名引导线、按站拆分、端点合并、支线、建设状态和地理里程统计。"],["2026-12-30","4.4","新增迷你播放器、音量记忆和月份时段歌单视图，更新作品广场入口。"],["2026-12-30","4.3","新增背景音乐《☾》· 沙皮，点击底栏音符可关闭，自动记住偏好。"],["2026-12-30","4.2","修正起点续画站序，新增头像菜单、会员占位页和作品广场。"],["2026-12-30","4.1","头像入口与个人主页上线，支持更换头像、VIP 皇冠和云端工程管理。"],["2026-12-30","4.0","新增微信绑定、解绑与扫码登录支持。微信开放平台配置完成后启用，保留密码登录。"],["2026-12-30","3.9","天地图改为浏览器直连，支持站长登录免填。"],["2026-12-30","3.8","新增天地图站点服务，保留个人浏览器密钥选项。"],["2026-12-30","3.7","街道图优先加载中心区域，等高线分块显示并缓存。新增天地图矢量、影像和地形选项，需浏览器端密钥。"],["2026-12-29","3.6","等高线跟随地图实时平移，预加载视口周边地形。"],["2026-12-29","3.5","地理图支持校园级放大、70 米与 100 米预设及户外等高线底图。"],["2026-12-29","3.4","地理图与示意图独立保存拐点，切换视图保留原有站间走向。"],["2026-12-29","3.3","手机添加拐点时保持画布可见。新增整线与区间几何继承，可同步或独立复制。"],["2026-12-29","3.2","云端自动保存改为最后一次编辑后 60 秒，本机持续保存，Ctrl S 立即同步。"],["2026-12-29","3.1","新增云端自动保存、Ctrl S 快速保存与带时间的历史版本。普通工程保留最近三个版本，VIP 不限工程和版本数量。"],["2026-12-29","3.0","新增独立账号、登录注册和个人云端工程。每个账号最多保存 10 个工程。"],["2026-12-29","2.11","首次进入可选桂林、江州案例或空白画布，已有草稿自动恢复。"],
  [
   "2026-12-29",
   "2.10",
@@ -824,7 +824,7 @@ function history50(){
  const opt=(i,v)=>'<option value="'+i+'">'+esc(v)+'</option>';
  const bounds=mapBounds(true,true),pad=Math.max(bounds.w,bounds.h)*.06+20;
  let box=[bounds.x-pad,bounds.y-pad,bounds.w+2*pad,bounds.h+2*pad],timer,at,dates=[],edit=-1;
- dialog('线网发展时间轴',`<div id="hist50"><section><svg id="scene50" preserveAspectRatio="xMidYMid meet"></svg><div class="bar50"><b id="score50"></b><label><input id="compare50" type="checkbox" checked> 叠加终版</label></div><div class="bar50"><button id="prev50">◀</button><button id="play50">播放</button><button id="next50">▶</button><input type="month" id="when50"><label><input id="only50" type="checkbox"> 仅运营</label></div><input id="range50" type="range" step="1"><div id="ends50"></div><small>滚轮缩放 · 拖动画面平移 · 双击复位　灰点线为规划，彩色虚线为在建</small></section>
+ dialog('线网发展时间轴',`<div id="hist50"><section><div class="bar50" id="zoom521"><button id="minus50" title="缩小">−</button><button id="fit50">全图</button><button id="plus50" title="放大">＋</button><span id="pct50"></span><label id="major521"><input id="major50" type="checkbox"> 仅主要站名</label></div><svg id="scene50" preserveAspectRatio="xMidYMid meet"></svg><div class="bar50"><b id="score50"></b><label><input id="compare50" type="checkbox" checked> 叠加终版</label></div><div class="bar50"><button id="prev50">◀</button><button id="play50">播放</button><button id="next50">▶</button><input type="month" id="when50"><label><input id="only50" type="checkbox"> 仅运营</label></div><input id="range50" type="range" step="1"><div id="ends50"></div><small>滚轮缩放 · 拖动画面平移 · 双击复位　灰点线为规划，彩色虚线为在建</small></section>
  <aside><b>① 生成分期草案</b><p>填写首末开通年份，一键预览。原线路和站位保持不变。</p><div class="bar50"><input type="number" id="start50" value="2030"><span>至</span><input type="number" id="end50" value="2060"></div>
  <select id="mode50"><option>稳健 · 中心优先</option><option>快速 · 多线并进</option><option>枢纽 · 铁路机场优先</option></select>
  <button id="auto50" class="primary">自动生成建设历史</button>
@@ -832,9 +832,79 @@ function history50(){
  <select id="line50">`+routes.map((l,i)=>opt(i,l.name)).join('')+`</select><div class="bar50"><select id="from50"></select> → <select id="to50"></select></div>
  <label>规划<input type="month" id="plan50"></label><label>开工<input type="month" id="build50"></label><label>开通<input type="month" id="open50" value="2030-09"></label><button id="add50" class="primary">添加区段</button><button id="cancel50" hidden>取消编辑</button><p id="err50"></p><b>建设项目 · 点击修改</b><div id="list50"></div></aside></div>`);
  const el=k=>document.getElementById(k+'50'),events=()=>D.timeline||[],line=()=>routes[+el('line').value],svg=el('scene');
- const reset=()=>svg.setAttribute('viewBox',box.join(' '));reset();svg.ondblclick=reset;
- svg.onwheel=e=>{e.preventDefault();let b=svg.viewBox.baseVal,f=e.deltaY>0?1.2:1/1.2,p=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());if(b.width*f>box[2]*3||b.width*f<box[2]/60)return;b.x+=(p.x-b.x)*(1-f);b.y+=(p.y-b.y)*(1-f);b.width*=f;b.height*=f};
- svg.onpointerdown=e=>{svg.setPointerCapture(e.pointerId);let x=e.clientX,y=e.clientY;svg.onpointermove=v=>{let b=svg.viewBox.baseVal,k=svg.getScreenCTM().a;b.x-=(v.clientX-x)/k;b.y-=(v.clientY-y)/k;x=v.clientX;y=v.clientY}};svg.onlostpointercapture=()=>svg.onpointermove=null;
+ 
+ let frame521=0;
+ const watch521=new ResizeObserver(()=>schedule521());
+ function schedule521(){
+  if(!D.geo){el('pct').textContent=Math.round(box[2]/svg.viewBox.baseVal.width*100)+'%';return}if(frame521||!svg.isConnected)return;
+  frame521=requestAnimationFrame(()=>{frame521=0;if(svg.isConnected&&modal.open)draw()})
+ }
+ function zoom521(f,x,y){
+  let b=svg.viewBox.baseVal,p=new DOMPoint(x,y).matrixTransform(svg.getScreenCTM().inverse());
+  f=clamp(b.width*f,box[2]/100,box[2]*3)/b.width;
+  b.x+=(p.x-b.x)*(1-f);b.y+=(p.y-b.y)*(1-f);b.width*=f;b.height*=f;schedule521()
+ }
+ const reset=()=>{svg.setAttribute('viewBox',box.join(' '));schedule521()};reset();svg.ondblclick=reset;
+ svg.onwheel=e=>{e.preventDefault();zoom521(e.deltaY>0?1.2:1/1.2,e.clientX,e.clientY)};
+ const fingers=new Map();
+ function gesture521(){
+  let [a,b=a]=fingers.values();return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,len:Math.hypot(a.x-b.x,a.y-b.y)}
+ }
+ svg.onpointerdown=e=>{svg.setPointerCapture(e.pointerId);fingers.set(e.pointerId,{x:e.clientX,y:e.clientY})};
+ svg.onpointermove=e=>{
+  if(!fingers.has(e.pointerId))return;
+  let prev=gesture521();fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});let next=gesture521(),b=svg.viewBox.baseVal,k=svg.getScreenCTM().a;
+  b.x-=(next.x-prev.x)/k;b.y-=(next.y-prev.y)/k;
+  if(prev.len&&next.len)zoom521(prev.len/next.len,next.x,next.y);
+  schedule521()
+ };
+ svg.onpointerup=svg.onpointercancel=svg.onlostpointercapture=e=>fingers.delete(e.pointerId);
+ watch521.observe(svg);
+ modal.addEventListener('close',()=>{watch521.disconnect();cancelAnimationFrame(frame521)},{once:true});
+ const ctx521=document.createElement('canvas').getContext('2d');
+ function geographicNames521(lines,counts,k,z,radius){
+  if(!visible('labels')||z<.48)return '';
+  const vb=svg.viewBox.baseVal,w=svg.clientWidth,h=svg.clientHeight,left=vb.x+vb.width/2-w/2/k,top=vb.y+vb.height/2-h/2/k;
+  const ends=new Set(),neighbors=new Map(),linked=new Set(D.links.flatMap(q=>[q.a,q.b]));
+  for(let l of lines){
+   const ss=stops(l);if(!ss.length)continue;
+   const id=l.id.slice(0,l.id.lastIndexOf('_'));
+   for(let s of [ss[0],ss.at(-1)]){const key=id+':'+s;if(neighbors.has(key))ends.delete(key);else ends.add(key);neighbors.set(key,true)}
+  }
+  const terminal=new Set([...ends].map(key=>key.slice(key.indexOf(':')+1)));
+  const nodes=[],occupied=[],out=[];
+  const small=w<490,baseSize=clamp((D.sizing?.font||13)*Math.pow(z,.15),11,18);
+  for(let [id,ls] of counts){
+   const p=S(id),x=(p.x-left)*k,y=(p.y-top)*k;
+   if(x<0||y<0||x>w||y>h)continue;
+   const transfer=ls.size>1||linked.has(id),rank=keyStation(p)?0:transfer?1:terminal.has(id)?2:3;
+   const r=radius*(transfer?2.25:1.25)+1;
+   nodes.push({p,x,y,r,rank,transfer,id});
+   occupied.push([x-r,y-r,x+r,y+r])
+  }
+  nodes.sort((a,b)=>a.rank-b.rank||a.p.name.length-b.p.name.length);
+  const font='"Microsoft YaHei UI","PingFang SC",sans-serif';
+  for(let {p,x,y,r,rank,transfer,id} of nodes){
+   if((D.only&&!transfer&&rank!==0)||rank===3&&(z<(small?2:1.35)||el('major').checked)||!p.name)continue;
+   const fs=Math.round(baseSize+(rank===0?1:rank===3?-1:0)),weight=rank<2?700:500;
+   ctx521.font=weight+' '+fs+'px '+font;
+   const tw=Math.ceil(ctx521.measureText(p.name).width)+6,th=fs+7;
+   let best=null;
+   search: for(let gap of (rank===0?[3,10,19,26,34]:rank<3?[3,10,19]:[3]))for(let [sx,sy] of [[1,0],[-1,0],[0,-1],[0,1],[1,-1],[-1,1],[1,1],[-1,-1]]){
+    let cx=x+sx*(tw/2+r+gap),cy=y+sy*(th/2+r+gap),a=cx-tw/2,b=cy-th/2,c=a+tw,d=b+th;
+    if(a<2||b<2||c>w-2||d>h-2||occupied.some(t=>a<t[2]+2&&c>t[0]-2&&b<t[3]+2&&d>t[1]-2))continue;
+    best={a,b,c,d,cx,cy,gap,sx,sy};break search
+   }
+   if(!best)continue;
+   let {a,b,c,d,cx,cy,gap,sx,sy}=best;occupied.push([a,b,c,d]);
+   if(gap>10)out.push('<path stroke="#74859c" stroke-width="0.9" d="M'+x+' '+y+'L'+(cx-sx*tw/2)+' '+(cy-sy*th/2)+'"/>');
+   out.push('<text data-level="'+rank+'" x="'+cx+'" y="'+(cy+fs*.345)+'" font-size="'+fs+'" font-weight="'+weight+'" text-anchor="middle" stroke="'+D.style.bg+'" stroke-width="3" stroke-linejoin="round" paint-order="stroke fill" fill="'+(p.ink||D.style.color)+'">'+esc(p.name)+'</text>')
+  }
+  return '<g id="names521" transform="translate('+left+' '+top+') scale('+(1/k)+')" font-family="Microsoft YaHei UI,PingFang SC,sans-serif">'+out.join('')+'</g>'
+ }
+
+el('major').onchange=draw;$('#major521').style.display=D.geo?'flex':'none';el('fit').onclick=reset;
+ for(const [name,f] of [['minus',1.45],['plus',1/1.45]])el(name).onclick=()=>{let b=svg.getBoundingClientRect();zoom521(f,b.left+b.width/2,b.top+b.height/2)};
  function options(){let l=line(),s=stops(l),html=s.map((id,i)=>opt(i,(i+1)+' '+S(id).name)).join('');el('from').innerHTML=html;el('to').innerHTML=html+(l.closed?opt(s.length,'回到 '+S(s[0]).name):'');el('to').selectedIndex=el('to').options.length-1}
  
  el('to').parentElement.insertAdjacentHTML('afterend','<select id="way50"></select><p id="via50"></p><details><summary>暂缓开站 · 列车通过不停</summary><select id="stop50"></select><label>另行开通<input type="month" id="later50"></label><small>留空表示一直不停。仅影响当前线路。</small><div class="bar50"><button id="hold50">应用暂缓</button><button id="normal50">恢复随线开通</button></div><p id="holds50"></p></details>');
@@ -862,6 +932,7 @@ function history50(){
 
  function indices(l,e){let s=stops(l),a=s.indexOf(e.a),b=s.indexOf(e.b);if(a<0||b<0)return [0,0];if(l.closed&&(a>b||a===b))b+=s.length;return [Math.min(a,b),Math.max(a,b)]}
  function draw(){
+ const k=svg.getScreenCTM()?.a||1,z=box[2]/svg.viewBox.baseVal.width,sz=D.sizing||{},radius=clamp((sz.radius||4)*.65*z**.26,1.6,6),lw=D.geo?clamp((sz.line||5)*.59*z**.25,1.1,8)/(9*k):1;
  const draft=!events().length,lines=[],ids=new Set(),stations=new Set();let ghost='',km=0,hasKm=false;
  for(let l of routes){
  let ix=l.p.flatMap((p,i)=>p.s?[i]:[]),n=ix.length,ph=Array(n-1+Number(l.closed)).fill(draft?3:0);
@@ -874,22 +945,25 @@ function history50(){
  b=a+1;while(b<ph.length&&ph[b]===ph[a])b++;
  if(!ph[a])continue;
  let p=slice(l.p,a,b);
- if(ph[a]<3){if(!el('only').checked)ghost+='<path d="'+pathFor(p.map(pt),l.radius,false)+'" stroke="'+(ph[a]===2?l.color:'#9aa8bc')+'" stroke-width="'+l.width*.78+'" fill="none" stroke-dasharray="'+(ph[a]===2?'18 9':'4 7')+'"/>';continue}
+ if(ph[a]<3){if(!el('only').checked)ghost+='<path d="'+pathFor(p.map(pt),l.radius,false)+'" stroke="'+(ph[a]===2?l.color:'#9aa8bc')+'" stroke-width="'+l.width*.78*lw+'" fill="none" stroke-dasharray="'+(ph[a]===2?18*lw+' '+9*lw:4*lw+' '+7*lw)+'"/>';continue}
  let part={...l,p,other:l.other?.length?slice(l.other,a,b):undefined,closed:false,phase:'open',dash:'solid',id:l.id+'_'+a};
  let dist=km45(part);if(dist!=null){km+=dist;hasKm=true}
  part.p=p.map(q=>!draft&&q.s&&!serves52(l.id,q.s,at)?{x:S(q.s).x,y:S(q.s).y}:q);lines.push(part);ids.add(l.id);part.p.forEach(q=>{if(q.s)stations.add(q.s)})
  }}
  let orig=D;
  try{
- D={...orig,lines,geo:false,smart:false,links:orig.links.filter(k=>stations.has(k.a)&&stations.has(k.b)),layout:{...orig.layout,legend:false},layers:{...orig.layers,badges:{hidden:true}},water:false};
+ D={...orig,lines,geo:orig.geo,smart:false,preview521:orig.geo?{dot:radius/(5.5*k),line:lw,offset:1,label:1}:null,links:orig.links.filter(k=>stations.has(k.a)&&stations.has(k.b)),layout:{...orig.layout,legend:false,...(orig.geo?{stream:'off'}:{})},layers:{...orig.layers,...(orig.geo?{labels:{hidden:true},texts:{hidden:true}}:{}),badges:{hidden:true}},water:false};
  const counts=new Map();for(let l of lines)for(let s of stops(l)){if(!counts.has(s))counts.set(s,new Set());counts.get(s).add(l.name+'-'+l.id.split('_').slice(0,-1).join('_'))}
  const transfers=[...stations].filter(s=>counts.get(s).size>1||D.links.some(k=>k.a===s||k.b===s)).length;
  svg.style.background=D.style.bg;
  let ref='';
  if(!draft&&el('compare').checked){
- ref='<g opacity=".23">'+routes.map(l=>'<path fill="none" stroke="'+l.color+'" stroke-width="'+l.width+'" d="'+pathFor(l.p.map(pt),l.radius,l.closed)+'"/>').join('')+[...new Set(routes.flatMap(stops))].map(id=>{const q=S(id);return '<circle cx="'+q.x+'" cy="'+q.y+'" r="'+D.style.station+'" stroke="'+D.style.color+'" fill="white"><title>'+esc(q.name)+'</title></circle>'}).join('')+'</g>'
+ ref='<g opacity=".23">'+routes.map(l=>'<path fill="none" stroke="'+l.color+'" stroke-width="'+l.width*lw+'" d="'+pathFor(l.p.map(pt),l.radius,l.closed)+'"/>').join('')+[...new Set(routes.flatMap(stops))].map(id=>{const q=S(id);return '<circle cx="'+q.x+'" cy="'+q.y+'" r="'+(orig.geo?radius/k:D.style.station)+'" stroke-width="'+(orig.geo?.8/k:1)+'" stroke="'+D.style.color+'" fill="white"><title>'+esc(q.name)+'</title></circle>'}).join('')+'</g>'
  }
- svg.innerHTML=ref+ghost+(lines.length?artwork(true):'');
+ const art521=lines.length?artwork(true):'';
+ D.layers=orig.layers;
+ svg.innerHTML=ref+ghost+art521+(orig.geo?geographicNames521(lines,counts,k,z,radius):'');
+ el('pct').textContent=Math.round(z*100)+'%';
  el('score').textContent=(draft?'完整线网预览 · 先生成或添加项目　':'')+ids.size+' 条运营线路　'+stations.size+' 站　'+transfers+' 换乘'+(hasKm?'　'+km.toFixed(1)+' km':'');
  }finally{D=orig}
  el('ends').innerHTML=routes.filter(l=>ids.has(l.id)||el('compare').checked).map(l=>'<span style="opacity:'+(ids.has(l.id)?1:.45)+';background:'+l.color+';color:white;border-radius:4px;padding:2px 6px;margin:2px;display:inline-block">'+esc(l.name)+'</span>').join('');for(let k of ['range','play','prev','next','when'])el(k).disabled=draft;el('range').value=at;el('when').value=date(at)
