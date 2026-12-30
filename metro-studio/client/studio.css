@@ -245,4 +245,29 @@ dialog:has(#board),dialog:has(#backWorks){width:min(760px,95vw);overflow-wrap:an
 @media(max-width:850px){#plaza span{display:none}#plaza{padding:0 4px;font-size:12px}#name{max-width:17vw}#userMenu{right:-70px}}
 @media(max-width:420px){header .brand{display:none}#name{max-width:14vw}}
 
-#bgm{flex:none;gap:5px;min-width:30px;justify-content:center}#bgm[aria-pressed=true]{color:#2464ed;background:#edf4ff}#bgm[aria-pressed=true] #muteLine{display:none}@media(max-width:1050px){#bgm span{display:none}}
+
+#plaza{height:34px;flex:none;gap:7px;border:1px solid #d4e2ff;background:#f1f6ff;color:#2655b8;font-weight:600;padding:0 12px;border-radius:10px}
+#plaza:hover{background:#e1ecff;border-color:#afcbff}
+#plaza svg{width:18px;height:18px}
+#musicDock{display:flex;align-items:center;flex:none;gap:1px;border-radius:14px;background:#f1f5fc;color:#35558c;padding:0 3px}
+#musicDock button{height:26px;padding:0 5px;border-radius:12px}
+#musicDock button:hover{background:#dfeaff}
+#bgm[aria-pressed=true]{color:#1759d5}
+#soundPanel{position:fixed;z-index:75;right:18px;bottom:43px;padding:14px 18px 16px;width:min(336px,calc(100vw - 24px));max-height:calc(100dvh - 58px);overflow:auto;overscroll-behavior:contain;border:1px solid #d9e2f0;border-radius:20px;background:linear-gradient(165deg,#edf3ff,white 55%);box-shadow:0 12px 48px #172f5c30;font-variant-numeric:tabular-nums}
+.playerBar,.nowPlaying,.transport,.periods{display:flex;align-items:center;gap:10px}
+.playerBar b{font-size:16px}.playerBar small{min-width:32px;text-align:center;color:#526681}
+#localTime{margin-left:auto;font-size:13px;color:#577096}
+#soundPanel button{padding:0 6px}
+#soundPanel input[type=range]{cursor:pointer;accent-color:#2464ed;min-width:0;flex:1;width:100%;padding:0;margin:0;height:30px;touch-action:pan-y}
+.nowPlaying{gap:20px;margin:9px 0 12px}.moonCover{width:98px;border-radius:15px;overflow:hidden;box-shadow:0 6px 14px #182e6c28;background:linear-gradient(#233771 0,#6875b5 35%,#ffbc9e 75%)}
+.moonCover svg{width:100%}.trackInfo{flex:1;text-align:center;min-width:0}.trackInfo strong{display:block;font-size:24px;line-height:1.1}.trackInfo span{display:block;color:#586987;font-size:13px;margin:3px 0 7px}
+.transport{justify-content:center}#toggleSong{height:38px;width:38px;border-radius:50%;background:#2464ed;color:white}
+#muteSong{width:32px;color:#315589}.season{border-top:1px solid #e4eaf4;margin:10px 0 7px;padding-top:9px;justify-content:space-between}
+#monthList{border:none;background:transparent;font-weight:600;cursor:pointer;padding:4px 0}
+#followClock{font-size:13px;height:28px}
+.periods{background:#f1f4f9;padding:4px;border-radius:12px;gap:3px}.periods button{flex:1;font-size:13px;color:#56637b;gap:5px}.periods button.on{background:white;box-shadow:0 1px 4px #11254c18;color:#225dd8;font-weight:600}
+#songList{margin-top:8px}#songList button{width:100%;justify-content:flex-start;height:38px;color:#2464ed}#songList button small{margin-left:auto}#songList>small{display:block;padding-left:6px}
+@media(max-width:1260px){#plaza{padding:0 7px}header{gap:6px}}
+@media(max-width:1120px){#bgm span,#coords{display:none}#plaza span{display:none}#plaza{padding:0;width:32px}}
+@media(max-width:600px){#soundPanel{right:12px;bottom:46px}#musicDock button{padding:0 4px}footer{height:38px}#stats{gap:5px}#stats span{white-space:nowrap}footer button[data-a=help]{font-size:0;gap:0}}
+@media(max-width:390px){#name{max-width:11vw}header{gap:1px}#plaza{width:28px;height:30px}#stats{font-size:11px}}

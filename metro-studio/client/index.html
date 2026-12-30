@@ -23,7 +23,7 @@
   <div class="space"></div>
   <div id="modes"><button data-a="diagram"><i data-i="Route"></i>示意图</button><button data-a="geo"><i data-i="Map"></i>地理图</button></div><div class="space modeSpace"></div><div class="history"><button data-a="undo" title="撤销 (Ctrl Z)"><i data-i="Undo2"></i></button><button data-a="redo" title="重做 (Ctrl Shift Z)"><i data-i="Redo2"></i></button></div>
   <i class="sep"></i>
-  <button id="plaza"><span>作品</span>广场</button><button id="cloudBtn" title="登录与云端工程"></button><div class="actions">
+  <button id="plaza" title="作品广场" aria-label="作品广场"><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><rect x="1" y="1" width="8" height="10" rx="2.2"/><rect x="11" y="1" width="8" height="6" rx="2.2" fill="#51a0fb"/><rect x="1" y="13" width="8" height="6" rx="2.2" fill="#51a0fb"/><rect x="11" y="9" width="8" height="10" rx="2.2"/></svg><span>作品广场</span></button><button id="cloudBtn" title="登录与云端工程"></button><div class="actions">
     <button data-a="new" title="新建画布"><i data-i="FilePlus2"></i><span>新建</span></button>
     <button data-a="import" title="导入工程或底图"><i data-i="Upload"></i><span>导入</span></button>
     <button data-a="export" class="primary" title="导出"><i data-i="Download"></i><span>导出</span></button>
@@ -60,10 +60,10 @@
 <footer>
   <div id="stats"></div>
   <div class="space"></div>
-  <button id="bgm" type="button" aria-label="背景音乐"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"><path d="M9 18V5l12-3v13M9 9l12-3"/><ellipse cx="6" cy="18" rx="3" ry="2.5"/><ellipse cx="18" cy="15" rx="3" ry="2.5"/><path id="muteLine" d="M2 2L22 22"/></svg><span>背景音乐</span></button><div id="coords"></div><i class="sep"></i>
+  <div id="musicDock"><button id="quickPlay"></button><button id="bgm" aria-label="背景音乐播放器" title="背景音乐播放器" aria-controls="soundPanel" aria-expanded="false"></button></div><div id="coords"></div><i class="sep"></i>
   <button data-a="help"><i data-i="Keyboard"></i>快捷键</button>
-</footer>
+</footer><section id="soundPanel" aria-label="音乐播放器" hidden></section>
 <dialog id="modal"></dialog>
 <input type="file" id="open" hidden accept="application/json,.json,.metro,.png,.jpeg,.jpg,.webp">
 <script src="icons.js"></script><script src="model.js"></script><script src="studio.js"></script><script src="geo.js"></script><script src="layout.js"></script><script src="guilin.js"></script><script src="cloud.js"></script><script src="app.js"></script>
-</body></html>
+<script src="player.js"></script></body></html>
