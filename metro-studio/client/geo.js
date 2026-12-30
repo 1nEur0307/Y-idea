@@ -261,7 +261,7 @@ function avoidGeoLabels(str,dim){
  const w=box.width,h=box.height;
  let placed=false;
  const choices=[[0,0]];
- for(let n=1;n<=(rank===0?12:rank===1?2:1);n++){
+ for(let n=1;n<=(rank===0?5:rank<=2?2:1);n++){
  const j=(h+6)*n;
  choices.push([0,-j],[0,j],[w*.56,-j],[-w*.56,j],[-w*.56,-j],[w*.56,j])
  }
@@ -288,6 +288,7 @@ function sizeControls(){
  if(panel.hidden)return;
  const range=(k,t,min,max,step,def)=>'<label>'+t+'<input type="range" min="'+min+'" max="'+max+'" step="'+step+'" value="'+(v[k]??def)+'" data-key="'+k+'"><output>'+(v[k]??def)+'</output></label>';
  panel.innerHTML='<div class="row"><b>地理图尺寸 · px</b><div class="space"></div><button id="defaultSize" class="link">恢复默认</button>'+ib('size','X','关闭')+'</div>'+
+ '<label>仅主要站名<div class="space"></div><input type="checkbox" id="important53" class="toggle" '+(D.major53?'checked':'')+'></label>'+
  range('font','站名字号',11,24,1,13)+range('radius','站点半径',2,14,.5,4)+range('line','线路粗细',1,20,.5,5)+
  '<label>随地图缩放<div class="space"></div><input type="checkbox" class="toggle" data-key="auto" '+(v.auto===false?'':'checked')+'></label>'+
  range('min','最小字号',11,16,1,11)+range('floor','最小半径',2,6,.5,2)+
@@ -295,7 +296,7 @@ function sizeControls(){
  panel.querySelector('select').value=v.tiles||'small';
  let prev=snapshot();
  panel.oninput=e=>{
-  const b=e.target,k=b.dataset.key;if(!k)return;
+  const b=e.target,k=b.dataset.key;if(b.id==='important53'){D.major53=b.checked;if(b.checked){D.only=false;D.smart=true}renderArt();return}if(!k)return;
   v[k]=b.type==='checkbox'?b.checked:b.tagName==='SELECT'?b.value:Number(b.value);
   if(b.type==='range')b.nextElementSibling.textContent=b.value;
   renderArt()

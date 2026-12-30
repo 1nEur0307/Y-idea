@@ -53,7 +53,7 @@ function loadDoc(raw){
  const stopId=s=>{if(!d.stations[key(s)])fail();return s};
  for(const l of obj.lines){
    const p=l.p.map(v=>v.s?{s:stopId(v.s)}:xy(v));
-   d.lines.push({id:id(l.id),phase:["build","plan","retired"].includes(l.phase)?l.phase:"open",p,other:l.other?.map(v=>v.s?{s:key(v.s)}:xy(v)),otherRadius:l.otherRadius==null?undefined:numeric(l.otherRadius,0,160),name:str(l.name),color:color(l.color),code:str(l.code,6),width:numeric(l.width,0.5,64),radius:numeric(l.radius,0,160),dash:str(l.dash),closed:!!l.closed&&p.length>2,locked:!!l.locked,hidden:!!l.hidden});
+   d.lines.push({id:id(l.id),railMode:['地铁','轻轨','市郊铁路','城际铁路','高速铁路','有轨电车','单轨','磁悬浮','其他'].includes(l.railMode)?l.railMode:'',phase:["build","plan","retired"].includes(l.phase)?l.phase:"open",p,other:l.other?.map(v=>v.s?{s:key(v.s)}:xy(v)),otherRadius:l.otherRadius==null?undefined:numeric(l.otherRadius,0,160),name:str(l.name),color:color(l.color),code:str(l.code,6),width:numeric(l.width,0.5,64),radius:numeric(l.radius,0,160),dash:str(l.dash),closed:!!l.closed&&p.length>2,locked:!!l.locked,hidden:!!l.hidden});
  }
  d.links=obj.links.map(v=>({a:stopId(v.a),b:stopId(v.b)}));
  d.texts=obj.texts.map(v=>({id:id(v.id),...xy(v),text:str(v.text,260),color:color(v.color),size:numeric(v.size,6,180),angle:numeric(v.angle,-180,180),bold:!!v.bold}));
@@ -67,7 +67,7 @@ function loadDoc(raw){
  for(const [i,l] of obj.lines.entries()){
  const t=l.parentTrack;if(t&&t.src!==l.id&&d.lines.some(m=>m.id===t.src))d.lines[i].parentTrack={src:t.src,a:t.a?stopId(t.a):null,b:t.b?stopId(t.b):null}
  }
- d.only=!!obj.only;d.pairs=(obj.pairs||[]).filter(v=>d.stations[v.a]&&d.stations[v.b]&&d.lines.some(l=>l.id===v.src)&&d.lines.some(l=>l.id===v.dest));d.smart=obj.smart!==false;d.geo=!!obj.geo;if(obj.layout){d.layout=obj.layout;d.layout=optionsFor(d)}
+ d.only=!!obj.only;d.pairs=(obj.pairs||[]).filter(v=>d.stations[v.a]&&d.stations[v.b]&&d.lines.some(l=>l.id===v.src)&&d.lines.some(l=>l.id===v.dest));d.major53=!!obj.major53;d.smart=d.major53||obj.smart!==false;d.geo=!!obj.geo;if(obj.layout){d.layout=obj.layout;d.layout=optionsFor(d)}
  const v=obj.sizing||{};d.sizing={auto:v.auto!==false,tiles:['small','normal','large'].includes(v.tiles)?v.tiles:'small'};
  for(const [k,min,max] of [['font',11,24],['min',11,16],['radius',2,14],['floor',2,6],['line',1,20]])if(Number.isFinite(v[k]))d.sizing[k]=clamp(v[k],min,max);
  const g=obj.map||{};

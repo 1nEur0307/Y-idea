@@ -134,6 +134,7 @@ function artwork(out=false){
  const attr=(...args)=>out?'':data(...args);
  if(visible('image')&&D.photo){let p=D.photo;back+='<image x="'+p.x+'" y="'+p.y+'" width="'+p.w+'" height="'+p.h+'" opacity="'+p.opacity/100+'" href="'+p.src+'" '+(D.layers.image.locked?'':attr('image','image'))+' />'}
  if(D.layout?.stream&&D.layout.stream!=='off')back+=streamArt();else if(!D.geo&&D.water&&visible('water'))back+=river;
+ const ends53=new Set();if(smart)for(const line of D.lines){if(line.closed||line.hidden)continue;const seq=line.p.filter(q=>q.s);if(seq.length){ends53.add(seq[0].s);ends53.add(seq.at(-1).s)}}
  const seen=new Map(),parallel=parallelPaths(),moved52=[];
  for(let l of [...D.lines].reverse()){
    if(l.hidden||!l.p.length)continue;
@@ -166,13 +167,14 @@ function artwork(out=false){
    const profile=!D.geo&&sty.profile,custom=isTransfer&&p.transfer&&p.transfer!=='auto';
    if(profile&&!custom&&!far)shape=cityMark(profile,isTransfer,r,cityRows(id,l,isTransfer),sty.numbers&&visible('labels')&&(!D.only||isTransfer));
    if(!far)symbols+='<g transform="translate('+p.x+' '+p.y+') scale('+dim.dot+')" '+attr('stop',id)+'>'+shape+(out?'':'<circle r="'+Math.max(D.geo?10/unit()/dim.dot:11,R)+'" fill="transparent"/>')+'</g>';
-   if(!far&&visible('labels')&&(!D.only||isTransfer||smart&&keyStation(p))){
+   const tier53=smart?(keyStation(p)?0:isTransfer?1:ends53.has(id)?2:3):3;
+   if(!far&&visible('labels')&&(!D.only||isTransfer)&&(!D.geo||!D.major53||tier53<3)){
     let num=p.num||String(l.p.filter(v=>v.s).findIndex(v=>v.s===id)+1).padStart(2,'0');
     const en=sty.english&&p.en,fs=p.font||sty.font;
     const hub=hub410(p);let ico=hub?'<g transform="translate('+(p.anchor==='end'?-fs*(p.name.length+(sty.numbers?3.1:1.5)):p.anchor==='middle'?-fs*(p.name.length/2+(sty.numbers?2.1:1.45)):-fs*1.4)+' '+(-fs*.58)+')" color="'+sty.color+'">'+hubMark410(hub,fs)+'</g>':'';
     const txt=(x,y,size,weight,v,col=p.ink||sty.color)=>'<text text-anchor="'+p.anchor+'" font-weight="'+weight+'" x="'+x+'" y="'+y+'" font-size="'+size+'" fill="'+col+'" stroke="'+sty.bg+'" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke fill">'+v+'</text>';
     if((p.leader==='on'||!D.geo&&p.guide49)&&!smart)walk+=leader45(p.x,p.y,p.x+p.dx*dim.offset,p.y+p.dy*dim.offset);
-    labels+='<g '+(p.leader==='on'?'data-leader="1" ':'')+(smart?'data-px="'+p.x+'" data-py="'+p.y+'" data-rank="'+(keyStation(p)?0:isTransfer?1:2)+'" ':'')+'transform="translate('+(p.x+p.dx*dim.offset)+' '+(p.y+p.dy*dim.offset)+') scale('+dim.label+') rotate('+p.angle+')" '+(D.layers.labels.locked?'':attr('label',id))+'>'+ico+txt(0,fs*.36,isTransfer?fs+.5:fs,isTransfer?700:500,(sty.numbers&&(custom||!['广州','东京'].includes(profile))?'<tspan font-size="'+fs*.78+'" fill="'+l.color+'" font-weight="700">'+esc(num)+' </tspan>':'')+esc(p.name))+(en?txt(0,fs*1.24,fs*.74,500,esc(en)):'')+'</g>'
+    labels+='<g '+(p.leader==='on'?'data-leader="1" ':'')+(smart?'data-px="'+p.x+'" data-py="'+p.y+'" data-rank="'+tier53+'" ':'')+'transform="translate('+(p.x+p.dx*dim.offset)+' '+(p.y+p.dy*dim.offset)+') scale('+dim.label+') rotate('+p.angle+')" '+(D.layers.labels.locked?'':attr('label',id))+'>'+ico+txt(0,fs*.36,isTransfer?fs+.5:fs,isTransfer?700:500,(sty.numbers&&(custom||!['广州','东京'].includes(profile))?'<tspan font-size="'+fs*.78+'" fill="'+l.color+'" font-weight="700">'+esc(num)+' </tspan>':'')+esc(p.name))+(en?txt(0,fs*1.24,fs*.74,500,esc(en)):'')+'</g>'
    }
  }
  if(smart)labels=avoidGeoLabels(labels,dim);if(visible('texts'))for(let t of D.texts)texts+='<text '+(D.layers.texts.locked?'':attr('text',t.id))+' transform="translate('+t.x+' '+t.y+') rotate('+t.angle+')" text-anchor="middle" dominant-baseline="central" fill="'+t.color+'" font-size="'+t.size+'" font-weight="'+(t.bold?700:400)+'">'+esc(t.text)+'</text>';
@@ -236,7 +238,7 @@ function layerRow(k,l,isLine){
 function layerPane(){
  return buttons(btn('box45','框选车站','Scan'))+group('线路图层 <span class="count">'+D.lines.length+'</span>',D.lines.map(l=>layerRow(l.id,l,true)).join('')+btn('inherit','线路几何继承','Copy','full'),btn('addLine','新增线路','Plus','link'))+
  group('地图元素',Object.keys(D.layers).filter(k=>k!=='water'||(D.water&&!D.geo)).filter(k=>k!=='texts'||D.texts.length).filter(k=>k!=='image'||D.photo).map(k=>layerRow(k,D.layers[k],false)).join(''),ib('image','ImagePlus','添加图片底图'))+
- group('绘图辅助',(D.geo?toggle('near46','Map','附近地名暂命名',D.near46!==false)+hint('新增站坐标将发给天地图或 Photon（© OpenStreetMap 贡献者）。'):'')+(D.geo?toggle('smart','Type','智能站名避让',D.smart!==false)+buttons(btn('whole','全线网视野','Scan')):'')+toggle('only','Type','仅显示换乘站名',D.only)+(!D.geo?buttons(btn('export','导出示意图','Download')):'')+toggle('grid','Grid3X3','显示网格',grid)+toggle('magnet','Magnet','智能吸附 · 站点与延长线',magnet)+toggle('snap','Magnet','网格吸附',D.geo?geoSnap:snap)+toggle('angles','angle','45° 走线',D.geo?geoAngles:angles),ib('style','Settings2','画布样式与网格设置'))
+ group('绘图辅助',(D.geo?toggle('near46','Map','附近地名暂命名',D.near46!==false)+hint('新增站坐标将发给天地图或 Photon（© OpenStreetMap 贡献者）。'):'')+(D.geo?toggle('smart','Type','智能站名避让',D.smart!==false)+toggle('major53','Type','仅主要站名',D.major53)+hint('优先显示机场、铁路站、换乘站和首末站。')+buttons(btn('whole','全线网视野','Scan')):'')+toggle('only','Type','仅显示换乘站名',D.only)+(!D.geo?buttons(btn('export','导出示意图','Download')):'')+toggle('grid','Grid3X3','显示网格',grid)+toggle('magnet','Magnet','智能吸附 · 站点与延长线',magnet)+toggle('snap','Magnet','网格吸附',D.geo?geoSnap:snap)+toggle('angles','angle','45° 走线',D.geo?geoAngles:angles),ib('style','Settings2','画布样式与网格设置'))
 }
 function sidebar(reset=false){
  const top=reset?0:pane.scrollTop;
@@ -298,7 +300,7 @@ function properties(){
  if(kind==='bend')more=group('转折点',xy(p)+buttons(btn('convert','改为车站','CircleDot'),del('删除拐点')));
  if(kind==='seg')more=group('选中区间',buttons(btn('insertStop','加车站','CirclePlus'),btn('insertBend','加转折点','Spline'))+hint('拖动区间可平移两端节点，双击可插入转折点。'));
  if(!l)return globalStyles();
- let lineProps=group('线路属性',pick('建设状态','phase',l.phase||'open',phases)+buttons(btn('merge45','合并线路'))+pair(field('线路名称','name',l.name),field('线路标识','code',l.code))+pair(field('线路颜色','color',l.color,'color'),pick('线型','dash',l.dash,{solid:'实线',dashed:'虚线'}))+'<div class="swatches">'+colors.map(c=>'<button data-a="paint" data-color="'+c+'" style="background:'+c+'" title="'+c+'" class="'+(l.color===c?'active':'')+'"></button>').join('')+'</div>'+pair(field('线宽','width',l.width,'number',0.5,64,.5),field('圆角半径','radius',l.radius,'number',0,160))+
+ let lineProps=group('线路属性',pair(pick('建设状态','phase',l.phase||'open',phases),pick('交通制式（选填）','railMode',l.railMode||'',Object.fromEntries(['','地铁','轻轨','市郊铁路','城际铁路','高速铁路','有轨电车','单轨','磁悬浮','其他'].map(x=>[x,x||'未指定']))))+buttons(btn('merge45','合并线路'))+pair(field('线路名称','name',l.name),field('线路标识','code',l.code))+pair(field('线路颜色','color',l.color,'color'),pick('线型','dash',l.dash,{solid:'实线',dashed:'虚线'}))+'<div class="swatches">'+colors.map(c=>'<button data-a="paint" data-color="'+c+'" style="background:'+c+'" title="'+c+'" class="'+(l.color===c?'active':'')+'"></button>').join('')+'</div>'+pair(field('线宽','width',l.width,'number',0.5,64,.5),field('圆角半径','radius',l.radius,'number',0,160))+
  (l.locked?buttons(btn('lock','解锁编辑','LockKeyholeOpen','','data-id="'+l.id+'"')):(l.closed?'':buttons(btn('extend','从末端续画','tracks'),...(l.p.length>1?[btn('fromStart','从起点续画')]:[]))))+
  buttons(...(l.p.length>=3?[btn('loop',l.closed?'打开环线':'闭合成环','RotateCcw')]:[]),btn('reverse','反转站序','ArrowLeftRight'))+
  btn('inherit','线路几何继承','Copy','full')+(l.parentTrack?btn('detach','解除同步 · '+esc(L(l.parentTrack.src)?.name||'原线'),'','full'):'')+hint('单击区间后，拖动方形控制点调整走向。按住 Alt 可暂时关闭吸附。')+buttons(btn('addLine','新增线路','Plus'),btn('deleteLine','删除线路','Trash2','danger')),styleBtn);
@@ -613,7 +615,7 @@ pane.addEventListener('pointerup',()=>{
 pane.addEventListener('pointercancel',()=>{grip=null;sidebar()});
 pane.addEventListener('change',e=>{
  const el=e.target,k=el.dataset.field,t=el.dataset.toggle;
- if(t==='near46'){change(()=>D.near46=el.checked);return}if(t==='magnet'){magnet=el.checked;return}if(t==='smart'){change(()=>{D.smart=el.checked;if(D.smart)D.only=false});return}if(t==='only'){change(()=>D.only=el.checked);return}if(t){
+ if(t==='near46'){change(()=>D.near46=el.checked);return}if(t==='magnet'){magnet=el.checked;return}if(t==='major53'){change(()=>{D.major53=el.checked;if(el.checked){D.smart=true;D.only=false}});return}if(t==='smart'){change(()=>{D.smart=el.checked;if(D.smart)D.only=false;else D.major53=false});return}if(t==='only'){change(()=>{D.only=el.checked;if(D.only)D.major53=false});return}if(t){
   if(['grid','snap','angles'].includes(t)){if(t==='grid')grid=el.checked;if(t==='snap'){if(D.geo)geoSnap=el.checked;else snap=el.checked}if(t==='angles'){if(D.geo)geoAngles=el.checked;else angles=el.checked}camera();return}
   if(t==='bold'&&!canEdit()){sidebar();return}
   change(()=>{if(t==='bold')object().bold=el.checked;else D.style[t]=el.checked});return
