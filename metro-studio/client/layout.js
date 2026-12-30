@@ -3,12 +3,12 @@ function optionsFor(d){
  const a=d.layout||{},l=d.lines.find(m=>m.id===a.line)||d.lines.find(m=>m.id===active&&m.p.some(v=>v.s))||d.lines[0];
  const ids=l?.p.filter(v=>v.s).map(v=>v.s)||[];
  return {weight:Number.isFinite(a.weight)?clamp(a.weight,.3,2.5):1,side:['top','left','right'].includes(a.side)?a.side:'bottom',stream:['li','generic'].includes(a.stream)?a.stream:'off',
- sx:clamp(+a.sx||100,60,160),sy:clamp(+a.sy||100,60,160),rules:Array.isArray(a.rules)?a.rules.filter(r=>r&&d.lines.some(m=>m.id===r.line)&&d.stations[r.start]&&d.stations[r.end]&&['vertical','horizontal','auto'].includes(r.direction)).map(({line,start,end,direction})=>({line,start,end,direction})):[],
+ sx:clamp(+a.sx||100,45,160),sy:clamp(+a.sy||100,45,160),rules:Array.isArray(a.rules)?a.rules.filter(r=>r&&d.lines.some(m=>m.id===r.line)&&d.stations[r.start]&&d.stations[r.end]&&['vertical','horizontal','auto'].includes(r.direction)).map(({line,start,end,direction,enabled})=>({line,start,end,direction,enabled:enabled!==false})):[],
  density:['compact','normal','loose'].includes(a.density)?a.density:'normal',
  axis:['soft','strict'].includes(a.axis)?a.axis:'none',
  direction:['vertical','horizontal'].includes(a.direction)?a.direction:'auto',
  line:l?.id||'',start:ids.includes(a.start)?a.start:ids[0],end:ids.includes(a.end)?a.end:ids.at(-1),
- gap:Number.isFinite(a.gap)?clamp(a.gap,0,9):1.5,legend:a.legend!==false,base:a.base==='current'?'current':'auto'}
+ gap:Number.isFinite(a.gap)?clamp(a.gap,0,9):1.5,legend:a.legend!==false,base:['current','geo'].includes(a.base)?a.base:'auto'}
 }
 function shiftAxis(opt){
  if(opt.axis==='none')return;
@@ -198,17 +198,17 @@ function tidy(){
  if(D.geo)return;
  if(!has())return show('请先绘制线路');
  const original=snapshot(),viewState={center,zoom,base,fitUnit,sel,tool,drawing,first,preview};
- const opt=optionsFor(D);
+ const opt=optionsFor(D);const ruleKey=r=>[r.line,r.direction,...[r.start,r.end].sort()].join('|');opt.rules=Array.from(new Map(opt.rules.map(r=>[ruleKey(r),r])).values());
  // Existing artwork is the safest starting point for a new preview.
- opt.base=Object.values(D.stations).some(p=>p.alt)?'auto':'current';opt.axis='none';opt.density='normal';
+ opt.base='current';opt.axis='none';opt.density='normal';
  let done=false;
  sel=drawing=first=preview=null;tool='select';
  const radio=(k,title,items)=>'<fieldset><legend>'+title+'</legend><div class="choices">'+Object.entries(items).map(([v,s])=>'<label><input type="radio" name="'+k+'" value="'+v+'" '+(opt[k]===v?'checked':'')+'><span>'+s+'</span></label>').join('')+'</div></fieldset>';
  const select=(k,label)=>'<label class="field">'+label+'<select name="'+k+'"></select></label>';
- dialog('示意图排版','<div id="arrange">'+radio('base','排版起点',{current:'沿用当前排版',auto:'按地理走向整理'})+
+ dialog('示意图排版','<div id="arrange">'+radio('base','排版方式',{current:'保持当前',auto:'自动整理',geo:'沿地理走向'})+'<p class="hint" id="mode48"></p>'+
  radio('density','站距与留白',{compact:'紧凑',normal:'标准',loose:'宽松'})+
- radio('axis','区间走向',{none:'不指定',soft:'轻度拉直',strict:'完全拉直'})+
- '<div id="axisFields">'+pair(select('line','线路'),select('direction','方向'))+pair(select('start','起点'),select('end','终点'))+'<button type="button" id="pin" class="outline full">＋ 固定这段走向</button></div><div id="rules"></div><hr>'+['sx','sy'].map((k,i)=>'<label>'+['水平站距','垂直站距'][i]+' <output id="o'+k+'"></output><input type="range" name="'+k+'" min="60" max="160" step="5" value="'+opt[k]+'"></label>').join('')+
+ '<label class="lock48"><input type="checkbox" name="lock48">手动锁定区间</label><div id="strength48">'+radio('axis','拉直程度',{soft:'轻度拉直',strict:'完全拉直'})+'</div>'+
+ '<div id="axisFields">'+pair(select('line','线路'),select('direction','方向'))+pair(select('start','起点'),select('end','终点'))+'<button type="button" id="pin" class="outline full">＋ 固定这段走向</button></div><label id="all48" class="lock48"><input id="bulk48" type="checkbox">启用全部已存区间</label><div id="rules"></div><hr>'+['sx','sy'].map((k,i)=>'<label>'+['水平站距','垂直站距'][i]+' <output id="o'+k+'"></output><input type="range" name="'+k+'" min="45" max="160" step="5" value="'+opt[k]+'"></label>').join('')+
  '<label class="row">示意图线宽<span class="space"></span><output id="weightVal"></output></label><input type="range" min=".3" max="2.5" step=".05" name="weight" value="'+opt.weight+'"><label class="row">共线净间距<span class="space"></span><output id="gapValue"></output></label><input type="range" min="0" max="9" step=".5" name="gap" value="'+opt.gap+'">'+
  '<label class="row">显示线路图例<span class="space"></span><input name="legend" type="checkbox" class="toggle" '+(opt.legend?'checked':'')+'></label>'+
  pair(select('side','图例位置'),select('stream','主要河流'))+'<p id="layoutHint" class="hint"></p></div>'+foot('应用排版'));
@@ -225,20 +225,28 @@ function tidy(){
  stations(false);
  list('side',[['bottom','下栏'],['top','上栏'],['left','左栏'],['right','右栏']]);
  list('stream',[['off','关闭'],['li','漓江'],['generic','示意水系']]);
- $('#pin').onclick=()=>{opt.rules.push({line:opt.line,start:opt.start,end:opt.end,direction:opt.direction});opt.axis='none';panel.querySelector('[value=none]').checked=true;update()};
+ $('#pin').onclick=()=>{opt.rules=opt.rules.filter(r=>ruleKey(r)!==ruleKey(opt));opt.rules.unshift({line:opt.line,start:opt.start,end:opt.end,direction:opt.direction});opt.axis='none';input('lock48').checked=false;update()};
  
- function update(){
-  $('#axisFields').hidden=opt.axis==='none';
+ function update(){const bulk=$('#bulk48');$('#all48').hidden=!opt.rules.length;bulk.checked=opt.rules.every(r=>r.enabled!==false);bulk.indeterminate=!bulk.checked&&opt.rules.some(r=>r.enabled!==false);bulk.onchange=()=>{for(const r of opt.rules)r.enabled=bulk.checked;update()};
+  $('#mode48').textContent={current:'保留现有站位，可单独修改图例和样式。',auto:'按站序均衡间距，压缩过长区间，保留线路主方向。',geo:'优先贴合原始方位，允许站距有所变化。'}[opt.base];
+  $('#strength48').hidden=$('#axisFields').hidden=opt.axis==='none';
+  $('#pin').hidden=opt.axis!=='strict';
   $('#weightVal').textContent=Math.round(opt.weight*100)+'%';$('#gapValue').textContent=opt.gap+' px';
   const invalid=opt.axis!=='none'&&(!opt.start||!opt.end||opt.start===opt.end);
   $('#pin').disabled=invalid||opt.axis!=='strict';
- $('#rules').replaceChildren(...opt.rules.map((r,i)=>{const b=document.createElement('button');b.className='link full';b.textContent=(r.direction==='vertical'?'竖':r.direction==='horizontal'?'横':'自动')+' · '+S(r.start).name+' — '+S(r.end).name+' ×';b.onclick=()=>{opt.rules.splice(i,1);update()};return b}));
+ $('#rules').replaceChildren(...opt.rules.map((r,i)=>{
+  const row=document.createElement('div'),label=document.createElement('label'),check=document.createElement('input'),remove=document.createElement('button');
+  row.className='rule48';label.className='lock48';check.type='checkbox';check.checked=r.enabled!==false;
+  check.onchange=()=>{r.enabled=check.checked;update()};
+  label.append(check,(r.direction==='vertical'?'竖':r.direction==='horizontal'?'横':'自动')+' · '+S(r.start).name+' — '+S(r.end).name);
+  remove.textContent='×';remove.title='删除区间';remove.onclick=()=>{opt.rules.splice(i,1);update()};row.append(label,remove);return row
+ }));
  for(const k of ['sx','sy'])$('#o'+k).textContent=opt[k]+'%';
  $('#accept').disabled=invalid;
   $('#layoutHint').textContent=invalid?'请选择同一线路上的两个不同车站。':opt.axis==='none'?'实时预览 · 取消可恢复原排版。':'仅拉直选中区间，环线按站序处理。';
   if(invalid)return;
-  D=clone(original.D);D.layout={...opt,rules:opt.axis==='strict'?[...opt.rules,{line:opt.line,start:opt.start,end:opt.end,direction:opt.direction}]:opt.rules};
-  if(opt.base==='auto'||opt.axis!=='none'||opt.density!=='normal'&&opt.rules.length||JSON.stringify(opt.rules)!==JSON.stringify(original.D.layout?.rules||[])||opt.sx!==(original.D.layout?.sx||100)||opt.sy!==(original.D.layout?.sy||100))arrangeNetwork({...opt,previous:{x:original.D.layout?.sx,y:original.D.layout?.sy}});
+  D=clone(original.D);D.layout={...opt,rules:opt.axis==='strict'?[...opt.rules.filter(r=>ruleKey(r)!==ruleKey(opt)),{line:opt.line,start:opt.start,end:opt.end,direction:opt.direction}]:opt.rules};
+  if(opt.base!=='current'||opt.axis!=='none'||opt.density!=='normal'&&opt.rules.length||JSON.stringify(opt.rules)!==JSON.stringify(original.D.layout?.rules||[])||opt.sx!==(original.D.layout?.sx||100)||opt.sy!==(original.D.layout?.sy||100))arrangeNetwork({...opt,previous:{x:original.D.layout?.sx,y:original.D.layout?.sy}});
   else if(opt.density!=='normal'){
    const ratio=opt.density==='compact'?.78:1.24;
    for(const p of new Set(allPoints())){p.x=round(p.x*ratio);p.y=round(p.y*ratio)}
@@ -247,6 +255,8 @@ function tidy(){
  }
  panel.oninput=e=>{
  const b=e.target,k=b.name;
+ if(!k)return;
+ if(k==='lock48'){opt.axis=b.checked?'strict':'none';panel.querySelector('[value=strict]').checked=b.checked;update();return}
  opt[k]=b.type==='checkbox'?b.checked:['gap','sx','sy','weight'].includes(k)?Number(b.value):b.value;
  if(k==='line')stations(true);
  update()
@@ -263,7 +273,7 @@ function tidy(){
 // Refit only unpinned intermediate stations after junctions move.
 function refitRuns(opt,selected=null){
  const bends=new Map(),pins=new Set(),all=Object.values(D.stations);
- for(const r of [...(opt.rules||[]),...(opt.axis==='strict'?[opt]:[])]){
+ for(const r of [...(opt.rules||[]).filter(r=>r.enabled!==false),...(opt.axis==='strict'?[opt]:[])]){
   const ids=L(r.line)?.p.filter(p=>p.s).map(p=>p.s)||[],a=ids.indexOf(r.start),b=ids.indexOf(r.end);
   if(a>=0&&b>=0)ids.slice(Math.min(a,b),Math.max(a,b)+1).forEach(id=>pins.add(id))
  }
@@ -380,6 +390,7 @@ function preserveBearings(N,edges,tracks,opt,bends){
   if(!A)a[k]-=amount*(B?1:.5);
   if(!B)b[k]+=amount*(A?1:.5)
  }
+ const balanced=opt.base==='auto';
  const scale=(opt.density==='compact'?.82:opt.density==='loose'?1.22:1);
  const minGap=43*scale*Math.min(1,opt.sx/100,opt.sy/100);
  for(let pass=0;pass<180;pass++){
@@ -390,10 +401,11 @@ function preserveBearings(N,edges,tracks,opt,bends){
    if(d<minGap){const f=(minGap-d)/(d||1);move(a,b,'x',d?x*f:minGap);move(a,b,'y',y*f)}
   }
   for(const {a,b,u,v,sign,side,ratio,count} of constraints){
-   const main=(b[u]-a[u])*sign,cross=b[v]-a[v],k=count===1,step=scale*(u==='y'?opt.sy*.68:opt.sx*.83);
+   const main=(b[u]-a[u])*sign,cross=b[v]-a[v],k=count===1,step=scale*(u==='y'?opt.sy*(balanced?.62:.68):opt.sx*(balanced?.76:.83));
    const lower=k?step*.73:step*Math.sqrt(count)*.64;
    let along=Math.max(lower,main);
-   if(k&&pass<62)along+=(step-along)*.09;
+   if(k&&pass<62)along+=(step-along)*(balanced?.24:.09);
+   if(k&&pass<162){const max=step*(balanced?1.46:2.05);if(along>max)along+=(max-along)*.55}
    let lateral=clamp(cross,side<0?-along:0,side>0?along:0);
    if(pass>=62){
     if(k){

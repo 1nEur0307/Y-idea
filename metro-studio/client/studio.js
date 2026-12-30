@@ -231,14 +231,14 @@ function layerRow(k,l,isLine){
  return '<div data-layer="'+k+'" tabindex="0" role="button" class="row layer '+(isLine?'':'other ')+(selected?'selected ':'')+(l.hidden?'off':'')+'" title="'+esc(name)+' · 点击查看属性">'+sym+'<span class="title">'+esc(name)+'</span>'+(isLine?'<small>'+l.p.filter(p=>p.s).length+' 站</small>':'')+ib('visible',l.hidden?'EyeOff':'Eye',l.hidden?'显示':'隐藏','data-id="'+k+'"')+ib('lock',l.locked?'LockKeyhole':'LockKeyholeOpen',l.locked?'解锁':'锁定','data-id="'+k+'"',l.locked?'locked':'lock')+'</div>'
 }
 function layerPane(){
- return buttons(btn('box45','框选车站','Scan'),btn('stats45','线网统计','tracks'))+group('线路图层 <span class="count">'+D.lines.length+'</span>',D.lines.map(l=>layerRow(l.id,l,true)).join('')+btn('inherit','线路几何继承','Copy','full'),btn('addLine','新增线路','Plus','link'))+
+ return buttons(btn('box45','框选车站','Scan'))+group('线路图层 <span class="count">'+D.lines.length+'</span>',D.lines.map(l=>layerRow(l.id,l,true)).join('')+btn('inherit','线路几何继承','Copy','full'),btn('addLine','新增线路','Plus','link'))+
  group('地图元素',Object.keys(D.layers).filter(k=>k!=='water'||(D.water&&!D.geo)).filter(k=>k!=='texts'||D.texts.length).filter(k=>k!=='image'||D.photo).map(k=>layerRow(k,D.layers[k],false)).join(''),ib('image','ImagePlus','添加图片底图'))+
- group('绘图辅助',(D.geo?toggle('near46','Map','附近地名暂命名',D.near46!==false)+hint('新增站坐标将发给天地图或 Photon（© OpenStreetMap 贡献者）。'):buttons(btn('themes46','示意图主题','Palette')))+(D.geo?toggle('smart','Type','智能站名避让',D.smart!==false)+buttons(btn('whole','全线网视野','Scan')):'')+toggle('only','Type','仅显示换乘站名',D.only)+(!D.geo?buttons(btn('tidy','自动整理与图例','Waypoints'),btn('export','导出示意图','Download')):'')+toggle('grid','Grid3X3','显示网格',grid)+toggle('magnet','Magnet','智能吸附 · 站点与延长线',magnet)+toggle('snap','Magnet','网格吸附',D.geo?geoSnap:snap)+toggle('angles','angle','45° 走线',D.geo?geoAngles:angles),ib('style','Settings2','画布样式与网格设置'))
+ group('绘图辅助',(D.geo?toggle('near46','Map','附近地名暂命名',D.near46!==false)+hint('新增站坐标将发给天地图或 Photon（© OpenStreetMap 贡献者）。'):'')+(D.geo?toggle('smart','Type','智能站名避让',D.smart!==false)+buttons(btn('whole','全线网视野','Scan')):'')+toggle('only','Type','仅显示换乘站名',D.only)+(!D.geo?buttons(btn('export','导出示意图','Download')):'')+toggle('grid','Grid3X3','显示网格',grid)+toggle('magnet','Magnet','智能吸附 · 站点与延长线',magnet)+toggle('snap','Magnet','网格吸附',D.geo?geoSnap:snap)+toggle('angles','angle','45° 走线',D.geo?geoAngles:angles),ib('style','Settings2','画布样式与网格设置'))
 }
 function sidebar(reset=false){
  const top=reset?0:pane.scrollTop;
  $$('nav [data-a]').forEach(b=>b.classList.toggle('active',b.dataset.a===tab));
- pane.innerHTML=tab==='layers'?layerPane():properties();
+ pane.innerHTML=(D.geo?'':'<div class="top48">'+btn('tidy','自动整理与图例','Waypoints','primary full')+btn('themes46','示意图风格','Palette','outline full')+'</div>')+(tab==='layers'?layerPane():properties());
  pane.scrollTop=top;
 }
 function size(){W=view.clientWidth;H=view.clientHeight;if(fitUnit)fit();else camera()}
@@ -295,7 +295,7 @@ function properties(){
  if(kind==='bend')more=group('转折点',xy(p)+buttons(btn('convert','改为车站','CircleDot'),del('删除拐点')));
  if(kind==='seg')more=group('选中区间',buttons(btn('insertStop','加车站','CirclePlus'),btn('insertBend','加转折点','Spline'))+hint('拖动区间可平移两端节点，双击可插入转折点。'));
  if(!l)return globalStyles();
- let lineProps=group('线路属性',pick('建设状态','phase',l.phase||'open',phases)+buttons(btn('merge45','合并线路'),btn('stats45','线网统计'))+pair(field('线路名称','name',l.name),field('线路标识','code',l.code))+pair(field('线路颜色','color',l.color,'color'),pick('线型','dash',l.dash,{solid:'实线',dashed:'虚线'}))+'<div class="swatches">'+colors.map(c=>'<button data-a="paint" data-color="'+c+'" style="background:'+c+'" title="'+c+'" class="'+(l.color===c?'active':'')+'"></button>').join('')+'</div>'+pair(field('线宽','width',l.width,'number',0.5,64,.5),field('圆角半径','radius',l.radius,'number',0,160))+
+ let lineProps=group('线路属性',pick('建设状态','phase',l.phase||'open',phases)+buttons(btn('merge45','合并线路'))+pair(field('线路名称','name',l.name),field('线路标识','code',l.code))+pair(field('线路颜色','color',l.color,'color'),pick('线型','dash',l.dash,{solid:'实线',dashed:'虚线'}))+'<div class="swatches">'+colors.map(c=>'<button data-a="paint" data-color="'+c+'" style="background:'+c+'" title="'+c+'" class="'+(l.color===c?'active':'')+'"></button>').join('')+'</div>'+pair(field('线宽','width',l.width,'number',0.5,64,.5),field('圆角半径','radius',l.radius,'number',0,160))+
  (l.locked?buttons(btn('lock','解锁编辑','LockKeyholeOpen','','data-id="'+l.id+'"')):(l.closed?'':buttons(btn('extend','从末端续画','tracks'),...(l.p.length>1?[btn('fromStart','从起点续画')]:[]))))+
  buttons(...(l.p.length>=3?[btn('loop',l.closed?'打开环线':'闭合成环','RotateCcw')]:[]),btn('reverse','反转站序','ArrowLeftRight'))+
  btn('inherit','线路几何继承','Copy','full')+(l.parentTrack?btn('detach','解除同步 · '+esc(L(l.parentTrack.src)?.name||'原线'),'','full'):'')+hint('单击区间后，拖动方形控制点调整走向。按住 Alt 可暂时关闭吸附。')+buttons(btn('addLine','新增线路','Plus'),btn('deleteLine','删除线路','Trash2','danger')),styleBtn);

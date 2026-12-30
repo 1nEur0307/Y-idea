@@ -228,6 +228,7 @@ function share(){
 }
 
 function arrangeNetwork(opt){
+ opt={...opt,rules:opt.rules.filter(r=>r.enabled!==false)};
  const nodes=Object.values(D.stations),n=nodes.length,edges=[],tracks=[],seen=new Set();
  const N=nodes.map((p,i)=>({p,i,gx:(p.alt||p).x,gy:(p.alt||p).y,x:(p.alt||p).x,y:(p.alt||p).y})),by=new Map(N.map(v=>[v.p,v]));
  for(const l of D.lines){
@@ -235,7 +236,7 @@ function arrangeNetwork(opt){
  let ps=l.p.filter(v=>v.s).map(v=>by.get(pt(v)));tracks.push(ps);
  ps.forEach((a,i)=>{if(i===ps.length-1&&!l.closed)return;let b=ps[(i+1)%ps.length],k=[a.i,b.i].sort().join();if(a===b||seen.has(k))return;seen.add(k);edges.push([a,b])})
  }
- if(opt.base==="auto"){for(const axis of ['x','y']){
+ if(opt.base!=="current"){for(const axis of ['x','y']){
  const sorted=[...N].sort((a,b)=>a[axis]-b[axis]);
  const size=Math.sqrt(n)*1.7;
  const values=sorted.map(v=>v[axis]);
@@ -381,7 +382,7 @@ function arrangeNetwork(opt){
  const x=(left.p.x+right.p.x)/2,y=(left.p.y+right.p.y)/2;
  Object.assign(left.p,{x:x-37,y});Object.assign(right.p,{x:x+37,y})
  }
- }pack(opt);constrain(opt);const fixedBends=refitRuns(opt);if(opt.base==="auto")preserveBearings(N,edges,tracks,opt,fixedBends);const segments=[],cache=new Map();
+ }pack(opt);constrain(opt);const fixedBends=refitRuns(opt);if(opt.base!=="current")preserveBearings(N,edges,tracks,opt,fixedBends);const segments=[],cache=new Map();
  for(const l of D.lines){
  const ps=l.p.filter(v=>v.s);if(ps.length<2)continue;l.p=[];l.radius=14;
  ps.forEach((v,i)=>{
@@ -427,7 +428,7 @@ function arrangeNetwork(opt){
  }
  sel=null;
 }
-const releases=[["2026-12-30","4.7","自动整理保留地理主方向，优化城乡站名推荐，新增个人收藏夹和作者作品编辑。"],["2026-12-30","4.6","新增创作首页、七套示意图主题、印刷与透明导出、附近地名暂命名、收藏关注、精选和授权二创。"],["2026-12-30","4.5","新增智能吸附、框选批量编辑、站名引导线、按站拆分、端点合并、支线、建设状态和地理里程统计。"],["2026-12-30","4.4","新增迷你播放器、音量记忆和月份时段歌单视图，更新作品广场入口。"],["2026-12-30","4.3","新增背景音乐《☾》· 沙皮，点击底栏音符可关闭，自动记住偏好。"],["2026-12-30","4.2","修正起点续画站序，新增头像菜单、会员占位页和作品广场。"],["2026-12-30","4.1","头像入口与个人主页上线，支持更换头像、VIP 皇冠和云端工程管理。"],["2026-12-30","4.0","新增微信绑定、解绑与扫码登录支持。微信开放平台配置完成后启用，保留密码登录。"],["2026-12-30","3.9","天地图改为浏览器直连，支持站长登录免填。"],["2026-12-30","3.8","新增天地图站点服务，保留个人浏览器密钥选项。"],["2026-12-30","3.7","街道图优先加载中心区域，等高线分块显示并缓存。新增天地图矢量、影像和地形选项，需浏览器端密钥。"],["2026-12-29","3.6","等高线跟随地图实时平移，预加载视口周边地形。"],["2026-12-29","3.5","地理图支持校园级放大、70 米与 100 米预设及户外等高线底图。"],["2026-12-29","3.4","地理图与示意图独立保存拐点，切换视图保留原有站间走向。"],["2026-12-29","3.3","手机添加拐点时保持画布可见。新增整线与区间几何继承，可同步或独立复制。"],["2026-12-29","3.2","云端自动保存改为最后一次编辑后 60 秒，本机持续保存，Ctrl S 立即同步。"],["2026-12-29","3.1","新增云端自动保存、Ctrl S 快速保存与带时间的历史版本。普通工程保留最近三个版本，VIP 不限工程和版本数量。"],["2026-12-29","3.0","新增独立账号、登录注册和个人云端工程。每个账号最多保存 10 个工程。"],["2026-12-29","2.11","首次进入可选桂林、江州案例或空白画布，已有草稿自动恢复。"],
+const releases=[["2026-12-30","4.8","置顶示意图风格，左下角可查看统计，恢复独立自动整理，优化站距，置顶排版入口，支持逐段勾选锁定并补充两座城市的案例介绍。"],["2026-12-30","4.7","自动整理保留地理主方向，优化城乡站名推荐，新增个人收藏夹和作者作品编辑。"],["2026-12-30","4.6","新增创作首页、七套示意图主题、印刷与透明导出、附近地名暂命名、收藏关注、精选和授权二创。"],["2026-12-30","4.5","新增智能吸附、框选批量编辑、站名引导线、按站拆分、端点合并、支线、建设状态和地理里程统计。"],["2026-12-30","4.4","新增迷你播放器、音量记忆和月份时段歌单视图，更新作品广场入口。"],["2026-12-30","4.3","新增背景音乐《☾》· 沙皮，点击底栏音符可关闭，自动记住偏好。"],["2026-12-30","4.2","修正起点续画站序，新增头像菜单、会员占位页和作品广场。"],["2026-12-30","4.1","头像入口与个人主页上线，支持更换头像、VIP 皇冠和云端工程管理。"],["2026-12-30","4.0","新增微信绑定、解绑与扫码登录支持。微信开放平台配置完成后启用，保留密码登录。"],["2026-12-30","3.9","天地图改为浏览器直连，支持站长登录免填。"],["2026-12-30","3.8","新增天地图站点服务，保留个人浏览器密钥选项。"],["2026-12-30","3.7","街道图优先加载中心区域，等高线分块显示并缓存。新增天地图矢量、影像和地形选项，需浏览器端密钥。"],["2026-12-29","3.6","等高线跟随地图实时平移，预加载视口周边地形。"],["2026-12-29","3.5","地理图支持校园级放大、70 米与 100 米预设及户外等高线底图。"],["2026-12-29","3.4","地理图与示意图独立保存拐点，切换视图保留原有站间走向。"],["2026-12-29","3.3","手机添加拐点时保持画布可见。新增整线与区间几何继承，可同步或独立复制。"],["2026-12-29","3.2","云端自动保存改为最后一次编辑后 60 秒，本机持续保存，Ctrl S 立即同步。"],["2026-12-29","3.1","新增云端自动保存、Ctrl S 快速保存与带时间的历史版本。普通工程保留最近三个版本，VIP 不限工程和版本数量。"],["2026-12-29","3.0","新增独立账号、登录注册和个人云端工程。每个账号最多保存 10 个工程。"],["2026-12-29","2.11","首次进入可选桂林、江州案例或空白画布，已有草稿自动恢复。"],
  [
   "2026-12-29",
   "2.10",
@@ -497,16 +498,16 @@ $('#versions').onclick=()=>{
  dialog('轨绘 · '+version,'<p>作者：1nEur0<br><a href="mailto:18177322653@163.com">18177322653@163.com</a></p><details open><summary style="cursor:pointer">版本更新日志</summary>'+log+'</details>')
 };
 function examples(initial){
- const projects=[loadDoc(guilinExample),sample()];
+ const projects=[loadDoc(guilinExample),sample()];if(projects[0].layout)projects[0].layout.rules=projects[0].layout.rules.map(r=>({...r,enabled:false}));const descriptions=['以桂林真实地理位置为基础的个人构想。可对照漓江与城区，练习在地图和示意图之间切换。','虚构的滨江城市，中心区有多条线路交会。适合练习增设车站、编辑换乘和调整线路走向。'];
  function card(d,i){
  const pts=Object.values(d.stations),xs=pts.map(p=>p.x),ys=pts.map(p=>p.y);
  const x=Math.min(...xs),y=Math.min(...ys),w=Math.max(...xs)-x,h=Math.max(...ys)-y;
  const u=Math.max(w/260,h/142);
  const drawing=d.lines.map(l=>'<path d="'+pathFor(l.p.map(p=>p.s?d.stations[p.s]:p),12*u,l.closed)+'" stroke="'+l.color+'" fill="none" stroke-width="'+4*u+'" stroke-linecap="round" stroke-linejoin="round"/>').join('');
  const dots=Object.keys(d.stations).filter(k=>d.lines.filter(l=>l.p.some(p=>p.s===k)).length>1).map(k=>'<circle cx="'+d.stations[k].x+'" cy="'+d.stations[k].y+'" r="'+3.1*u+'" fill="white" stroke="#263b54" stroke-width="'+1.4*u+'"/>').join('');
- return '<button class="example" data-example="'+i+'"><svg viewBox="'+[x-u*12,y-u*12,w+24*u,h+24*u].join(' ')+'" aria-hidden="true">'+drawing+dots+'</svg><span><b>'+(i?'虚拟城市 · 江州':'真实城市 · 桂林')+'</b><small>'+d.lines.length+' 条线路 · '+pts.length+' 座车站</small></span></button>'
+ return '<button class="example" data-example="'+i+'"><svg viewBox="'+[x-u*12,y-u*12,w+24*u,h+24*u].join(' ')+'" aria-hidden="true">'+drawing+dots+'</svg><span><b>'+(i?'虚拟城市 · 江州':'真实城市 · 桂林')+'</b><small>'+d.lines.length+' 条线路 · '+pts.length+' 座车站</small><small class="intro48">'+descriptions[i]+'</small></span></button>'
  }
- dialog(initial?'从哪里开始？':'选择案例工程','<div class="examples">'+projects.map(card).join('')+'</div>'+hint('桂林案例基于真实城市地理位置，为个人设计的线网方案。')+btn('emptyExample','从空白画布开始','FilePlus2','outline full'));
+ dialog(initial?'从哪里开始？':'选择案例工程','<div class="examples">'+projects.map(card).join('')+'</div>'+btn('emptyExample','从空白画布开始','FilePlus2','outline full'));
  modal.classList.add('welcome');
  modal.addEventListener('close',()=>modal.classList.remove('welcome'),{once:true});
  function use(d){
