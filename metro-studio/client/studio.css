@@ -285,3 +285,8 @@ dialog:has(#board),dialog:has(#backWorks){width:min(760px,95vw);overflow-wrap:an
 .top48{display:grid;gap:7px}.top48 .outline{color:#2759be;background:#f5f8ff;border:1px solid #dbe6fd}.top48 .outline:hover{background:#e6efff}
 #stats{color:#405674;border-radius:7px;gap:14px}#stats:hover{color:#1659d6;background:#eef5ff}#stats:before{content:"线网统计";color:#195adf;font-weight:600}#stats:after{content:"›";color:#3161ab;font-size:17px}
 @media(max-width:900px){#stats{gap:5px;padding:0;font-size:11px}#stats:before{display:none}}@media(max-width:370px){#stats span:nth-child(3){display:none}}
+
+#tools #topStyle{background:#edf3ff;color:#195adf;font-weight:600;border:1px solid #d5e3ff}#tools #topStyle:hover{background:#dceaff}
+@media(max-width:1040px) and (min-width:851px){#tools button{padding:0 7px;gap:4px}}
+@media(max-width:850px){#tools{max-width:calc(100vw - 12px)}#tools button{padding-inline:clamp(3px,calc((100vw - 242px)/14),10px);white-space:nowrap}}
+@media(max-width:400px){#tools .sep{display:none}#tools button{padding-inline:clamp(3px,calc((100vw - 230px)/14),9px)}}

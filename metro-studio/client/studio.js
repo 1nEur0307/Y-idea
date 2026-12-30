@@ -14,6 +14,7 @@ $$('[data-i]').forEach(el=>el.outerHTML=icon(el.dataset.i));
 const art=$('#art'),paper=$('#paper'),over=$('#over'),view=$('#view'),pane=$('#pane'),modal=$('#modal');
 const toolList=[['select','MousePointer2','选择','V'],['line','tracks','线路','L'],['station','CircleDot','车站','S'],['transfer','join','换乘','T'],['text','Type','文字','A'],['hand','Hand','平移','H']];
 $('#tools').innerHTML=toolList.map(([k,i,n,s],j)=>(j===5?'<i class="sep"></i>':'')+'<button data-tool="'+k+'" title="'+n+' ('+s+')">'+icon(i,19,j===0?'cursor':'')+n+'</button>').join('');
+$('#tools').insertAdjacentHTML('beforeend','<button id="topStyle" data-a="themes46" title="示意图风格与地图样式">'+icon('Palette',19)+'风格</button>');
 const clone=v=>structuredClone(v);
 let D=sample(),active=D.lines[0].id,tab='layers',tool='select',sel=null;
 let center={x:540,y:325},zoom=1,base=1,fitUnit=true,W=0,H=0,grid=true,snap=true,angles=true;

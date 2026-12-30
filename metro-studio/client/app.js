@@ -617,10 +617,12 @@ const styles46=[
  ['暗夜',16,5,8,22,'ring','#101c32','#e0eaff',true,false]
 ];
 function themes46(){
- dialog('示意图主题',hint('更改全图样式及未锁定线路的线宽和圆角，保留站位、折点和自定义线色。可撤销。')+'<div class="themes46">'+styles46.map(([n,f,r,w,c,t,bg,color,num,en],i)=>'<button data-theme46="'+i+'" style="background:'+bg+';color:'+color+'"><svg width="100%" height="66" viewBox="0 0 160 66"><path d="M0 42H160" stroke="#177ae7" stroke-width="'+w+'"/><path d="M86 0V66" stroke="#f05a52" stroke-width="'+w+'"/><circle cx="30" cy="42" r="'+r+'" stroke="#177ae7" stroke-width="2" fill="white"/><circle cx="86" cy="42" r="'+(r+3)+'" fill="white" stroke="#172641" stroke-width="2"/><text x="6" y="18" font-size="'+f+'" fill="'+color+'">'+(num?'01 ':'')+'中央公园</text></svg>'+n+(en?' · 双语':'')+'</button>').join('')+'</div>');
+ closePanel();
+ dialog('示意图风格',(D.geo?'<button class="outline full" id="geoStyle">地图图层 · 字号、站点和线宽</button>'+hint('选择下方风格将切换到示意图。'):'')+hint('更改全图样式及未锁定线路的线宽和圆角，保留站位、折点和自定义线色。可撤销。')+'<div class="themes46">'+styles46.map(([n,f,r,w,c,t,bg,color,num,en],i)=>'<button data-theme46="'+i+'" style="background:'+bg+';color:'+color+'"><svg width="100%" height="66" viewBox="0 0 160 66"><path d="M0 42H160" stroke="#177ae7" stroke-width="'+w+'"/><path d="M86 0V66" stroke="#f05a52" stroke-width="'+w+'"/><circle cx="30" cy="42" r="'+r+'" stroke="#177ae7" stroke-width="2" fill="white"/><circle cx="86" cy="42" r="'+(r+3)+'" fill="white" stroke="#172641" stroke-width="2"/><text x="6" y="18" font-size="'+f+'" fill="'+color+'">'+(num?'01 ':'')+'中央公园</text></svg>'+n+(en?' · 双语':'')+'</button>').join('')+'</div>');
+ if($('#geoStyle'))$('#geoStyle').onclick=()=>{modal.close();sizeControls()};
  modal.querySelectorAll('[data-theme46]').forEach(b=>b.onclick=()=>{
  const [n,font,station,width,radius,transfer,bg,color,numbers,english]=styles46[b.dataset.theme46];
- modal.close();change(()=>{Object.assign(D.style,{font,station,transfer,bg,color,numbers,english});for(const l of D.lines)if(!l.locked)Object.assign(l,{width,radius})});show('已应用'+n+'主题')
+ modal.close();if(D.geo)swapMode(false);change(()=>{Object.assign(D.style,{font,station,transfer,bg,color,numbers,english});for(const l of D.lines)if(!l.locked)Object.assign(l,{width,radius})});show('已应用'+n+'主题')
  })
 }
 let names46=Promise.resolve();
