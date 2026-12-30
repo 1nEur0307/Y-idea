@@ -416,7 +416,7 @@ function arrangeNetwork(opt){
  labelStations49(segments);
  sel=null;
 }
-const releases=[["2026-12-31","5.4","逐站估时、制式限速、停站与换乘明细，多方案规划与动态等时圈。"],["2026-12-31","5.3","地理图可仅显示主要站名，线路支持选填交通制式，线网分析统一为五个直接切换的标签页。"],["2026-12-31","5.2.1","地理历史预览按缩放避让站名，优先交通枢纽、换乘站及首末站，支持双指缩放与主要站名筛选。"],["2026-12-31","5.2","环线双向分期、暂缓开站、快捷年月、标号避让、路径与拓扑分析、等时圈及历年图表。"],["2026-12-31","5.1","线网分析、覆盖范围和问题定位。时间轴支持终版叠图、清空历史和年月联动。"],["2026-12-31","5.0","建设时间轴上线，支持自动分期、区段编辑和动态运营预览。"],["2026-12-31","4.10","新增纽约、曼彻斯特、伦敦、巴黎、柏林风格，扩充底图和跨区域比例尺，自动标注铁路与机场。"],["2026-12-31","4.9.2","重绘五城换乘符号、站码和风格预览。"],["2026-12-30","4.9.1","修复顶部风格入口。"],["2026-12-30","4.9","优化示意图站名与站点对应关系、直线站距和自动引导线，排版面板可直接开关编号。"],["2026-12-30","4.8","置顶示意图风格，左下角可查看统计，恢复独立自动整理，优化站距，置顶排版入口，支持逐段勾选锁定并补充两座城市的案例介绍。"],["2026-12-30","4.7","自动整理保留地理主方向，优化城乡站名推荐，新增个人收藏夹和作者作品编辑。"],["2026-12-30","4.6","新增创作首页、七套示意图主题、印刷与透明导出、附近地名暂命名、收藏关注、精选和授权二创。"],["2026-12-30","4.5","新增智能吸附、框选批量编辑、站名引导线、按站拆分、端点合并、支线、建设状态和地理里程统计。"],["2026-12-30","4.4","新增迷你播放器、音量记忆和月份时段歌单视图，更新作品广场入口。"],["2026-12-30","4.3","新增背景音乐《☾》· 沙皮，点击底栏音符可关闭，自动记住偏好。"],["2026-12-30","4.2","修正起点续画站序，新增头像菜单、会员占位页和作品广场。"],["2026-12-30","4.1","头像入口与个人主页上线，支持更换头像、VIP 皇冠和云端工程管理。"],["2026-12-30","4.0","新增微信绑定、解绑与扫码登录支持。微信开放平台配置完成后启用，保留密码登录。"],["2026-12-30","3.9","天地图改为浏览器直连，支持站长登录免填。"],["2026-12-30","3.8","新增天地图站点服务，保留个人浏览器密钥选项。"],["2026-12-30","3.7","街道图优先加载中心区域，等高线分块显示并缓存。新增天地图矢量、影像和地形选项，需浏览器端密钥。"],["2026-12-29","3.6","等高线跟随地图实时平移，预加载视口周边地形。"],["2026-12-29","3.5","地理图支持校园级放大、70 米与 100 米预设及户外等高线底图。"],["2026-12-29","3.4","地理图与示意图独立保存拐点，切换视图保留原有站间走向。"],["2026-12-29","3.3","手机添加拐点时保持画布可见。新增整线与区间几何继承，可同步或独立复制。"],["2026-12-29","3.2","云端自动保存改为最后一次编辑后 60 秒，本机持续保存，Ctrl S 立即同步。"],["2026-12-29","3.1","新增云端自动保存、Ctrl S 快速保存与带时间的历史版本。普通工程保留最近三个版本，VIP 不限工程和版本数量。"],["2026-12-29","3.0","新增独立账号、登录注册和个人云端工程。每个账号最多保存 10 个工程。"],["2026-12-29","2.11","首次进入可选桂林、江州案例或空白画布，已有草稿自动恢复。"],
+const releases=[["2026-12-31","5.4.1","路径规划和等时圈支持输入站名联想，优先匹配站名开头。"],["2026-12-31","5.4","逐站估时、制式限速、停站与换乘明细，多方案规划与动态等时圈。"],["2026-12-31","5.3","地理图可仅显示主要站名，线路支持选填交通制式，线网分析统一为五个直接切换的标签页。"],["2026-12-31","5.2.1","地理历史预览按缩放避让站名，优先交通枢纽、换乘站及首末站，支持双指缩放与主要站名筛选。"],["2026-12-31","5.2","环线双向分期、暂缓开站、快捷年月、标号避让、路径与拓扑分析、等时圈及历年图表。"],["2026-12-31","5.1","线网分析、覆盖范围和问题定位。时间轴支持终版叠图、清空历史和年月联动。"],["2026-12-31","5.0","建设时间轴上线，支持自动分期、区段编辑和动态运营预览。"],["2026-12-31","4.10","新增纽约、曼彻斯特、伦敦、巴黎、柏林风格，扩充底图和跨区域比例尺，自动标注铁路与机场。"],["2026-12-31","4.9.2","重绘五城换乘符号、站码和风格预览。"],["2026-12-30","4.9.1","修复顶部风格入口。"],["2026-12-30","4.9","优化示意图站名与站点对应关系、直线站距和自动引导线，排版面板可直接开关编号。"],["2026-12-30","4.8","置顶示意图风格，左下角可查看统计，恢复独立自动整理，优化站距，置顶排版入口，支持逐段勾选锁定并补充两座城市的案例介绍。"],["2026-12-30","4.7","自动整理保留地理主方向，优化城乡站名推荐，新增个人收藏夹和作者作品编辑。"],["2026-12-30","4.6","新增创作首页、七套示意图主题、印刷与透明导出、附近地名暂命名、收藏关注、精选和授权二创。"],["2026-12-30","4.5","新增智能吸附、框选批量编辑、站名引导线、按站拆分、端点合并、支线、建设状态和地理里程统计。"],["2026-12-30","4.4","新增迷你播放器、音量记忆和月份时段歌单视图，更新作品广场入口。"],["2026-12-30","4.3","新增背景音乐《☾》· 沙皮，点击底栏音符可关闭，自动记住偏好。"],["2026-12-30","4.2","修正起点续画站序，新增头像菜单、会员占位页和作品广场。"],["2026-12-30","4.1","头像入口与个人主页上线，支持更换头像、VIP 皇冠和云端工程管理。"],["2026-12-30","4.0","新增微信绑定、解绑与扫码登录支持。微信开放平台配置完成后启用，保留密码登录。"],["2026-12-30","3.9","天地图改为浏览器直连，支持站长登录免填。"],["2026-12-30","3.8","新增天地图站点服务，保留个人浏览器密钥选项。"],["2026-12-30","3.7","街道图优先加载中心区域，等高线分块显示并缓存。新增天地图矢量、影像和地形选项，需浏览器端密钥。"],["2026-12-29","3.6","等高线跟随地图实时平移，预加载视口周边地形。"],["2026-12-29","3.5","地理图支持校园级放大、70 米与 100 米预设及户外等高线底图。"],["2026-12-29","3.4","地理图与示意图独立保存拐点，切换视图保留原有站间走向。"],["2026-12-29","3.3","手机添加拐点时保持画布可见。新增整线与区间几何继承，可同步或独立复制。"],["2026-12-29","3.2","云端自动保存改为最后一次编辑后 60 秒，本机持续保存，Ctrl S 立即同步。"],["2026-12-29","3.1","新增云端自动保存、Ctrl S 快速保存与带时间的历史版本。普通工程保留最近三个版本，VIP 不限工程和版本数量。"],["2026-12-29","3.0","新增独立账号、登录注册和个人云端工程。每个账号最多保存 10 个工程。"],["2026-12-29","2.11","首次进入可选桂林、江州案例或空白画布，已有草稿自动恢复。"],
  [
   "2026-12-29",
   "2.10",
@@ -1170,7 +1170,38 @@ function analysis52(initial='path'){
  if(!ids.includes(source))source=ids[0];if(!ids.includes(target))target=ids.at(-1);
  const opts=v=>ids.map(id=>'<option value="'+esc(id)+'" '+(v===id?'selected':'')+'>'+name(id)+'</option>').join('');
  holder.innerHTML='<div class="row52">从 <select id="src52">'+opts(source)+'</select><span '+(mode==='iso'?'hidden':'')+'> 到 <select id="dst52">'+opts(target)+'</select> <select id="sort52"><option value="best">综合推荐</option><option value="time">时间最短</option><option value="x">换乘最少</option><option value="km">距离最短</option></select></span></div><div class="row52">自动估时 · 每次换乘 <input id="cost52" type="number" min="0" max="60" value="'+penalty+'"> 分钟</div><div id="result52"></div>';
+ 
  $('#sort52').value=metric;
+ for(const key of ['src','dst']){
+ const sel=$('#'+key+'52'),title=key==='src'?'出发站':'到达站';
+ sel.hidden=true;sel.style.display='none';
+ const wrap=document.createElement('span');wrap.className='station541';sel.after(wrap);
+ wrap.innerHTML='<input role="combobox" aria-label="'+title+'" aria-expanded="false" aria-autocomplete="list" autocomplete="off" placeholder="输入站名" aria-controls="'+key+'List541"><button type="button" tabindex="-1" aria-label="展开'+title+'">⌄</button><span hidden role="listbox" id="'+key+'List541"></span>';
+ const input=wrap.firstChild,list=wrap.lastChild,arrow=wrap.children[1],label=id=>S(id).name;
+ let matches=[],index=0;
+ const close=()=>{list.hidden=true;input.value=label(sel.value);input.setAttribute('aria-expanded','false');input.removeAttribute('aria-activedescendant')};
+ function highlight(){Array.from(list.children).forEach((o,i)=>o.setAttribute('aria-selected',i===index?'true':'false'));if(matches.length){let o=list.children[index];input.setAttribute('aria-activedescendant',o.id);list.scrollTop=Math.max(0,o.offsetTop-list.offsetTop-68)}else input.removeAttribute('aria-activedescendant')}
+ function populate(query=''){
+ const q=query.trim().toLowerCase(),first=[],rest=[];
+ for(let id of ids){let pos=label(id).toLowerCase().indexOf(q);if(pos===0)first.push(id);else if(pos>0)rest.push(id)}
+ matches=first.concat(rest);index=0;
+ list.innerHTML=matches.map((id,i)=>'<span role="option" id="'+key+'Opt'+i+'" data-pos="'+i+'">'+name(id)+'<small>'+[...g.by.get(id)].map(l=>esc(D.lines.find(v=>v.id===l)?.name)).join(' · ')+'</small></span>').join('')||'<span>没有匹配的车站</span>';
+ list.hidden=false;input.setAttribute('aria-expanded','true');highlight()
+ }
+ function choose(i){if(!matches[i])return;sel.value=matches[i];close();calc();input.blur()}
+ input.onfocus=()=>{input.select();populate()};
+ input.onclick=()=>{if(input.value===label(sel.value)){input.select();populate()}};
+ input.oninput=()=>populate(input.value);
+ input.onkeydown=e=>{if(e.isComposing||e.keyCode===229)return;
+ if(!['Escape','ArrowDown','ArrowUp','Enter'].includes(e.key))return;
+ e.preventDefault();e.stopPropagation();if(e.key==='Escape'){close();input.blur();return}
+ if(list.hidden)return populate();if(e.key==='Enter')return choose(index);
+ index=clamp(index+(e.key==='ArrowDown'?1:-1),0,Math.max(0,matches.length-1));highlight()};
+ arrow.onmousedown=e=>e.preventDefault();arrow.onclick=()=>{if(!list.hidden){close();input.blur()}else{input.focus();input.select();populate()}};
+ list.onmousedown=e=>e.preventDefault();list.onclick=e=>{let row=e.target.closest('[data-pos]');if(row)choose(+row.dataset.pos)};
+ input.onblur=()=>setTimeout(()=>{if(document.activeElement!==input)close()},180);close()
+ }
+
  function calc(){
  source=$('#src52').value;target=$('#dst52').value;metric=$('#sort52').value;penalty=clamp(+$('#cost52').value,0,60);
  const output=$('#result52');

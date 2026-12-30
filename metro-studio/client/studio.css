@@ -316,3 +316,12 @@ dialog .tabs53,#a52 nav.tabs53{display:flex;flex-wrap:nowrap;gap:3px;padding:4px
 @media(max-width:610px){.tabs53 button{font-size:12px;white-space:normal;line-height:1.4}dialog:has(.tabs53){padding:12px}#a52 .row52 select{max-width:145px}#result52{padding:10px}}
 
 .plan54{background:white;border:1px solid #d7e4f2;border-radius:12px;padding:12px;margin:8px 0;overflow:auto}.plan54 summary{cursor:pointer}.plan54[open]{border-color:#78a5ef}.plan54 b{color:#165ec6}.plan54 table{font-size:13px}
+
+.station541{position:relative;display:inline-block;vertical-align:middle;margin:3px 0}
+#a52 .station541 input{width:170px;max-width:50vw;padding:9px 30px 9px 10px}
+.station541 button{position:absolute;right:1px;top:1px;height:34px;width:27px;padding:0;color:#466182;background:transparent}
+.station541 [role=listbox]:not([hidden]){display:block;position:absolute;top:100%;left:0;width:235px;max-width:65vw;max-height:min(38vh,270px);overflow:auto;overscroll-behavior:contain;background:white;border-radius:10px;box-shadow:0 5px 22px #17395d30;border:1px solid #d7e1ee;z-index:20}
+.station541 [role=listbox]>span{display:flex;align-items:center;justify-content:space-between;padding:9px 11px;gap:6px;cursor:pointer}
+#a52 .station541 small{margin:0;font-size:11px;color:#607696;text-align:right}
+.station541 [aria-selected=true],.station541 [role=option]:hover{background:#edf4ff;color:#155ac7}
+@media(max-width:650px){#a52 .row52>span:not(.station541){width:100%}}
