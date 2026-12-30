@@ -137,7 +137,7 @@ function artwork(out=false){
  for(let l of [...D.lines].reverse()){
    if(l.hidden||!l.p.length)continue;
    const ps=l.p.map(pt);l={...l,width:l.width*dim.line};
-   let dash=l.dash==='dashed'?'stroke-dasharray="'+l.width*2+' '+l.width*1.7+'"':'';
+   let dash=l.phase==='retired'?'opacity=".4" stroke-dasharray="'+l.width+' '+l.width+'"':l.phase==='plan'?'opacity=".7" stroke-dasharray="'+l.width*.4+' '+l.width*1.8+'"':l.phase==='build'?'stroke-dasharray="'+l.width*3+' '+l.width*1.6+'"':l.dash==='dashed'?'stroke-dasharray="'+l.width*2+' '+l.width*1.7+'"':'';
    strokes+='<path d="'+railPath(l,parallel)+'" fill="none" stroke="'+l.color+'" stroke-linejoin="round" stroke-linecap="round" stroke-width="'+l.width+'" '+dash+'/>';
    for(let i=0;i<ps.length;i++){
     const a=ps[i],b=ps[(i+1)%ps.length];
@@ -165,10 +165,11 @@ function artwork(out=false){
    if(!far)symbols+='<g transform="translate('+p.x+' '+p.y+') scale('+dim.dot+')" '+attr('stop',id)+'>'+shape+(out?'':'<circle r="'+Math.max(D.geo?10/unit()/dim.dot:11,R)+'" fill="transparent"/>')+'</g>';
    if(!far&&visible('labels')&&(!D.only||isTransfer||smart&&keyStation(p))){
     let num=p.num||String(l.p.filter(v=>v.s).findIndex(v=>v.s===id)+1).padStart(2,'0');
-    const en=sty.english&&p.en,fs=sty.font;
+    const en=sty.english&&p.en,fs=p.font||sty.font;
     let ico=p.icon?'<g transform="translate('+(p.anchor==='end'?-fs*(p.name.length+1.3):p.anchor==='middle'?-fs*(p.name.length/2+1.3):-fs*1.4)+' '+(-fs*.58)+')" color="'+sty.color+'">'+icon(p.icon==='rail'?'rail':'Plane',fs*1.08)+'</g>':'';
-    const txt=(x,y,size,weight,v,col=sty.color)=>'<text text-anchor="'+p.anchor+'" font-weight="'+weight+'" x="'+x+'" y="'+y+'" font-size="'+size+'" fill="'+col+'" stroke="'+sty.bg+'" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke fill">'+v+'</text>';
-    labels+='<g '+(smart?'data-px="'+p.x+'" data-py="'+p.y+'" data-rank="'+(keyStation(p)?0:isTransfer?1:2)+'" ':'')+'transform="translate('+(p.x+p.dx*dim.offset)+' '+(p.y+p.dy*dim.offset)+') scale('+dim.label+') rotate('+p.angle+')" '+(D.layers.labels.locked?'':attr('label',id))+'>'+ico+txt(0,fs*.36,isTransfer?fs+.5:fs,isTransfer?700:500,(sty.numbers?'<tspan font-size="'+fs*.78+'" fill="'+l.color+'" font-weight="700">'+esc(num)+' </tspan>':'')+esc(p.name))+(en?txt(0,fs*1.24,fs*.74,500,esc(en)):'')+'</g>'
+    const txt=(x,y,size,weight,v,col=p.ink||sty.color)=>'<text text-anchor="'+p.anchor+'" font-weight="'+weight+'" x="'+x+'" y="'+y+'" font-size="'+size+'" fill="'+col+'" stroke="'+sty.bg+'" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke fill">'+v+'</text>';
+    if(p.leader==='on'&&!smart)walk+=leader45(p.x,p.y,p.x+p.dx*dim.offset,p.y+p.dy*dim.offset);
+    labels+='<g '+(p.leader==='on'?'data-leader="1" ':'')+(smart?'data-px="'+p.x+'" data-py="'+p.y+'" data-rank="'+(keyStation(p)?0:isTransfer?1:2)+'" ':'')+'transform="translate('+(p.x+p.dx*dim.offset)+' '+(p.y+p.dy*dim.offset)+') scale('+dim.label+') rotate('+p.angle+')" '+(D.layers.labels.locked?'':attr('label',id))+'>'+ico+txt(0,fs*.36,isTransfer?fs+.5:fs,isTransfer?700:500,(sty.numbers?'<tspan font-size="'+fs*.78+'" fill="'+l.color+'" font-weight="700">'+esc(num)+' </tspan>':'')+esc(p.name))+(en?txt(0,fs*1.24,fs*.74,500,esc(en)):'')+'</g>'
    }
  }
  if(smart)labels=avoidGeoLabels(labels,dim);if(visible('texts'))for(let t of D.texts)texts+='<text '+(D.layers.texts.locked?'':attr('text',t.id))+' transform="translate('+t.x+' '+t.y+') rotate('+t.angle+')" text-anchor="middle" dominant-baseline="central" fill="'+t.color+'" font-size="'+t.size+'" font-weight="'+(t.bold?700:400)+'">'+esc(t.text)+'</text>';
@@ -178,6 +179,8 @@ function overlay(){
  let a='';const u=unit(),r=5/u,blue='#2463ed';
  function halo(p,radius=16){if(p)a+='<circle pointer-events="none" cx="'+p.x+'" cy="'+p.y+'" r="'+Math.max(radius*sizes().dot,12/u)+'" fill="#2664ff14" stroke="'+blue+'" stroke-width="'+1.8/u+'"/>'}
  const l=L();
+ if(sel?.kind==='batch')sel.ids.forEach(id=>halo(S(id)));
+ if(drag?.kind==='marquee'&&drag.to){let p=drag.p,b=drag.to;a+='<rect x="'+Math.min(p.x,b.x)+'" y="'+Math.min(p.y,b.y)+'" width="'+Math.abs(p.x-b.x)+'" height="'+Math.abs(p.y-b.y)+'" fill="#2463ed18" stroke="#2463ed" stroke-width="'+1/u+'"/>'}
  if(sel?.kind==='stop')halo(S(sel.id));
  if(first)halo(S(first));
  if(sel?.kind==='text'&&T(sel.id))halo(T(sel.id),T(sel.id).size);
@@ -215,6 +218,8 @@ function chrome(){
  if(tool==='transfer')h='<span>'+(first?'选择另一座车站或另一条线路':'先选择一座车站')+'</span>'+btn('finish','取消');
  if(tool==='text')h='<span>点击画布放置文字</span>'+btn('finish','取消');
  if(tool==='select'&&sel?.kind==='seg')h=btn('insertStop','加车站','CirclePlus')+btn('insertBend','加转折点','Spline')+btn('split','断开','Scissors');
+ if(tool==='marquee')h='<span>拖动框选车站</span>'+btn('finish','取消');
+ if(sel?.kind==='batch')h='<span>已选 '+sel.ids.length+' 站</span>'+btn('batch45','批量编辑','','primary')+btn('finish','完成');
  $('#context').hidden=!h;$('#context').innerHTML=h
 }
 function render(){renderArt();chrome();sidebar()}
@@ -222,13 +227,13 @@ function group(title,body,more=''){return '<section class="block"><div class="gr
 function toggle(k,i,n,on){return '<label class="row assist">'+(i?icon(i,17):'')+n+'<span class="space"></span><input type="checkbox" class="toggle" data-toggle="'+k+'" '+(on?'checked':'')+'></label>'}
 function layerRow(k,l,isLine){
  const sym=isLine?'<span class="grip" title="拖动排序" data-grip="'+k+'">'+icon('GripVertical',16)+'</span>'+chip(l):'<span class="sym">'+icon(layerNames[k][0],18)+'</span>';
- const name=isLine?l.name:layerNames[k][1],selected=isLine?active===k:sel?.kind===k;
+ const name=isLine?l.name+(l.phase&&l.phase!=='open'?' · '+phases[l.phase]:''):layerNames[k][1],selected=isLine?active===k:sel?.kind===k;
  return '<div data-layer="'+k+'" tabindex="0" role="button" class="row layer '+(isLine?'':'other ')+(selected?'selected ':'')+(l.hidden?'off':'')+'" title="'+esc(name)+' · 点击查看属性">'+sym+'<span class="title">'+esc(name)+'</span>'+(isLine?'<small>'+l.p.filter(p=>p.s).length+' 站</small>':'')+ib('visible',l.hidden?'EyeOff':'Eye',l.hidden?'显示':'隐藏','data-id="'+k+'"')+ib('lock',l.locked?'LockKeyhole':'LockKeyholeOpen',l.locked?'解锁':'锁定','data-id="'+k+'"',l.locked?'locked':'lock')+'</div>'
 }
 function layerPane(){
- return group('线路图层 <span class="count">'+D.lines.length+'</span>',D.lines.map(l=>layerRow(l.id,l,true)).join('')+btn('inherit','线路几何继承','Copy','full'),btn('addLine','新增线路','Plus','link'))+
+ return buttons(btn('box45','框选车站','Scan'),btn('stats45','线网统计','tracks'))+group('线路图层 <span class="count">'+D.lines.length+'</span>',D.lines.map(l=>layerRow(l.id,l,true)).join('')+btn('inherit','线路几何继承','Copy','full'),btn('addLine','新增线路','Plus','link'))+
  group('地图元素',Object.keys(D.layers).filter(k=>k!=='water'||(D.water&&!D.geo)).filter(k=>k!=='texts'||D.texts.length).filter(k=>k!=='image'||D.photo).map(k=>layerRow(k,D.layers[k],false)).join(''),ib('image','ImagePlus','添加图片底图'))+
- group('绘图辅助',(D.geo?toggle('smart','Type','智能站名避让',D.smart!==false)+buttons(btn('whole','全线网视野','Scan')):'')+toggle('only','Type','仅显示换乘站名',D.only)+(!D.geo?buttons(btn('tidy','自动整理与图例','Waypoints'),btn('export','导出示意图','Download')):'')+toggle('grid','Grid3X3','显示网格',grid)+toggle('snap','Magnet','网格吸附',D.geo?geoSnap:snap)+toggle('angles','angle','45° 走线',D.geo?geoAngles:angles),ib('style','Settings2','画布样式与网格设置'))
+ group('绘图辅助',(D.geo?toggle('smart','Type','智能站名避让',D.smart!==false)+buttons(btn('whole','全线网视野','Scan')):'')+toggle('only','Type','仅显示换乘站名',D.only)+(!D.geo?buttons(btn('tidy','自动整理与图例','Waypoints'),btn('export','导出示意图','Download')):'')+toggle('grid','Grid3X3','显示网格',grid)+toggle('magnet','Magnet','智能吸附 · 站点与延长线',magnet)+toggle('snap','Magnet','网格吸附',D.geo?geoSnap:snap)+toggle('angles','angle','45° 走线',D.geo?geoAngles:angles),ib('style','Settings2','画布样式与网格设置'))
 }
 function sidebar(reset=false){
  const top=reset?0:pane.scrollTop;
@@ -282,15 +287,15 @@ function properties(){
   const id=sel.id,ls=linesAt(id),x=isX(id),more=D.lines.filter(m=>!ls.includes(m)&&!m.locked&&!m.hidden);
   let lines=ls.map(m=>'<div class="row" style="gap:8px;margin:6px 0">'+chip(m)+'<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(m.name)+'</span><div class="space"></div>'+(ls.length>1?btn('detach','移出线路','','link','data-id="'+m.id+'"'):'')+'</div>').join('');
   const links=D.links.map((v,i)=>v.a===id||v.b===id?'<div class="row">'+icon('join')+esc(S(v.a===id?v.b:v.a).name)+'<div class="space"></div>'+ib('unlink','Unlink','取消通道','data-idx="'+i+'"')+'</div>':'').join('');
-  return group(x?'换乘站':'车站属性',field('站点名称','name',p.name)+field('副站名','en',p.en)+pair(field('站点编号','num',p.num),pick('标志','icon',p.icon,{'':'无',rail:'铁路车站',air:'机场'}))+xy(p)+(D.geo?geoPosition(p):'')+(locked(id)?hint('所属线路已锁定，请先解锁。'):'')+(!D.geo&&!x?buttons(btn('repairHere','拉顺所在区间','Waypoints')):'')+buttons(btn('share','共线区间','Route'))+buttons(btn('linkFrom','设置换乘','join'),del('删除车站')),styleBtn)+
+  return group(x?'换乘站':'车站属性',field('站点名称','name',p.name)+field('副站名','en',p.en)+pair(field('站点编号','num',p.num),pick('标志','icon',p.icon,{'':'无',rail:'铁路车站',air:'机场'}))+xy(p)+(D.geo?geoPosition(p):'')+(locked(id)?hint('所属线路已锁定，请先解锁。'):'')+(!D.geo&&!x?buttons(btn('repairHere','拉顺所在区间','Waypoints')):'')+buttons(btn('cut45','按站拆分'),btn('branch45','新建支线'))+buttons(btn('share','共线区间','Route'))+buttons(btn('linkFrom','设置换乘','join'),del('删除车站')),styleBtn)+
    group('换乘关系',lines+links+(x?pick('换乘站样式','transfer',p.transfer,{auto:'跟随画布',...themes}):'')+(more.length?'<div class="row" style="gap:5px"><select id="joinTarget" class="sel">'+more.map(m=>'<option value="'+m.id+'">'+esc(m.name)+'</option>').join('')+'</select>'+btn('attach','接入线路','Plus','outline')+'</div>'+hint('接入后，所选线路的最近一段会经过本站。'):'')+(ls.length>1?hint('移出线路后，该线路保留原走向，本站不再与其换乘。'):'')
-   )+group('站名位置',buttons(...Object.keys(dirs).map((k,i)=>btn('direction',['上','下','左','右','左上','右上','左下','右下'][i],null,'','data-dir="'+k+'"')))+pair(field('水平偏移','dx',p.dx,'number'),field('垂直偏移','dy',p.dy,'number'))+pair(field('旋转角度','angle',p.angle,'number',-180,180),pick('对齐','anchor',p.anchor,{start:'左对齐',middle:'居中',end:'右对齐'}))+toggle('numbers','','显示站点编号',D.style.numbers))
+   )+group('站名位置',pick('站名引导线','leader',p.leader||'off',{off:'关闭',on:'开启'})+hint('使用选择工具拖动文字可调整站名位置。')+buttons(...Object.keys(dirs).map((k,i)=>btn('direction',['上','下','左','右','左上','右上','左下','右下'][i],null,'','data-dir="'+k+'"')))+pair(field('水平偏移','dx',p.dx,'number'),field('垂直偏移','dy',p.dy,'number'))+pair(field('旋转角度','angle',p.angle,'number',-180,180),pick('对齐','anchor',p.anchor,{start:'左对齐',middle:'居中',end:'右对齐'}))+toggle('numbers','','显示站点编号',D.style.numbers))
  }
  let more='';
  if(kind==='bend')more=group('转折点',xy(p)+buttons(btn('convert','改为车站','CircleDot'),del('删除拐点')));
  if(kind==='seg')more=group('选中区间',buttons(btn('insertStop','加车站','CirclePlus'),btn('insertBend','加转折点','Spline'))+hint('拖动区间可平移两端节点，双击可插入转折点。'));
  if(!l)return globalStyles();
- let lineProps=group('线路属性',pair(field('线路名称','name',l.name),field('线路标识','code',l.code))+pair(field('线路颜色','color',l.color,'color'),pick('线型','dash',l.dash,{solid:'实线',dashed:'虚线'}))+'<div class="swatches">'+colors.map(c=>'<button data-a="paint" data-color="'+c+'" style="background:'+c+'" title="'+c+'" class="'+(l.color===c?'active':'')+'"></button>').join('')+'</div>'+pair(field('线宽','width',l.width,'number',0.5,64,.5),field('圆角半径','radius',l.radius,'number',0,160))+
+ let lineProps=group('线路属性',pick('建设状态','phase',l.phase||'open',phases)+buttons(btn('merge45','合并线路'),btn('stats45','线网统计'))+pair(field('线路名称','name',l.name),field('线路标识','code',l.code))+pair(field('线路颜色','color',l.color,'color'),pick('线型','dash',l.dash,{solid:'实线',dashed:'虚线'}))+'<div class="swatches">'+colors.map(c=>'<button data-a="paint" data-color="'+c+'" style="background:'+c+'" title="'+c+'" class="'+(l.color===c?'active':'')+'"></button>').join('')+'</div>'+pair(field('线宽','width',l.width,'number',0.5,64,.5),field('圆角半径','radius',l.radius,'number',0,160))+
  (l.locked?buttons(btn('lock','解锁编辑','LockKeyholeOpen','','data-id="'+l.id+'"')):(l.closed?'':buttons(btn('extend','从末端续画','tracks'),...(l.p.length>1?[btn('fromStart','从起点续画')]:[]))))+
  buttons(...(l.p.length>=3?[btn('loop',l.closed?'打开环线':'闭合成环','RotateCcw')]:[]),btn('reverse','反转站序','ArrowLeftRight'))+
  btn('inherit','线路几何继承','Copy','full')+(l.parentTrack?btn('detach','解除同步 · '+esc(L(l.parentTrack.src)?.name||'原线'),'','full'):'')+hint('单击区间后，拖动方形控制点调整走向。按住 Alt 可暂时关闭吸附。')+buttons(btn('addLine','新增线路','Plus'),btn('deleteLine','删除线路','Trash2','danger')),styleBtn);
@@ -428,12 +433,12 @@ function snapped(p,free=false){
 }
 function align(p,except,free){
  let q=snapped(p,free);drag.guides=[];
- if(!(D.geo?geoSnap:snap)||free)return q;
+ if(!magnet||free)return q;const hit=magnetPoint(p,except);if(hit)q=hit.q;
  for(let key of ['x','y']){
-  const tar=Object.values(D.stations).filter(v=>!except.includes(v)&&Math.abs(v[key]-p[key])*unit()<5).sort((a,b)=>Math.abs(a[key]-p[key])-Math.abs(b[key]-p[key]))[0];
+  const tar=Array.from(new Set(D.lines.filter(l=>!l.hidden).flatMap(l=>l.p.filter(v=>v.s).map(pt)))).filter(v=>!except.includes(v)&&Math.abs(v[key]-p[key])*unit()<5).sort((a,b)=>Math.abs(a[key]-p[key])-Math.abs(b[key]-p[key]))[0];
   if(tar){q[key]=tar[key];drag.guides.push(key==='x'?'M'+q.x+' '+(Math.min(tar.y,q.y)-40)+'V'+(Math.max(tar.y,q.y)+40):'M'+(Math.min(tar.x,q.x)-40)+' '+q.y+'H'+(Math.max(tar.x,q.x)+40))}
  }
- return q
+ if(hit&&!drag.guides.length)drag.guides.push(hit.path);return q
 }
 function target(e){
  const el=e.target.closest('[data-k]');if(!el)return null;
@@ -500,14 +505,14 @@ paper.addEventListener('pointerdown',e=>{
  $('#fileMenu').hidden=true;
  if(document.body.classList.contains('drawer')){closePanel();return}
  const h=target(e),p=pos(e),pan=tool==='hand'||space||e.button===1;
- let kind=pan?'pan':tool!=='select'?'tool':h?.kind||'blank';
+ let kind=pan?'pan':tool==='marquee'||tool==='select'&&e.shiftKey&&!h?'marquee':tool!=='select'?'tool':h?.kind||'blank';
  const l=h?L(h.id):null;
  
- if(kind==='stop'&&locked(h.id)||kind==='seg'&&(l.locked||[l.p[h.i],l.p[(h.i+1)%l.p.length]].some(v=>v.s&&locked(v.s)))||kind==='image'&&D.layers.image.locked)kind='locked';
+ if(kind==='label'&&locked(h.id)||kind==='stop'&&locked(h.id)||kind==='seg'&&(l.locked||[l.p[h.i],l.p[(h.i+1)%l.p.length]].some(v=>v.s&&locked(v.s)))||kind==='image'&&D.layers.image.locked)kind='locked';
  drag={kind,h,start:a,p,center:{...center},moved:false,id:e.pointerId,shift:e.shiftKey};
  if(kind==='bend'||kind==='stop'||kind==='text'||kind==='seg'||kind==='label'||kind==='image'){
   drag.old=snapshot();
-  const arr=kind==='seg'?[pt(l.p[h.i]),pt(l.p[(h.i+1)%l.p.length])]:[kind==='bend'?l.p[h.i]:kind==='text'?T(h.id):kind==='image'?D.photo:S(h.id)];
+  const arr=kind==='stop'&&sel?.kind==='batch'&&sel.ids.includes(h.id)&&!sel.ids.some(locked)?groupPoints45(sel.ids):kind==='seg'?[pt(l.p[h.i]),pt(l.p[(h.i+1)%l.p.length])]:[kind==='bend'?l.p[h.i]:kind==='text'?T(h.id):kind==='image'?D.photo:S(h.id)];
   drag.objs=arr;drag.orig=arr.map(v=>({...v}))
  }
  if(kind==='pan')paper.setAttribute('class','moving');
@@ -531,7 +536,7 @@ paper.addEventListener('pointermove',e=>{
  }
  if(drag.id!==e.pointerId)return;
  const d=drag;if(!d.moved&&dist(d.start,a)<3)return;
- d.moved=true;
+ d.moved=true;if(d.kind==='marquee'){d.to=p;overlay();return}
  if(d.kind==='pan'||d.kind==='blank'||((D.geo||e.pointerType==='touch')&&d.kind==='tool')){
    center={x:d.center.x-(a.x-d.start.x)/unit(),y:d.center.y-(a.y-d.start.y)/unit()};fitUnit=false;camera();return
  }
@@ -556,8 +561,8 @@ function release(e){
  if(pinch){if(!pointers.size)pinch=null;return}
  const d=drag;if(!d||d.id!==e.pointerId)return;drag=null;
  if(e.type==='pointercancel'){if(d.old)D=d.old.D;render();return}
- if(d.moved){
-  if(d.old){if(d.h.kind==='seg'||d.h.kind==='bend')active=d.h.id;sel={...d.h,kind:d.kind==='label'?'stop':d.kind};commit(d.old)}else chrome();return
+ if(d.kind==='marquee'){if(e.type==='pointercancel'){render();return}batchEnd(d,pos(e));return}if(d.moved){
+  if(d.old){if(d.h.kind==='seg'||d.h.kind==='bend')active=d.h.id;if(!(d.kind==='stop'&&d.objs.length>1))sel={...d.h,kind:d.kind==='label'?'stop':d.kind};commit(d.old)}else chrome();return
  }
  const h=d.h;
  if(d.kind==='tool'){
@@ -602,7 +607,7 @@ pane.addEventListener('pointerup',()=>{
 pane.addEventListener('pointercancel',()=>{grip=null;sidebar()});
 pane.addEventListener('change',e=>{
  const el=e.target,k=el.dataset.field,t=el.dataset.toggle;
- if(t==='smart'){change(()=>{D.smart=el.checked;if(D.smart)D.only=false});return}if(t==='only'){change(()=>D.only=el.checked);return}if(t){
+ if(t==='magnet'){magnet=el.checked;return}if(t==='smart'){change(()=>{D.smart=el.checked;if(D.smart)D.only=false});return}if(t==='only'){change(()=>D.only=el.checked);return}if(t){
   if(['grid','snap','angles'].includes(t)){if(t==='grid')grid=el.checked;if(t==='snap'){if(D.geo)geoSnap=el.checked;else snap=el.checked}if(t==='angles'){if(D.geo)geoAngles=el.checked;else angles=el.checked}camera();return}
   if(t==='bold'&&!canEdit()){sidebar();return}
   change(()=>{if(t==='bold')object().bold=el.checked;else D.style[t]=el.checked});return
@@ -610,7 +615,7 @@ pane.addEventListener('change',e=>{
  if(!k)return;
  let obj=object();
  if(!canEdit()||!obj){sidebar();return}
- if(sel?.kind==='stop'&&D.layers.labels.locked&&['dx','dy','name','en','angle','anchor','num'].includes(k)){sidebar();show('站名图层已锁定');return}
+ if(sel?.kind==='stop'&&D.layers.labels.locked&&['leader','dx','dy','name','en','angle','anchor','num'].includes(k)){sidebar();show('站名图层已锁定');return}
  let val=el.type==='number'?clamp(Number(el.value),Number(el.min),Number(el.max)):el.value.trim();
  if(val===''&&['name','text'].includes(k)){sidebar();return}
  if(val===obj[k])return;
@@ -622,3 +627,129 @@ pane.addEventListener('change',e=>{
   obj[k]=val
  })
 });
+
+function leader45(a,b,x,y){return '<path pointer-events="none" stroke="#71839a" stroke-width="1" vector-effect="non-scaling-stroke" d="M'+a+' '+b+'L'+x+' '+y+'"/>'}
+
+let magnet=true;
+const phases={open:'运营中',build:'建设中',plan:'规划中',retired:'已废弃'};
+function magnetPoint(p,except){
+ let best=7/unit(),result=null;
+ for(const m of D.lines){
+  if(m.hidden)continue;
+  for(let i=0;i<m.p.length-(m.closed?0:1);i++){
+   const a=pt(m.p[i]),b=pt(m.p[(i+1)%m.p.length]);
+   if(except.includes(a)||except.includes(b))continue;
+   const x=b.x-a.x,y=b.y-a.y,len=x*x+y*y;if(!len)continue;
+   const t=((p.x-a.x)*x+(p.y-a.y)*y)/len;
+   if((t<0?-t:t-1)*Math.sqrt(len)*unit()>85)continue;
+   const q={x:a.x+t*x,y:a.y+t*y},d=dist(q,p);
+   if(d<best){best=d;result={q,path:'M'+a.x+' '+a.y+'L'+b.x+' '+b.y+'L'+q.x+' '+q.y}}
+  }
+ }
+ return result
+}
+function batchEnd(d,p){
+ const ids=Object.keys(D.stations).filter(id=>{
+ const s=S(id);return !locked(id)&&linesAt(id).some(l=>!l.hidden)&&(s.x-p.x)*(s.x-d.p.x)<=0&&(s.y-p.y)*(s.y-d.p.y)<=0});
+ sel=ids.length?{kind:'batch',ids}:null;tool='select';tab='layers';render();if(!ids.length)show('未框选到可编辑车站')
+}
+function editBatch(){
+ const ids=sel.ids,ps=ids.map(S);
+ dialog('批量编辑 · '+ids.length+' 站',hint('拖动选区内任一车站可整体移动。空白项保持原值。')+
+ pair(field('水平移动','bx',0,'number'),field('垂直移动','by',0,'number'))+
+ pick('排列方式','axis','',{ '':'保持原位',x:'水平排齐 · 等距',y:'垂直排齐 · 等距',X:'仅横向等距',Y:'仅纵向等距'})+
+ field('间距（留空均分）','gap','','number',1,9999)+
+ pair(field('站名字号','font','','number',6,72),field('站名颜色','ink',D.style.color,'color'))+
+ '<label><input type="checkbox" id="changeInk"> 应用颜色</label>'+foot('应用'));
+ const val=k=>modal.querySelector('[data-field="'+k+'"]').value;
+ modal.querySelector('[data-field=ink]').oninput=()=>$('#changeInk').checked=true;
+ $('#accept').onclick=()=>{
+ const axis=val('axis'),k=axis.toLowerCase(),other=k==='x'?'y':'x';
+ if(ids.some(locked)||D.layers.labels.locked&&(val('font')||$('#changeInk').checked))return show('请先解锁图层');
+ change(()=>{
+ if(!axis)for(const b of groupPoints45(ids).slice(ids.length)){b.x=round(b.x+clamp(+val('bx'),-99999,99999));b.y=round(b.y+clamp(+val('by'),-99999,99999))}
+ if(axis&&ps.length>1){
+ ps.sort((a,b)=>a[k]-b[k]||a[other]-b[other]);
+ const start=ps[0][k],gap=val('gap')?clamp(+val('gap'),1,9999):(ps.at(-1)[k]-start)/(ps.length-1)||D.style.grid;
+ ps.forEach((s,i)=>{s[k]=round(start+gap*i);if(axis===k)s[other]=ps[0][other]})
+ }
+ for(const s of ps){s.x=round(s.x+clamp(+val('bx'),-99999,99999));s.y=round(s.y+clamp(+val('by'),-99999,99999));if(val('font'))s.font=clamp(+val('font'),6,72);if($('#changeInk').checked)s.ink=val('ink')}
+ });modal.close()
+ }
+}
+function km45(l){
+ const path=D.geo?l.p:l.other;
+ if(!path||!D.map||!D.geo&&path.filter(v=>v.s).map(v=>v.s).join()!==l.p.filter(v=>v.s).map(v=>v.s).join())return null;
+ const pts=path.map(v=>v.s?(D.geo?S(v.s):S(v.s)?.alt):v);
+ if(pts.length<2||pts.some(v=>!v))return null;
+ if(l.closed)pts.push(pts[0]);
+ let sum=0,a=unprojectPoint(pts[0]),r=Math.PI/180;
+ for(const v of pts.slice(1)){const b=unprojectPoint(v);sum+=12742*Math.asin(Math.min(1,Math.sqrt(Math.sin((a.lat-b.lat)*r/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin((a.lon-b.lon)*r/2)**2)));a=b}
+ return sum
+}
+function report45(){
+ let total=0,n=0,open=0;
+ const rows=D.lines.map(l=>{
+ const km=km45(l),count=l.p.filter(v=>v.s).length,segments=count-1+Number(l.closed);
+ if(km!=null){total+=km;n++;if(!l.phase||l.phase==='open')open+=km}
+ return '<tr><td>'+chip(l)+' '+esc(l.name)+'</td><td>'+phases[l.phase||'open']+'</td><td>'+count+'</td><td>'+(km==null?'—':km.toFixed(2))+'</td><td>'+(km!=null&&segments>0?(km/segments).toFixed(2):'—')+'</td></tr>'
+ }).join('');
+ const keys=Object.keys(D.stations);
+ dialog('线网统计', '<p>'+D.lines.length+' 条线路　'+keys.length+' 座车站　'+keys.filter(isX).length+' 座换乘站</p><b>'+(n?'已测 '+total.toFixed(2)+' km　运营 '+open.toFixed(2)+' km':'暂无地理里程')+'</b><div style="overflow:auto"><table class="km45"><tr><th>线路</th><th>状态</th><th>站数</th><th>公里</th><th>平均站距</th></tr>'+rows+'</table></div>'+hint('按地理折线估算，含隐藏线路，共线分别计入。平均站距单位为公里。缺少对应地理路径时显示 —。'+(D.map?.estimated?'当前底图位置由示意图推算，仅供参考。':'')))
+}
+function route45(mode){
+ const id=sel.id,baseLine=L(),split=mode==='cut45',branch=mode==='branch45';
+ const candidates=(branch||split?linesAt(id):D.lines.filter(m=>m!==baseLine)).filter(m=>!m.locked&&!m.hidden&&(branch||!m.closed&&m.p.length>1));
+ let opts=[];
+ if(branch||split){
+ for(const m of candidates){
+ const i=m.p.findIndex(v=>v.s===id);
+ if(split&&(!m.p.slice(0,i).some(v=>v.s)||!m.p.slice(i+1).some(v=>v.s)))continue;
+ opts.push({m,i,name:m.name})
+ }
+ }else if(baseLine&&!baseLine.closed&&!baseLine.locked){
+ for(const m of candidates)for(const rev of [false,true])for(const flip of [false,true]){
+ const a=baseLine.p.at(rev?0:-1)?.s,b=m.p.at(flip?-1:0)?.s;
+ if(!a||!b||m.p.some(v=>v.s&&!(v.s===a&&a===b)&&baseLine.p.some(w=>w.s===v.s)))continue;
+ opts.push({m,rev,flip,name:m.name+' · '+S(a).name+' → '+S(b).name+(a===b?'（同站）':'')})
+ }
+ }
+ opts.sort((a,b)=>Number(b.name.endsWith('（同站）'))-Number(a.name.endsWith('（同站）')));if(!opts.length)return show(split?'请选择非环线的中间车站':branch?'请先解锁线路':'需要另一条可编辑的非环线，且不能重复经过同一车站');
+ dialog(branch?'从本站新建支线':split?'从本站拆分':'合并线路',pick(branch?'主线':split?'拆分线路':'接入线路与连接方向','route45','0',Object.fromEntries(opts.map((o,i)=>[i,o.name])))+hint(branch?'支线共用本站和主线配色，可独立续画。':split?'拆分后两条线共用本站。':'保留当前线路名称和样式，端点不同会直连。')+foot(branch?'开始绘制':'确定'));
+ $('#accept').onclick=()=>{
+ const {m,i,rev,flip}=opts[+modal.querySelector('select').value];
+ const affected=branch?[]:split?[m.id]:[m.id,baseLine.id];
+ if(D.lines.some(l=>l.parentTrack&&(affected.includes(l.id)||affected.includes(l.parentTrack.src)))||D.pairs?.some(t=>affected.includes(t.src)||affected.includes(t.dest))){modal.close();return show('请先解除区间或几何同步，避免覆盖线路')}
+ modal.close();closePanel();
+ change(()=>{
+ let dest=baseLine;
+ if(split||branch){
+ dest={...clone(m),id:uid(),name:m.name+(branch?' 支线':' 后段'),code:(m.code.slice(0,5)+(branch?'支':'B')),closed:false,p:branch?[{s:id}]:m.p.slice(i)};
+ delete dest.parentTrack;delete dest.other;
+ if(split){m.p=m.p.slice(0,i+1);const j=m.other?.findIndex(v=>v.s===id);if(j>=0){dest.other=m.other.slice(j);m.other=m.other.slice(0,j+1)}}
+ D.lines.push(dest)
+ }else{
+ function join(x,y){x=x.slice();y=y.slice();if(rev)x.reverse();if(flip)y.reverse();if(x.at(-1)?.s&&x.at(-1).s===y[0]?.s)y.shift();return x.concat(y)}
+ dest.p=join(dest.p,m.p);dest.other=dest.other&&m.other?join(dest.other,m.other):undefined;D.lines=D.lines.filter(v=>v!==m)
+ }
+ active=dest.id;sel={kind:'line',id:active};tab='props'
+ });if(branch)extend()
+ }
+}
+
+
+function groupPoints45(ids){
+ const picked=new Set(ids),points=ids.map(S);
+ for(const l of D.lines){
+ if(l.locked)continue;
+ let path=l.p;
+ if(l.closed){const i=path.findIndex(v=>v.s);if(i<0)continue;path=path.slice(i).concat(path.slice(0,i+1))}
+ let last=null,bends=[];
+ for(const v of path){
+ if(!v.s){bends.push(v);continue}
+ if(picked.has(last)&&picked.has(v.s))points.push(...bends);
+ last=v.s;bends=[]
+ }
+ }
+ return points
+}

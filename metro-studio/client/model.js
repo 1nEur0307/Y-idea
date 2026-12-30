@@ -48,12 +48,12 @@ function loadDoc(raw){
  d.water=!!obj.water;d.lines=[];const used=new Set();
  const id=v=>{if(used.has(v))fail();used.add(v);return key(v)};
  for(let [k,v] of Object.entries(obj.stations)){
-   d.stations[id(k)]={...xy(v),name:str(v.name),en:str(v.en),num:str(v.num,16),angle:numeric(v.angle,-180,180),dx:numeric(v.dx),dy:numeric(v.dy),anchor:['start','end','middle'].includes(v.anchor)?v.anchor:'middle',icon:str(v.icon,6),transfer:str(v.transfer,8)};
+   d.stations[id(k)]={...xy(v),font:v.font?numeric(v.font,6,72):undefined,ink:v.ink?color(v.ink):undefined,leader:v.leader==="on"?"on":"off",name:str(v.name),en:str(v.en),num:str(v.num,16),angle:numeric(v.angle,-180,180),dx:numeric(v.dx),dy:numeric(v.dy),anchor:['start','end','middle'].includes(v.anchor)?v.anchor:'middle',icon:str(v.icon,6),transfer:str(v.transfer,8)};
  }
  const stopId=s=>{if(!d.stations[key(s)])fail();return s};
  for(const l of obj.lines){
    const p=l.p.map(v=>v.s?{s:stopId(v.s)}:xy(v));
-   d.lines.push({id:id(l.id),p,other:l.other?.map(v=>v.s?{s:key(v.s)}:xy(v)),otherRadius:l.otherRadius==null?undefined:numeric(l.otherRadius,0,160),name:str(l.name),color:color(l.color),code:str(l.code,6),width:numeric(l.width,0.5,64),radius:numeric(l.radius,0,160),dash:str(l.dash),closed:!!l.closed&&p.length>2,locked:!!l.locked,hidden:!!l.hidden});
+   d.lines.push({id:id(l.id),phase:["build","plan","retired"].includes(l.phase)?l.phase:"open",p,other:l.other?.map(v=>v.s?{s:key(v.s)}:xy(v)),otherRadius:l.otherRadius==null?undefined:numeric(l.otherRadius,0,160),name:str(l.name),color:color(l.color),code:str(l.code,6),width:numeric(l.width,0.5,64),radius:numeric(l.radius,0,160),dash:str(l.dash),closed:!!l.closed&&p.length>2,locked:!!l.locked,hidden:!!l.hidden});
  }
  d.links=obj.links.map(v=>({a:stopId(v.a),b:stopId(v.b)}));
  d.texts=obj.texts.map(v=>({id:id(v.id),...xy(v),text:str(v.text,260),color:color(v.color),size:numeric(v.size,6,180),angle:numeric(v.angle,-180,180),bold:!!v.bold}));

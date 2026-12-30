@@ -271,3 +271,5 @@ dialog:has(#board),dialog:has(#backWorks){width:min(760px,95vw);overflow-wrap:an
 @media(max-width:1120px){#bgm span,#coords{display:none}#plaza span{display:none}#plaza{padding:0;width:32px}}
 @media(max-width:600px){#soundPanel{right:12px;bottom:46px}#musicDock button{padding:0 4px}footer{height:38px}#stats{gap:5px}#stats span{white-space:nowrap}footer button[data-a=help]{font-size:0;gap:0}}
 @media(max-width:390px){#name{max-width:11vw}header{gap:1px}#plaza{width:28px;height:30px}#stats{font-size:11px}}
+
+.km45{width:100%;font-size:12px;text-align:right;border-collapse:collapse}.km45 td,.km45 th{padding:10px 5px;border-bottom:1px solid #e6ebf5;white-space:nowrap}.km45 :is(td,th):first-child{text-align:left}.km45 th{color:#65748e}

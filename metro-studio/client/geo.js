@@ -277,7 +277,7 @@ function avoidGeoLabels(str,dim){
  el.setAttribute('transform','matrix('+[m.a,m.b,m.c,m.d,m.e,m.f].join(' ')+')');
  if(Math.hypot(dx,dy)>24)leader='<path pointer-events="none" d="M'+a+' '+b+'L'+m.e+' '+m.f+'" stroke="#52627b" opacity=".55" stroke-width="'+(.8/unit())+'"/>'
  }
- el.removeAttribute('data-px');el.removeAttribute('data-py');out.push(leader+el.outerHTML);placed=true;break
+ if(el.dataset.leader){const t=el.transform.baseVal.consolidate().matrix;leader=leader45(+el.dataset.px,+el.dataset.py,t.e,t.f)}el.removeAttribute('data-px');el.removeAttribute('data-py');out.push(leader+el.outerHTML);placed=true;break
  }
  }
  probe.remove();return out.join('')

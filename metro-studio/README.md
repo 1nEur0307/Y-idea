@@ -1,4 +1,4 @@
-# 轨绘 v4.4
+# 轨绘 v4.5
 [在线使用](https://metro-atlas-studio.mapledeck256.chatgpt.site) · 作者 1nEur0
 
 在 metro-studio 下创建 .openai/hosting.json，填写 {"project_id":"你的项目 ID","d1":"DB","r2":"BUCKET"}。如需背景音乐，在同目录提供获授权的 music.mp3（未随仓库分发）。运行 node build.mjs，按序应用 drizzle 迁移。保留私有桶中的 auth/v1。头像存于 profiles 下，广场图片存于 gallery 下。
