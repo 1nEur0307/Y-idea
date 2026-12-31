@@ -416,7 +416,7 @@ function arrangeNetwork(opt){
  labelStations49(segments);
  sel=null;
 }
-const releases=[["2026-12-31","6.6","影片自动检测编码器。建设历史与填写草稿在本机独立保存，支持恢复。"],["2026-12-31","6.5","新增 30 / 60 帧逐帧导出，支持配乐。底图按完整图层切换，逐帧导出等待高清底图。"],["2026-12-31","6.4.2","地理巡游按年展示线网，同年聚焦新增区段。优化底图连续显示和视频帧率，建设轨道标注开通年月。"],["2026-12-31","6.4.1","巡游按路径长度匀速推进，按已开通范围取景。缩放时保持完整底图并动态避让站名。"],["2026-12-31","6.4","修复安卓触屏账号菜单闪退，支持在此设备保持登录 30 天。"],["2026-12-31","6.3","影片自动生成彩色站名、全网与年代片头。发展史和巡游可独立调节自动镜头倍率。"],["2026-12-31","6.2","影片制作新增线网编年史，按开通年月逐段点亮，支持自填介绍和本地配乐导出。"],["2026-12-31","6.1.2","放慢巡游镜头并拉近跟拍距离，换线时全网停留 3 秒。"],["2026-12-31","6.1.1","冬夜歌单新增两首原创钢琴曲，12 月至次年 2 月的夜间三首循环播放。"],["2026-12-31","6.1","地理发展巡游沿建设区段跟拍，显示开通区间和新增站数。单线巡游支持街道底图，去除站名白色底块。"],["2026-12-31","6.0","影片制作上线，支持七套模板、镜头关键帧、线路动画、动态统计与无声视频导出。建设历史自动补齐未安排的区段，保留已有项目。"],["2026-12-31","5.4.1","路径规划和等时圈支持输入站名联想，优先匹配站名开头。"],["2026-12-31","5.4","逐站估时、制式限速、停站与换乘明细，多方案规划与动态等时圈。"],["2026-12-31","5.3","地理图可仅显示主要站名，线路支持选填交通制式，线网分析统一为五个直接切换的标签页。"],["2026-12-31","5.2.1","地理历史预览按缩放避让站名，优先交通枢纽、换乘站及首末站，支持双指缩放与主要站名筛选。"],["2026-12-31","5.2","环线双向分期、暂缓开站、快捷年月、标号避让、路径与拓扑分析、等时圈及历年图表。"],["2026-12-31","5.1","线网分析、覆盖范围和问题定位。时间轴支持终版叠图、清空历史和年月联动。"],["2026-12-31","5.0","建设时间轴上线，支持自动分期、区段编辑和动态运营预览。"],["2026-12-31","4.10","新增纽约、曼彻斯特、伦敦、巴黎、柏林风格，扩充底图和跨区域比例尺，自动标注铁路与机场。"],["2026-12-31","4.9.2","重绘五城换乘符号、站码和风格预览。"],["2026-12-30","4.9.1","修复顶部风格入口。"],["2026-12-30","4.9","优化示意图站名与站点对应关系、直线站距和自动引导线，排版面板可直接开关编号。"],["2026-12-30","4.8","置顶示意图风格，左下角可查看统计，恢复独立自动整理，优化站距，置顶排版入口，支持逐段勾选锁定并补充两座城市的案例介绍。"],["2026-12-30","4.7","自动整理保留地理主方向，优化城乡站名推荐，新增个人收藏夹和作者作品编辑。"],["2026-12-30","4.6","新增创作首页、七套示意图主题、印刷与透明导出、附近地名暂命名、收藏关注、精选和授权二创。"],["2026-12-30","4.5","新增智能吸附、框选批量编辑、站名引导线、按站拆分、端点合并、支线、建设状态和地理里程统计。"],["2026-12-30","4.4","新增迷你播放器、音量记忆和月份时段歌单视图，更新作品广场入口。"],["2026-12-30","4.3","新增背景音乐《☾》· 沙皮，点击底栏音符可关闭，自动记住偏好。"],["2026-12-30","4.2","修正起点续画站序，新增头像菜单、会员占位页和作品广场。"],["2026-12-30","4.1","头像入口与个人主页上线，支持更换头像、VIP 皇冠和云端工程管理。"],["2026-12-30","4.0","新增微信绑定、解绑与扫码登录支持。微信开放平台配置完成后启用，保留密码登录。"],["2026-12-30","3.9","天地图改为浏览器直连，支持站长登录免填。"],["2026-12-30","3.8","新增天地图站点服务，保留个人浏览器密钥选项。"],["2026-12-30","3.7","街道图优先加载中心区域，等高线分块显示并缓存。新增天地图矢量、影像和地形选项，需浏览器端密钥。"],["2026-12-29","3.6","等高线跟随地图实时平移，预加载视口周边地形。"],["2026-12-29","3.5","地理图支持校园级放大、70 米与 100 米预设及户外等高线底图。"],["2026-12-29","3.4","地理图与示意图独立保存拐点，切换视图保留原有站间走向。"],["2026-12-29","3.3","手机添加拐点时保持画布可见。新增整线与区间几何继承，可同步或独立复制。"],["2026-12-29","3.2","云端自动保存改为最后一次编辑后 60 秒，本机持续保存，Ctrl S 立即同步。"],["2026-12-29","3.1","新增云端自动保存、Ctrl S 快速保存与带时间的历史版本。普通工程保留最近三个版本，VIP 不限工程和版本数量。"],["2026-12-29","3.0","新增独立账号、登录注册和个人云端工程。每个账号最多保存 10 个工程。"],["2026-12-29","2.11","首次进入可选桂林、江州案例或空白画布，已有草稿自动恢复。"],
+const releases=[["2026-12-31","6.6.1","巡游逐站提示、弯道平滑跟随，扩大自动倍率范围，修复导出末帧与底图等待。"],["2026-12-31","6.6","影片自动检测编码器。建设历史与填写草稿在本机独立保存，支持恢复。"],["2026-12-31","6.5","新增 30 / 60 帧逐帧导出，支持配乐。底图按完整图层切换，逐帧导出等待高清底图。"],["2026-12-31","6.4.2","地理巡游按年展示线网，同年聚焦新增区段。优化底图连续显示和视频帧率，建设轨道标注开通年月。"],["2026-12-31","6.4.1","巡游按路径长度匀速推进，按已开通范围取景。缩放时保持完整底图并动态避让站名。"],["2026-12-31","6.4","修复安卓触屏账号菜单闪退，支持在此设备保持登录 30 天。"],["2026-12-31","6.3","影片自动生成彩色站名、全网与年代片头。发展史和巡游可独立调节自动镜头倍率。"],["2026-12-31","6.2","影片制作新增线网编年史，按开通年月逐段点亮，支持自填介绍和本地配乐导出。"],["2026-12-31","6.1.2","放慢巡游镜头并拉近跟拍距离，换线时全网停留 3 秒。"],["2026-12-31","6.1.1","冬夜歌单新增两首原创钢琴曲，12 月至次年 2 月的夜间三首循环播放。"],["2026-12-31","6.1","地理发展巡游沿建设区段跟拍，显示开通区间和新增站数。单线巡游支持街道底图，去除站名白色底块。"],["2026-12-31","6.0","影片制作上线，支持七套模板、镜头关键帧、线路动画、动态统计与无声视频导出。建设历史自动补齐未安排的区段，保留已有项目。"],["2026-12-31","5.4.1","路径规划和等时圈支持输入站名联想，优先匹配站名开头。"],["2026-12-31","5.4","逐站估时、制式限速、停站与换乘明细，多方案规划与动态等时圈。"],["2026-12-31","5.3","地理图可仅显示主要站名，线路支持选填交通制式，线网分析统一为五个直接切换的标签页。"],["2026-12-31","5.2.1","地理历史预览按缩放避让站名，优先交通枢纽、换乘站及首末站，支持双指缩放与主要站名筛选。"],["2026-12-31","5.2","环线双向分期、暂缓开站、快捷年月、标号避让、路径与拓扑分析、等时圈及历年图表。"],["2026-12-31","5.1","线网分析、覆盖范围和问题定位。时间轴支持终版叠图、清空历史和年月联动。"],["2026-12-31","5.0","建设时间轴上线，支持自动分期、区段编辑和动态运营预览。"],["2026-12-31","4.10","新增纽约、曼彻斯特、伦敦、巴黎、柏林风格，扩充底图和跨区域比例尺，自动标注铁路与机场。"],["2026-12-31","4.9.2","重绘五城换乘符号、站码和风格预览。"],["2026-12-30","4.9.1","修复顶部风格入口。"],["2026-12-30","4.9","优化示意图站名与站点对应关系、直线站距和自动引导线，排版面板可直接开关编号。"],["2026-12-30","4.8","置顶示意图风格，左下角可查看统计，恢复独立自动整理，优化站距，置顶排版入口，支持逐段勾选锁定并补充两座城市的案例介绍。"],["2026-12-30","4.7","自动整理保留地理主方向，优化城乡站名推荐，新增个人收藏夹和作者作品编辑。"],["2026-12-30","4.6","新增创作首页、七套示意图主题、印刷与透明导出、附近地名暂命名、收藏关注、精选和授权二创。"],["2026-12-30","4.5","新增智能吸附、框选批量编辑、站名引导线、按站拆分、端点合并、支线、建设状态和地理里程统计。"],["2026-12-30","4.4","新增迷你播放器、音量记忆和月份时段歌单视图，更新作品广场入口。"],["2026-12-30","4.3","新增背景音乐《☾》· 沙皮，点击底栏音符可关闭，自动记住偏好。"],["2026-12-30","4.2","修正起点续画站序，新增头像菜单、会员占位页和作品广场。"],["2026-12-30","4.1","头像入口与个人主页上线，支持更换头像、VIP 皇冠和云端工程管理。"],["2026-12-30","4.0","新增微信绑定、解绑与扫码登录支持。微信开放平台配置完成后启用，保留密码登录。"],["2026-12-30","3.9","天地图改为浏览器直连，支持站长登录免填。"],["2026-12-30","3.8","新增天地图站点服务，保留个人浏览器密钥选项。"],["2026-12-30","3.7","街道图优先加载中心区域，等高线分块显示并缓存。新增天地图矢量、影像和地形选项，需浏览器端密钥。"],["2026-12-29","3.6","等高线跟随地图实时平移，预加载视口周边地形。"],["2026-12-29","3.5","地理图支持校园级放大、70 米与 100 米预设及户外等高线底图。"],["2026-12-29","3.4","地理图与示意图独立保存拐点，切换视图保留原有站间走向。"],["2026-12-29","3.3","手机添加拐点时保持画布可见。新增整线与区间几何继承，可同步或独立复制。"],["2026-12-29","3.2","云端自动保存改为最后一次编辑后 60 秒，本机持续保存，Ctrl S 立即同步。"],["2026-12-29","3.1","新增云端自动保存、Ctrl S 快速保存与带时间的历史版本。普通工程保留最近三个版本，VIP 不限工程和版本数量。"],["2026-12-29","3.0","新增独立账号、登录注册和个人云端工程。每个账号最多保存 10 个工程。"],["2026-12-29","2.11","首次进入可选桂林、江州案例或空白画布，已有草稿自动恢复。"],
  [
   "2026-12-29",
   "2.10",
@@ -1359,7 +1359,7 @@ function film60(){
  const events=[...new Set(edges.map(e=>e.o).concat((D.hold52||[]).map(q=>q.o)).filter(Boolean))].sort((a,b)=>a-b);
  const opts=(arr)=>arr.map(([k,v])=>'<option value="'+esc(k)+'">'+esc(v)+'</option>').join('');
  const templates=[['chronicle','线网编年史'],['tour','地理发展巡游'],['grow','全网逐线展开'],['history','城市发展史'],['morph','地理图转示意图'],['single','单线巡游'],['plan','远期规划展示'],['short','竖屏快览'],['report','建设成果报告']];
- const defaults={opening:true,magnify:1.25,intro:'',volume:50,kind:'chronicle',duration:Math.max(24,6*((D.timeline||[]).length||ls.length)),ratio:'wide',title:D.title,sub:'',line:ls[0].id,stats:true,names:true,tiles:false,keys:[],timing:[],captionAt:0,captionEnd:5};
+ const defaults={opening:true,magnify:1.6,intro:'',volume:50,kind:'chronicle',duration:Math.max(24,6*((D.timeline||[]).length||ls.length)),ratio:'wide',title:D.title,sub:'',line:ls[0].id,stats:true,names:true,tiles:false,keys:[],timing:[],captionAt:0,captionEnd:5};
  let cfg={...defaults,...D.film60};if(!routes.has(cfg.line))cfg.line=ls[0].id;
  const initial=JSON.stringify(cfg);
  dialog('影片制作',`<div id="studio60">
@@ -1369,7 +1369,7 @@ function film60(){
  <aside><b>① 选择模板</b><select id="kind60">`+opts(templates)+`</select><p id="help60"></p>
  <div id="openBox60"><label><input type="checkbox" id="opening60"> 自动片头 · 9 秒</label>
  <button id="watch60">▶ 预览片头</button>
- <label>自动镜头倍率　<output id="magText60"></output><input id="magnify60" type="range" min="0.5" max="2.5" step="0.05"></label>
+ <label>自动镜头倍率　<output id="magText60"></output><input id="magnify60" type="range" min="0.25" max="5" step="0.05"></label>
  <small>1× 为原倍率，手动关键帧优先。片头另计，字幕按正片时间填写。</small></div>
  <div class="duo60"><label>正片时长（秒）<input type="number" min="3" max="300" id="duration60"></label><label>画面比例<select id="ratio60"><option value="wide">横屏 16:9</option><option value="tall">竖屏 9:16</option><option value="square">方形 1:1</option></select></label></div>
  <label>主标题<input id="title60" maxlength="64"></label>
@@ -1447,20 +1447,23 @@ function film60(){
  if(q.a&&known.has(q.b)&&!known.has(q.a))rev=true;
  if(cfg.kind==='single')rev=timing(l).effect==='reverse';
  if(rev)seq.reverse();
- let total=0,stops=0,path=[];
+ let total=0,stops=0,path=[],legs=[];
  for(let e of seq){
  let points=e.pts.map(p=>geoOK&&(!chron()||(!dual&&D.geo))?p.a:p.b);if(rev)points.reverse();
  let start=total,prev=points[0];
  for(const p of points){total+=dist(prev,p);path.push({...p,d:total});prev=p}
  let a=rev?e.b:e.a,b=rev?e.a:e.b;
  for(let id of [a,b])if(!known.has(id)&&(!q.o||serves52(l.id,id,q.o))){known.add(id);stops++}
+ legs.push({a,b,start,end:total});
  e.clip61={index:clips.length,start,end:total,rev}
  }
- clips.push({l,path,total,stops,from:S(rev?seq[0].b:seq[0].a).name,to:S(rev?seq.at(-1).a:seq.at(-1).b).name,o:q.o})
+ clips.push({l,path,legs,total,stops,from:S(rev?seq[0].b:seq[0].a).name,to:S(rev?seq.at(-1).a:seq.at(-1).b).name,o:q.o})
  }
 
  let left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity,elapsed=0;
  const sum=clips.reduce((a,p)=>a+p.total,0),fixed=chron()?1:cfg.kind==='tour'?8.2:0;
+ const floor=cfg.kind==='tour'?.68:chron()?.45:0;
+ const available=cfg.duration-fixed*clips.length-floor*clips.reduce((n,p)=>n+p.legs.length,0);
  for(const [idx,p] of clips.entries()){
  const next=clips[idx+1];
  p.yearEnd=!next||!!p.o&&Math.floor(p.o/12)!==Math.floor(next.o/12);
@@ -1473,7 +1476,11 @@ function film60(){
  const z=Math.min(48,(W-190)/Math.max(1,x1-x0),(H-460)/Math.max(1,y1-y0));
  p.view={z,x:-(x0+x1)*z/(2*W),y:.015-(y0+y1)*z/(2*H)}
  }
- p.start=elapsed;p.span=fixed+(cfg.duration-fixed*clips.length)*(sum?p.total/sum:1/clips.length);elapsed+=p.span
+ p.start=elapsed;p.span=fixed+floor*p.legs.length+Math.max(0,available)*(sum?p.total/sum:1/clips.length);elapsed+=p.span;
+ let clock=0;
+ for(const leg of p.legs){
+ leg.begin=clock;clock+=floor+(p.span-fixed-floor*p.legs.length)*(p.total?(leg.end-leg.start)/p.total:1/p.legs.length);leg.until=clock
+ }
  }
  }
  function shot61(u){
@@ -1485,13 +1492,22 @@ function film60(){
  let progress=lim((sec-move)/run);
  if(chron())progress=lim(sec/Math.max(.000001,slot-1));
  if(cfg.kind==='single'){let m=timing(p.l);progress=lim((u-m.start)/m.span)}
- let d=p.total*progress,path=p.path,i=path.findIndex(q=>q.d>=d);if(i<0)i=path.length-1;
+ const clock=progress*(p.legs.at(-1).until),leg=p.legs.find(e=>clock<e.until)||p.legs.at(-1);
+ const local=lim((clock-leg.begin)/(leg.until-leg.begin||1));
+ const station=local<.5?leg.a:leg.b;
+ let d=progress>=1?p.total:mix(leg.start,leg.end,local),path=p.path,i=path.findIndex(q=>q.d>=d);if(i<0)i=path.length-1;
  let a=path[Math.max(0,i-1)],b=path[i],f=(d-a.d)/(b.d-a.d||1),head={x:mix(a.x,b.x,f),y:mix(a.y,b.y,f)};
  const zoom=8*cfg.magnify,focus=smooth(sec/move)*smooth((slot-hold-sec)/move);
  const base=sec<move&&index?clips[index-1].view:p.view;
  const z=base.z*(zoom/base.z)**focus;
- const camera={x:mix(base.x/base.z,-head.x/W,focus)*z,y:mix(base.y/base.z,-head.y/H,focus)*z,z};
- return {index,p,head,camera,d,phase}
+ function sample(r){
+ const u=clamp(r,0,p.total);let j=path.findIndex(q=>q.d>=u);if(j<=0)return j===0?path[0]:path.at(-1);
+ let a=path[j-1],b=path[j],f=(u-a.d)/(b.d-a.d||1);return {x:mix(a.x,b.x,f),y:mix(a.y,b.y,f)}
+ }
+ const radius=Math.min(115/zoom,d,p.total-d),ahead=sample(d+radius),behind=sample(d-radius);
+ const cx=(head.x*2+ahead.x+behind.x)/4,cy=(head.y*2+ahead.y+behind.y)/4;
+ const camera={x:mix(base.x/base.z,-cx/W,focus)*z,y:mix(base.y/base.z,-cy/H,focus)*z,z};
+ return {index,p,head,camera,d,phase,station:!p.o||serves52(p.l.id,station,p.o)?station:null}
  }
  let repaint642=0,lastUI642=-1;
  const overview642=new Map(),width642=new Map();
@@ -1507,7 +1523,7 @@ function film60(){
  bank.delete(key);bank.set(key,img);if(bank.size>(base?48:192))bank.delete(bank.keys().next().value);
  return img
  }
- let mapFrame65=[],offline65=false;
+ let mapFrame65=[],offline65=false,allowLower=false,usedLower=false;
  function street61(v,check=false){
  if(!check){
  c.globalAlpha=.68;
@@ -1527,8 +1543,8 @@ function film60(){
  if(!img?.complete||!img.naturalWidth)ready=false;
  else frame.push([img,x*size-ox,y*size-oy,size])
  }
- if(ready&&frame.length){mapFrame65=frame;pending61=false;return true}
- if(offline65)break
+ if(ready&&frame.length){if(offline65&&level<z)usedLower=true;mapFrame65=frame;pending61=false;return true}
+ if(offline65&&!allowLower)break
  }
  pending61=true;return false
  }
@@ -1538,11 +1554,24 @@ function prepare(){
  const geo=bounds(true),diagram=bounds(false);proj=geo;
  function part(l,i,real,a,b){
  let path=(!!D.geo===real?l.p:l.other)||[],idx=path.flatMap((v,j)=>v.s?[j]:[]);
+ if(path[idx[i]]?.s!==a||path[idx[(i+1)%idx.length]]?.s!==b){
+ const j=idx.findIndex((v,k)=>path[v].s===a&&path[idx[(k+1)%idx.length]].s===b);if(j>=0)i=j
+ }
  let ps=path[idx[i]]?.s===a&&path[idx[(i+1)%idx.length]]?.s===b?(i+1===idx.length?[...path.slice(idx[i]),...path.slice(0,idx[0]+1)]:path.slice(idx[i],idx[i+1]+1)):[{s:a},{s:b}];
  let view=real?geo:diagram,acc=0,last;
+ if(real&&ps.length>2){
+ const points=ps.map(v=>v.s?ptAt(v.s,true):v),curve=[points[0]];
+ for(let j=1;j<points.length-1;j++){
+ const a=points[j-1],b=points[j],d=points[j+1],r=Math.min(dist(a,b)*.28,dist(b,d)*.28,3/view.k);
+ if(!r){curve.push(b);continue}
+ const side=q=>({x:mix(b.x,q.x,r/dist(b,q)),y:mix(b.y,q.y,r/dist(b,q))}),u=side(a),w=side(d);
+ for(let n=0;n<=6;n++){const t=n/6,h=1-t;curve.push({x:h*h*u.x+2*t*h*b.x+t*t*w.x,y:h*h*u.y+2*t*h*b.y+t*t*w.y})}
+ }
+ curve.push(points.at(-1));ps=curve
+ }
  return ps.map(v=>{let p=v.s?ptAt(v.s,real):v,q={x:(p.x-view.x)*view.k,y:(p.y-view.y)*view.k};if(last)acc+=dist(last,q);last=q;return {...q,d:acc}})
  }
- function at(ps,f){let d=f*ps.at(-1).d,i=ps.findIndex(q=>q.d>=d);if(i<=0)return ps[0];let a=ps[i-1],b=ps[i],u=(d-a.d)/(b.d-a.d||1);return {x:mix(a.x,b.x,u),y:mix(a.y,b.y,u)}}
+ function at(ps,f){let d=f*ps.at(-1).d,i=ps.findIndex(q=>q.d>=d);if(i<0)return ps.at(-1);if(i===0)return ps[0];let a=ps[i-1],b=ps[i],u=(d-a.d)/(b.d-a.d||1);return {x:mix(a.x,b.x,u),y:mix(a.y,b.y,u)}}
  let counts=new Map();
  segments=edges.map(e=>{
  let i=counts.get(e.l.id)||0;counts.set(e.l.id,i+1);
@@ -1662,11 +1691,13 @@ function prepare(){
  let transfer=q.lines.size>1||D.links.some(a=>a.a===q.id&&seen.has(a.b)||a.b===q.id&&seen.has(a.a));if(transfer)swaps++;
  let x=X(q.p),y=Y(q.p);if(x< -15||x>W+15||y< -15||y>H+15)continue;dot(x,y,transfer?10:5.3,transfer?'#162945':q.color,transfer?3:2);
  if(transfer)dot(x,y,4,'#162945');
- labels.push({x,y,s:S(q.id).name,rank:keyStation(S(q.id))?0:transfer?1:2})
+ labels.push({x,y,s:S(q.id).name,rank:q.id===shot?.station?-1:keyStation(S(q.id))?0:transfer?1:2})
  }
  if(!chron()&&shot&&shot.d<shot.p.total){let hx=X(shot.head),hy=Y(shot.head);c.beginPath();c.arc(hx,hy,24+5*Math.sin(t*7),0,Math.PI*2);c.globalAlpha=.24;c.fillStyle=shot.p.l.color;c.fill();c.globalAlpha=1;dot(hx,hy,14,shot.p.l.color,7)}
  else for(let q of heads)dot(X(q.p),Y(q.p),10,q.color,6);
+ const stationName=cfg.names&&shot?.station?S(shot.station)?.name:'';
  const occupied=labels.map(q=>[q.x-13,q.y-13,q.x+13,q.y+13]);
+ if(stationName)occupied.push([30,chron()?136:210,Math.min(610,W-30),chron()?204:278]);
  if(shot)occupied.push([X(shot.head)-24,Y(shot.head)-24,X(shot.head)+24,Y(shot.head)+24]);
  if(cfg.names)for(let {x,y,s,rank} of labels.sort((a,b)=>a.rank-b.rank)){
  if(x<0||x>W||y<0||y>H)continue;
@@ -1713,6 +1744,11 @@ function prepare(){
  values.forEach((s,i)=>text6(s,35+(W-70)*(i+.5)/4,H-68,32,'white',650,(W-100)/4,'center'))
  }
  }
+ if(stationName){
+ const y=chron()?139:212,w=Math.min(570,stationName.length*39+82);
+ c.fillStyle='#102741ed';c.beginPath();c.roundRect(36,y,w,60,14);c.fill();
+ dot(66,y+30,10,shot.p.l.color,5);text6(stationName,91,y+43,36,'white',750,w-70)
+ }
  const introSpan=Math.min(5,cfg.duration*.6);
  if(cfg.intro.trim()&&t<introSpan){
  c.save();c.globalAlpha=smooth((introSpan-t)/.55);
@@ -1742,8 +1778,8 @@ function prepare(){
  }
  function sync(){
  const n=(D.timeline||[]).filter(q=>routes.has(q.l)).length||ls.length;
- const min=cfg.kind==='tour'?16*n:chron()?Math.max(3,3*n):3;
- ui('duration').min=min;ui('duration').max=staged()?Math.max(300,20*n):300;
+ const min=cfg.kind==='tour'?Math.max(16*n,Math.ceil(8.2*n+.68*edges.length)):chron()?Math.max(3,3*n,Math.ceil(n+.45*edges.length)):3;
+ ui('duration').min=min;ui('duration').max=staged()?Math.max(300,20*n,min):300;
  if(cfg.duration<min){if(t===cfg.duration)t=min;cfg.duration=min}
  for(let k of ['kind','duration','ratio','line','title','opening','magnify','intro','volume','sub','stats','names','tiles','captionAt','captionEnd'])ui(k)[typeof cfg[k]==='boolean'?'checked':'value']=cfg[k];
  seek.max=cfg.duration+pre();prepare();tracks()
@@ -1793,7 +1829,7 @@ function prepare(){
  pause();manual=null;let cancelled=false;
  const old=t,button=ui('export'),status=ui('status'),label=button.textContent;
  const controls=[...ui('studio').querySelectorAll('input,select,textarea,button')].filter(b=>b!==button&&!b.disabled);
- controls.forEach(b=>b.disabled=true);button.textContent='取消生成';offline65=true;
+ controls.forEach(b=>b.disabled=true);button.textContent='取消生成';offline65=true;usedLower=false;
  record={state:'encoding',stop(){cancelled=true}};ui('studio').classList.add('record60');
  try{
  status.textContent='正在试编码，检测当前分辨率和配乐支持…';
@@ -1808,7 +1844,7 @@ function prepare(){
  t=sec-pre();const start=performance.now();
  for(;;){
  if(cancelled||ended)return;
- draw();
+ allowLower=performance.now()-start>3500;draw();
  if(!pending61&&!tiles.some(q=>!q.img.complete||!q.img.naturalWidth))break;
  status.textContent='等待高清底图 · 第 '+(i+1)+' / '+n+' 帧';
  if(performance.now()-start>30000)throw Error('底图等待超时，未输出缺图视频。请重试或关闭街道底图。');
@@ -1817,7 +1853,7 @@ function prepare(){
  if(i%5===0)status.textContent=choice.label+' · 正在逐帧生成 '+(100*i/n).toFixed(1)+'% · '+(i+1)+' / '+n
  },()=>cancelled||ended,choice);
  if(cancelled||ended||!blob){status.textContent='已取消生成';return}
- const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=(cfg.title||'轨绘')+'.'+choice.ext;status.textContent='已完成 · ';a.textContent='下载视频';status.append(a);a.click();modal.addEventListener('close',()=>setTimeout(()=>URL.revokeObjectURL(a.href),60000),{once:true})
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=(cfg.title||'轨绘')+'.'+choice.ext;status.textContent=usedLower?'已完成，部分镜头使用较低清晰度底图 · ':'已完成 · ';a.textContent='下载视频';status.append(a);a.click();modal.addEventListener('close',()=>setTimeout(()=>URL.revokeObjectURL(a.href),60000),{once:true})
  }catch(e){status.textContent=e.message||'编码失败，请改用兼容录制。'}
  finally{record=null;offline65=false;controls.forEach(b=>b.disabled=false);button.textContent=label;ui('studio').classList.remove('record60');t=old;if(!ended)draw()}
  }
@@ -1890,7 +1926,7 @@ async function encode65(canvas,seconds,fps,music,volume,paint,cancelled,choice){
  for(let i=0;i<count;i++){
  if(cancelled())return;
  if(error)throw error;
- await paint(i/fps,i,count);
+ await paint(i===count-1?seconds:i/fps,i,count);
  if(cancelled())return;
  const frame=new VideoFrame(canvas,{timestamp:Math.round(i*1e6/fps),duration:Math.round(1e6/fps)});
  try{video.encode(frame,{keyFrame:i%(fps*2)===0})}finally{frame.close()}
