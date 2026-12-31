@@ -28,7 +28,11 @@ function paint(){
  q('songList').innerHTML=(list===winter?'<small>冬夜 · 三首循环</small>':'')+list.map((t,i)=>'<button data-song="'+i+'">'+(idx===i?ico(on?'pause':'play'):i+1)+'<span>'+t.name+' · '+t.artist+'</span><small>'+clock(t.duration)+'</small></button>').join('')+(list===tracks?'<small>通用曲目 · 暂无本时段专属歌曲</small>':'');
  progress()
 }
+let filmOpen=false;
+document.addEventListener('filmOpen62',()=>{filmOpen=true;audio.muted=true});
+document.addEventListener('filmClose62',()=>{filmOpen=false;audio.muted=false});
 async function play(){
+if(filmOpen)return;
  if(!enabled||starting||!audio.paused)return;
  if(!audio.src)audio.src=list[idx].url;
  starting=true;paint();try{await audio.play()}catch(e){if(e.name==='NotSupportedError')show('背景音乐加载失败，请重试')}finally{starting=false;paint()}
