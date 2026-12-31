@@ -1,6 +1,9 @@
 'use strict';
 let currentCloud=null,account=null,authToken='',cloudBusy=false;
 try{authToken=sessionStorage.getItem('metro-session')||''}catch{}
+const deviceKey='metro-device64';
+function device64(){try{const id=localStorage.getItem(deviceKey)||'';return /^device\.[a-f0-9]{32}$/.test(id)?id:''}catch{return ''}}
+authToken=authToken||device64();
 let cloudContext={},autoTimer,cloudDirty=false,queue=Promise.resolve(),pending=0;
 let cloudDue=0;
 function planCloud(due=Date.now()+60000){
@@ -60,8 +63,11 @@ function faceEvents(){
 }
 const cloudBtn=$('#cloudBtn');
 function rememberCloud(token,name){
- const changedToken=authToken!==token;authToken=token;account=name;if(changedToken)refreshMapKey();
- try{if(token)sessionStorage.setItem('metro-session',token);else sessionStorage.removeItem('metro-session')}catch{}
+ const previous=authToken,changedToken=authToken!==token;authToken=token;account=name;if(changedToken)refreshMapKey();
+ try{if(token&&!token.startsWith('device.'))sessionStorage.setItem('metro-session',token);else sessionStorage.removeItem('metro-session')}catch{}
+ if(changedToken){
+ try{if(token.startsWith('device.'))localStorage.setItem(deviceKey,token);else if(previous&&previous===device64())localStorage.removeItem(deviceKey)}catch{}
+ }
  if(!token){portrait='';premium=false}
  cloudBtn.classList.toggle('gold',premium);
  cloudBtn.setAttribute('aria-label',name?'个人主页':'登录 / 注册');
@@ -69,8 +75,11 @@ function rememberCloud(token,name){
  cloudBtn.title=name?name+' · 个人主页 (Ctrl Shift S)':'登录 / 注册'
 }
 async function cloudRequest(op,data={}){
- const r=await fetch('/api/'+op,{method:'POST',headers:{'Content-Type':'application/json','X-Metro-Session':authToken},body:JSON.stringify(data),signal:AbortSignal.timeout(30000)});
- if(r.status===401&&op!=='login')rememberCloud('',null);
+ const sent=authToken;
+ const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),30000);
+ let r;try{r=await fetch('/api/'+op,{method:'POST',headers:{'Content-Type':'application/json','X-Metro-Session':authToken},body:JSON.stringify(data),credentials:'same-origin',signal:ctrl.signal})}finally{clearTimeout(timer)}
+ if(sent!==authToken&&!['features','login','register'].includes(op))throw Error('登录状态已变化，请重试');
+ if(r.status===401&&op!=='login'&&sent){rememberCloud('',null);hideUser()}
  if(!r.headers.get('content-type')?.includes('application/json'))throw Error('暂时无法连接云端，请稍后再试');
  const result=await r.json();if(!r.ok)throw Error(result.error||'云端请求失败');return result
 }
@@ -83,19 +92,29 @@ async function cloudRun(fn){
  finally{buttons.forEach(b=>b.disabled=false);cloudBusy=false;modal.classList.remove('working')}
 }
 modal.addEventListener('cancel',e=>{if(cloudBusy)e.preventDefault()});
+async function allowDevice64(){
+ if(!$('#keep64')?.checked)return false;
+ try{
+ localStorage.setItem('metro-test64','1');localStorage.removeItem('metro-test64');
+ await cloudRequest('deviceProbe');
+ if((await cloudRequest('deviceCheck')).ok)return true
+ }catch{}
+ show('此浏览器无法保持登录，本次仅在当前标签页登录。',6000);return false
+}
 function authForm(register=false){
  const label=register?'注册并登录':'登录';
  dialog('轨绘账号','<div class="buttons" id="authTabs"><button id="loginTab" class="'+(register?'':'on')+'">登录</button><button id="registerTab" class="'+(register?'on':'')+'">注册</button></div><form id="authForm">'+
  '<label class="field">用户名<input name="username" required minlength="2" maxlength="24" autocomplete="username" placeholder="2–24 个字符，支持中文"></label>'+
  '<label class="field">密码<input type="password" name="password" required minlength="10" maxlength="128" autocomplete="'+(register?'new-password':'current-password')+'"></label>'+
  (register?'<p class="hint">10–128 位，同时包含大写字母、小写字母、数字和特殊字符。无需邮箱，请妥善保管密码，未绑定邮箱无法自助找回。</p>':'')+
- '<div id="cloudError" role="alert"></div><button class="primary full">'+label+'</button></form><button id="mailBtn" hidden class="link">忘记密码？</button>'+hint('登录后编辑会自动同步。普通账号可存 10 个工程，每个保留最近 3 次保存。游客仍可使用本机草稿。'));
+ '<label class="remember64"><input type="checkbox" id="keep64" checked>在此设备保持登录 30 天</label><div id="cloudError" role="alert"></div><button class="primary full">'+label+'</button></form><button id="mailBtn" hidden class="link">忘记密码？</button>'+hint('登录后编辑会自动同步。普通账号可存 10 个工程，每个保留最近 3 次保存。游客仍可使用本机草稿。'));
  if(!register){mailButton(false);wxButton(false)}
  $('#loginTab').onclick=()=>authForm(false);$('#registerTab').onclick=()=>authForm(true);
- const form=$('#authForm');form.username.focus();
+ const form=$('#authForm');if(!matchMedia('(pointer: coarse)').matches)form.username.focus();
  form.onsubmit=e=>{e.preventDefault();cloudRun(async()=>{
- const data=await cloudRequest(register?'register':'login',{name:form.username.value,password:form.password.value});
- rememberCloud(data.token,data.name);await cloudList()
+ const data=await cloudRequest(register?'register':'login',{name:form.username.value,password:form.password.value,remember:await allowDevice64()});
+ rememberCloud(data.token,data.name);
+ try{await cloudList()}catch(err){if(!authToken&&data.token.startsWith('device.')){$('#keep64').checked=false;throw Error('未能保存登录状态，请允许本站使用 Cookie，或取消保持登录后重试。')}throw err}
  })}
 }
 async function cloudList(filesOnly=false){
@@ -205,7 +224,7 @@ async function wxButton(bind,linked=false){
  const start=password=>cloudRun(async()=>{
   const data=await cloudRequest(linked?'wxUnlink':'wxStart',{bind,password});
   if(linked){await cloudList();show('已解绑，其他设备已退出');return}
-  sessionStorage.setItem('wx-flow',JSON.stringify({state:data.state,proof:data.proof}));
+  sessionStorage.setItem('wx-flow',JSON.stringify({state:data.state,proof:data.proof,remember:!bind&&await allowDevice64()}));
   location.assign(data.url)
  });
  b.onclick=()=>{
@@ -235,16 +254,36 @@ const userWrap=document.createElement('div');
 userWrap.id='userWrap';cloudBtn.before(userWrap);userWrap.append(cloudBtn);
 userWrap.insertAdjacentHTML('beforeend','<div id="userMenu" hidden><button id="myAccount">个人主页</button><button id="myFiles">云端工程</button><button id="fav47">我的收藏</button><button id="myWorks">我的作品</button><button id="upgrade">充值会员</button><button id="signOut">退出登录</button></div>');
 const userMenu=$('#userMenu');
-let menuDelay;
-function hideUser(){userMenu.hidden=true}
-userWrap.onpointerenter=e=>{clearTimeout(menuDelay);if(authToken&&e.pointerType==='mouse')userMenu.hidden=false};
-userWrap.onpointerleave=()=>menuDelay=setTimeout(hideUser,200);
+let menuDelay,pinned64=false,lastPointer64='';
+cloudBtn.setAttribute('aria-controls','userMenu');
+cloudBtn.setAttribute('aria-expanded','false');
+function hideUser(){clearTimeout(menuDelay);pinned64=false;userMenu.hidden=true;cloudBtn.setAttribute('aria-expanded','false')}
+function openUser64(pin){
+ clearTimeout(menuDelay);pinned64=pin;userMenu.hidden=false;cloudBtn.setAttribute('aria-expanded','true');
+ const rect=cloudBtn.getBoundingClientRect();
+ userMenu.style.setProperty('--menuLeft',Math.max(8,Math.min(innerWidth-userMenu.offsetWidth-8,rect.right-userMenu.offsetWidth))+'px');
+ userMenu.style.setProperty('--menuTop',(rect.bottom+6)+'px')
+}
+cloudBtn.onpointerdown=e=>{lastPointer64=e.pointerType;clearTimeout(menuDelay)};
+userWrap.onpointerenter=e=>{clearTimeout(menuDelay);if(authToken&&!pinned64&&e.pointerType==='mouse'&&matchMedia('(hover:hover)').matches)openUser64(false)};
+userWrap.onpointerleave=e=>{if(e.pointerType==='mouse'&&!pinned64)menuDelay=setTimeout(hideUser,200)};
 userMenu.onclick=hideUser;
-cloudBtn.onclick=e=>{if(authToken&&matchMedia('(hover:none)').matches)userMenu.hidden=!userMenu.hidden;else{hideUser();cloudHome()}};
+cloudBtn.onclick=e=>{
+ const pointer=e.pointerType||lastPointer64;lastPointer64='';
+ if(authToken&&(pointer==='touch'||pointer==='pen'||matchMedia('(hover:none)').matches||!e.detail)){
+ if(pinned64)hideUser();else openUser64(true)
+ }else{hideUser();cloudHome()}
+};
+window.addEventListener('resize',()=>{if(!userMenu.hidden)openUser64(pinned64)});
+window.addEventListener('storage',e=>{
+ if((e.key===deviceKey||e.key===null)&&authToken.startsWith('device.')&&authToken!==device64()){
+ clearTimeout(autoTimer);hideUser();rememberCloud('',null);if(modal.open&&modal.querySelector('#cloudTop,#cloudRows'))modal.close();show('其他页面已更改登录状态，请刷新后继续')
+ }
+});
 document.addEventListener('pointerdown',e=>{if(!userWrap.contains(e.target))hideUser()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')hideUser()});
 $('#myAccount').onclick=cloudHome;
-$('#myFiles').onclick=()=>cloudRun(()=>cloudList(true));
+$('#myFiles').onclick=()=>{if(cloudBusy)return;dialog('云端工程','<div id="cloudError"></div>'+hint('正在加载工程列表…'));cloudRun(async()=>{try{await cloudList(true)}catch(e){if(!authToken)authForm();throw e}})};
 $('#fav47').onclick=()=>browse46('收藏');$('#myWorks').onclick=()=>square(true);
 $('#upgrade').onclick=()=>dialog('充值会员','<div class="memberCard">'+crownMark+' 轨绘 VIP</div>'+hint('暂未开放充值'));
 $('#signOut').onclick=signOut;

@@ -82,7 +82,7 @@ async function gallery(op,input,sql,bucket,owner,admin,now){
 const wxEnabled=env=>!!(env.WECHAT_APP_ID&&env.WECHAT_APP_SECRET);
 async function wechat(op,input,req,env,sql,now){
  if(!wxEnabled(env))return error('尚未配置微信开放平台',503);
- const appid=env.WECHAT_APP_ID,token=req.headers.get('X-Metro-Session')||'',digest=await hash(token);
+ const appid=env.WECHAT_APP_ID,token=sessionToken(req),digest=await hash(token);
  const member=()=>sql('SELECT members.* FROM members JOIN sessions ON members.id=sessions.owner WHERE sessions.digest=? AND sessions.expires>?',digest,now).first();
  if(op==='wxStart'||op==='wxUnlink'){
   const k=await hash('wechat:'+Math.floor(now/600000)+':'+(req.headers.get('cf-connecting-ip')||'shared'));
@@ -118,9 +118,7 @@ async function wechat(op,input,req,env,sql,now){
  }
  const m=await sql('SELECT members.id,display FROM members JOIN wechat_links ON members.id=wechat_links.owner WHERE subject=?',subject).first();
  if(!m)return error('此微信尚未绑定。请先注册或登录轨绘，在云端工程中绑定微信。');
- const session=random();
- await sql('INSERT INTO sessions VALUES (?,?,?)',await hash(session),m.id,now+7*86400000).run();
- return json({name:m.display,token:session})
+ return issueSession(sql,m.id,m.display,now,input.remember===true)
 }
 function validPassword(p){return !(typeof p!=='string'||p.length<10||p.length>128||!/[a-z]/.test(p)||!/[A-Z]/.test(p)||!/[0-9]/.test(p)||!/[\p{P}\p{S}]/u.test(p))}
 async function recovery(op,input,req,env,sql,now){
@@ -137,7 +135,7 @@ async function recovery(op,input,req,env,sql,now){
   const count=await sql('INSERT INTO attempts VALUES (?,1,?) ON CONFLICT(bucket) DO UPDATE SET hits=hits+1 RETURNING hits',key,(window+1)*600000).first();
   if(count.hits>limit)return error('操作频繁，请稍后重试',429)
  }
- const m=bind?await sql('SELECT members.* FROM members JOIN sessions ON members.id=sessions.owner WHERE sessions.digest=? AND sessions.expires>?',await hash(req.headers.get('X-Metro-Session')||''),now).first():
+ const m=bind?await sql('SELECT members.* FROM members JOIN sessions ON members.id=sessions.owner WHERE sessions.digest=? AND sessions.expires>?',await hash(sessionToken(req)),now).first():
  await sql('SELECT members.* FROM members JOIN recovery_email ON members.id=recovery_email.owner WHERE login=? AND email=?',login,email).first();
  const invalid=()=>error('验证码无效或已过期');
  if(!m)return bind?error('请重新登录',401):finish?invalid():json({ok:true});
@@ -172,6 +170,25 @@ async function recovery(op,input,req,env,sql,now){
  return result.at(-1).results.length?json({ok:true}):invalid()
 }
 const encoder=new TextEncoder();
+const deviceCookie='__Host-gh64';
+function sessionToken(req){
+ const key=req.headers.get('X-Metro-Session')||'';
+ if(!key.startsWith('device.'))return key;
+ const cookie=(req.headers.get('cookie')||'').split(';').map(x=>x.trim()).find(x=>x.startsWith(deviceCookie+'='));
+ const [id,secret]=(cookie||'').slice(deviceCookie.length+1).split('.');
+ return id&&key==='device.'+id&&/^[a-f0-9]{64}$/.test(secret||'')?secret:''
+}
+function deviceHeader(value,ttl){
+ return deviceCookie+'='+value+'; Path=/; Max-Age='+ttl+'; Secure; HttpOnly; SameSite=Lax'
+}
+async function issueSession(sql,owner,name,now,remember){
+ const token=random(),days=remember?30:7;
+ await sql('INSERT INTO sessions VALUES (?,?,?)',await hash(token),owner,now+days*86400000).run();
+ if(!remember)return json({name,token});
+ const id=random().slice(0,32),reply=json({name,token:'device.'+id});
+ reply.headers.set('Set-Cookie',deviceHeader(id+'.'+token,days*86400));
+ return reply
+}
 const hex=a=>Array.from(new Uint8Array(a),v=>v.toString(16).padStart(2,'0')).join('');
 const random=()=>hex(crypto.getRandomValues(new Uint8Array(32)));
 const hash=async v=>hex(await crypto.subtle.digest('SHA-256',encoder.encode(v)));
@@ -193,6 +210,12 @@ async function api(req,env,url){
  if(encoder.encode(body).length>limit)return error('请求过大',413);
  let input;try{input=JSON.parse(body)}catch{return error('数据格式无效')}
  if(!input||typeof input!=='object')return error('请求无效');
+ if(op==='deviceProbe'){
+  const reply=json({ok:true});
+  reply.headers.set('Set-Cookie','__Host-ghTest=1; Max-Age=120; Path=/; Secure; HttpOnly; SameSite=Lax');
+  return reply
+ }
+ if(op==='deviceCheck')return json({ok:/(?:^|;\s*)__Host-ghTest=1(?:;|$)/.test(req.headers.get('cookie')||'')});
  if(['wxStart','wxUnlink','wxFinish'].includes(op))return wechat(op,input,req,env,sql,now);
  if(['features','bindSend','bindConfirm','resetSend','resetConfirm'].includes(op))return recovery(op,input,req,env,sql,now);
  if(op==='register'||op==='login'){
@@ -218,11 +241,9 @@ async function api(req,env,url){
    user=await sql('INSERT OR IGNORE INTO members VALUES (?,?,?,?,?,?) RETURNING id,display',crypto.randomUUID(),login,display,salt,verifier,now).first();
    if(!user)return error('该用户名已被使用',409)
   }else if(!user||!same(verifier,user.verifier))return error('用户名或密码错误',401);
-  const token=random();
-  await sql('INSERT INTO sessions VALUES (?,?,?)',await hash(token),user.id,now+7*86400000).run();
-  return json({token,name:user.display})
+  return issueSession(sql,user.id,user.display,now,input.remember===true)
  }
- const token=req.headers.get('X-Metro-Session')||'';
+ const token=sessionToken(req);
  if(!token&&['gallery','discussion'].includes(op))return gallery(op,input,sql,bucket,'',false,now);
  if(!/^[a-f0-9]{64}$/.test(token))return error('请先登录',401);
  const digest=await hash(token);
@@ -241,7 +262,12 @@ async function api(req,env,url){
  }
  if(['publish','gallery','discussion','heart','reply','removeWork','removeReply','saveWork','flagWork','follow46','feature46','source46','edit47'].includes(op))return gallery(op,input,sql,bucket,owner,vip,now);
  if(op==='mapKey')return json({key:(vip)?env.TIANDITU_KEY||'':''});
- if(op==='logout'){await sql('DELETE FROM sessions WHERE digest=?',digest).run();return json({ok:true})}
+ if(op==='logout'){
+  await sql('DELETE FROM sessions WHERE digest=?',digest).run();
+  const reply=json({ok:true});
+  if(req.headers.get('X-Metro-Session')?.startsWith('device.'))reply.headers.set('Set-Cookie',deviceHeader('',0));
+  return reply
+ }
  if(op==='list'){
   const rows=await sql('SELECT id,title,revision,bytes,updated,seq FROM projects WHERE owner=? ORDER BY updated DESC',owner).all();
   return json({name:user.display,vip,avatar:(await (await bucket.get(avatarPath))?.text())||'',linked:wxEnabled(env)&&!!await sql('SELECT owner FROM wechat_links WHERE owner=?',owner).first(),projects:rows.results})

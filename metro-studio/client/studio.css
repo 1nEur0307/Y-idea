@@ -356,3 +356,13 @@ dialog:has(#studio60){width:min(1500px,98vw);height:95dvh;max-height:97dvh;paddi
 #studio60.record60 #export60{background:#c23443}
 @media(max-width:760px){dialog:has(#studio60){padding:9px}#studio60{grid-template-columns:100%;grid-template-rows:53% 1fr;gap:10px}.left60{gap:4px}.left60 small{display:none}#stage60{min-height:124px}#tracks60{padding:2px 9px}.track60>div{height:22px}.track60 em{line-height:22px}.controls60{gap:3px}}
 
+.remember64{display:flex;align-items:center;gap:8px;min-height:44px;font-size:14px;color:#344761}
+#authForm #keep64{width:18px;height:18px;margin:0;accent-color:#225ddd}
+@media (pointer:coarse),(max-width:850px){
+ #userMenu{position:fixed;left:var(--menuLeft,8px);top:var(--menuTop,56px);right:auto;width:min(200px,95vw);max-height:calc(100vh - 76px);max-height:calc(100dvh - 76px);overflow:auto;overscroll-behavior:contain}
+ #cloudBtn,#userMenu button{min-height:44px;min-width:40px;touch-action:manipulation}
+ #userMenu button{font-size:15px}
+ #cloudBtn .face{display:inline-flex}
+ #authForm input{font-size:16px}
+ #modal:has(#authForm){max-height:90dvh;overflow:auto}
+}
