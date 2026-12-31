@@ -416,7 +416,7 @@ function arrangeNetwork(opt){
  labelStations49(segments);
  sel=null;
 }
-const releases=[["2026-12-31","6.6.2","兼容录制自动等待首帧、高清瓦片和解码完成，使用独立画布输出完整帧。"],["2026-12-31","6.6.1","巡游逐站提示、弯道平滑跟随，扩大自动倍率范围，修复导出末帧与底图等待。"],["2026-12-31","6.6","影片自动检测编码器。建设历史与填写草稿在本机独立保存，支持恢复。"],["2026-12-31","6.5","新增 30 / 60 帧逐帧导出，支持配乐。底图按完整图层切换，逐帧导出等待高清底图。"],["2026-12-31","6.4.2","地理巡游按年展示线网，同年聚焦新增区段。优化底图连续显示和视频帧率，建设轨道标注开通年月。"],["2026-12-31","6.4.1","巡游按路径长度匀速推进，按已开通范围取景。缩放时保持完整底图并动态避让站名。"],["2026-12-31","6.4","修复安卓触屏账号菜单闪退，支持在此设备保持登录 30 天。"],["2026-12-31","6.3","影片自动生成彩色站名、全网与年代片头。发展史和巡游可独立调节自动镜头倍率。"],["2026-12-31","6.2","影片制作新增线网编年史，按开通年月逐段点亮，支持自填介绍和本地配乐导出。"],["2026-12-31","6.1.2","放慢巡游镜头并拉近跟拍距离，换线时全网停留 3 秒。"],["2026-12-31","6.1.1","冬夜歌单新增两首原创钢琴曲，12 月至次年 2 月的夜间三首循环播放。"],["2026-12-31","6.1","地理发展巡游沿建设区段跟拍，显示开通区间和新增站数。单线巡游支持街道底图，去除站名白色底块。"],["2026-12-31","6.0","影片制作上线，支持七套模板、镜头关键帧、线路动画、动态统计与无声视频导出。建设历史自动补齐未安排的区段，保留已有项目。"],["2026-12-31","5.4.1","路径规划和等时圈支持输入站名联想，优先匹配站名开头。"],["2026-12-31","5.4","逐站估时、制式限速、停站与换乘明细，多方案规划与动态等时圈。"],["2026-12-31","5.3","地理图可仅显示主要站名，线路支持选填交通制式，线网分析统一为五个直接切换的标签页。"],["2026-12-31","5.2.1","地理历史预览按缩放避让站名，优先交通枢纽、换乘站及首末站，支持双指缩放与主要站名筛选。"],["2026-12-31","5.2","环线双向分期、暂缓开站、快捷年月、标号避让、路径与拓扑分析、等时圈及历年图表。"],["2026-12-31","5.1","线网分析、覆盖范围和问题定位。时间轴支持终版叠图、清空历史和年月联动。"],["2026-12-31","5.0","建设时间轴上线，支持自动分期、区段编辑和动态运营预览。"],["2026-12-31","4.10","新增纽约、曼彻斯特、伦敦、巴黎、柏林风格，扩充底图和跨区域比例尺，自动标注铁路与机场。"],["2026-12-31","4.9.2","重绘五城换乘符号、站码和风格预览。"],["2026-12-30","4.9.1","修复顶部风格入口。"],["2026-12-30","4.9","优化示意图站名与站点对应关系、直线站距和自动引导线，排版面板可直接开关编号。"],["2026-12-30","4.8","置顶示意图风格，左下角可查看统计，恢复独立自动整理，优化站距，置顶排版入口，支持逐段勾选锁定并补充两座城市的案例介绍。"],["2026-12-30","4.7","自动整理保留地理主方向，优化城乡站名推荐，新增个人收藏夹和作者作品编辑。"],["2026-12-30","4.6","新增创作首页、七套示意图主题、印刷与透明导出、附近地名暂命名、收藏关注、精选和授权二创。"],["2026-12-30","4.5","新增智能吸附、框选批量编辑、站名引导线、按站拆分、端点合并、支线、建设状态和地理里程统计。"],["2026-12-30","4.4","新增迷你播放器、音量记忆和月份时段歌单视图，更新作品广场入口。"],["2026-12-30","4.3","新增背景音乐《☾》· 沙皮，点击底栏音符可关闭，自动记住偏好。"],["2026-12-30","4.2","修正起点续画站序，新增头像菜单、会员占位页和作品广场。"],["2026-12-30","4.1","头像入口与个人主页上线，支持更换头像、VIP 皇冠和云端工程管理。"],["2026-12-30","4.0","新增微信绑定、解绑与扫码登录支持。微信开放平台配置完成后启用，保留密码登录。"],["2026-12-30","3.9","天地图改为浏览器直连，支持站长登录免填。"],["2026-12-30","3.8","新增天地图站点服务，保留个人浏览器密钥选项。"],["2026-12-30","3.7","街道图优先加载中心区域，等高线分块显示并缓存。新增天地图矢量、影像和地形选项，需浏览器端密钥。"],["2026-12-29","3.6","等高线跟随地图实时平移，预加载视口周边地形。"],["2026-12-29","3.5","地理图支持校园级放大、70 米与 100 米预设及户外等高线底图。"],["2026-12-29","3.4","地理图与示意图独立保存拐点，切换视图保留原有站间走向。"],["2026-12-29","3.3","手机添加拐点时保持画布可见。新增整线与区间几何继承，可同步或独立复制。"],["2026-12-29","3.2","云端自动保存改为最后一次编辑后 60 秒，本机持续保存，Ctrl S 立即同步。"],["2026-12-29","3.1","新增云端自动保存、Ctrl S 快速保存与带时间的历史版本。普通工程保留最近三个版本，VIP 不限工程和版本数量。"],["2026-12-29","3.0","新增独立账号、登录注册和个人云端工程。每个账号最多保存 10 个工程。"],["2026-12-29","2.11","首次进入可选桂林、江州案例或空白画布，已有草稿自动恢复。"],
+const releases=[["2026-12-31","6.6.3","修复巡游终点漏标。密集站名固定方位并用引线对应站点，底图层级平滑过渡。"],["2026-12-31","6.6.2","兼容录制自动等待首帧、高清瓦片和解码完成，使用独立画布输出完整帧。"],["2026-12-31","6.6.1","巡游逐站提示、弯道平滑跟随，扩大自动倍率范围，修复导出末帧与底图等待。"],["2026-12-31","6.6","影片自动检测编码器。建设历史与填写草稿在本机独立保存，支持恢复。"],["2026-12-31","6.5","新增 30 / 60 帧逐帧导出，支持配乐。底图按完整图层切换，逐帧导出等待高清底图。"],["2026-12-31","6.4.2","地理巡游按年展示线网，同年聚焦新增区段。优化底图连续显示和视频帧率，建设轨道标注开通年月。"],["2026-12-31","6.4.1","巡游按路径长度匀速推进，按已开通范围取景。缩放时保持完整底图并动态避让站名。"],["2026-12-31","6.4","修复安卓触屏账号菜单闪退，支持在此设备保持登录 30 天。"],["2026-12-31","6.3","影片自动生成彩色站名、全网与年代片头。发展史和巡游可独立调节自动镜头倍率。"],["2026-12-31","6.2","影片制作新增线网编年史，按开通年月逐段点亮，支持自填介绍和本地配乐导出。"],["2026-12-31","6.1.2","放慢巡游镜头并拉近跟拍距离，换线时全网停留 3 秒。"],["2026-12-31","6.1.1","冬夜歌单新增两首原创钢琴曲，12 月至次年 2 月的夜间三首循环播放。"],["2026-12-31","6.1","地理发展巡游沿建设区段跟拍，显示开通区间和新增站数。单线巡游支持街道底图，去除站名白色底块。"],["2026-12-31","6.0","影片制作上线，支持七套模板、镜头关键帧、线路动画、动态统计与无声视频导出。建设历史自动补齐未安排的区段，保留已有项目。"],["2026-12-31","5.4.1","路径规划和等时圈支持输入站名联想，优先匹配站名开头。"],["2026-12-31","5.4","逐站估时、制式限速、停站与换乘明细，多方案规划与动态等时圈。"],["2026-12-31","5.3","地理图可仅显示主要站名，线路支持选填交通制式，线网分析统一为五个直接切换的标签页。"],["2026-12-31","5.2.1","地理历史预览按缩放避让站名，优先交通枢纽、换乘站及首末站，支持双指缩放与主要站名筛选。"],["2026-12-31","5.2","环线双向分期、暂缓开站、快捷年月、标号避让、路径与拓扑分析、等时圈及历年图表。"],["2026-12-31","5.1","线网分析、覆盖范围和问题定位。时间轴支持终版叠图、清空历史和年月联动。"],["2026-12-31","5.0","建设时间轴上线，支持自动分期、区段编辑和动态运营预览。"],["2026-12-31","4.10","新增纽约、曼彻斯特、伦敦、巴黎、柏林风格，扩充底图和跨区域比例尺，自动标注铁路与机场。"],["2026-12-31","4.9.2","重绘五城换乘符号、站码和风格预览。"],["2026-12-30","4.9.1","修复顶部风格入口。"],["2026-12-30","4.9","优化示意图站名与站点对应关系、直线站距和自动引导线，排版面板可直接开关编号。"],["2026-12-30","4.8","置顶示意图风格，左下角可查看统计，恢复独立自动整理，优化站距，置顶排版入口，支持逐段勾选锁定并补充两座城市的案例介绍。"],["2026-12-30","4.7","自动整理保留地理主方向，优化城乡站名推荐，新增个人收藏夹和作者作品编辑。"],["2026-12-30","4.6","新增创作首页、七套示意图主题、印刷与透明导出、附近地名暂命名、收藏关注、精选和授权二创。"],["2026-12-30","4.5","新增智能吸附、框选批量编辑、站名引导线、按站拆分、端点合并、支线、建设状态和地理里程统计。"],["2026-12-30","4.4","新增迷你播放器、音量记忆和月份时段歌单视图，更新作品广场入口。"],["2026-12-30","4.3","新增背景音乐《☾》· 沙皮，点击底栏音符可关闭，自动记住偏好。"],["2026-12-30","4.2","修正起点续画站序，新增头像菜单、会员占位页和作品广场。"],["2026-12-30","4.1","头像入口与个人主页上线，支持更换头像、VIP 皇冠和云端工程管理。"],["2026-12-30","4.0","新增微信绑定、解绑与扫码登录支持。微信开放平台配置完成后启用，保留密码登录。"],["2026-12-30","3.9","天地图改为浏览器直连，支持站长登录免填。"],["2026-12-30","3.8","新增天地图站点服务，保留个人浏览器密钥选项。"],["2026-12-30","3.7","街道图优先加载中心区域，等高线分块显示并缓存。新增天地图矢量、影像和地形选项，需浏览器端密钥。"],["2026-12-29","3.6","等高线跟随地图实时平移，预加载视口周边地形。"],["2026-12-29","3.5","地理图支持校园级放大、70 米与 100 米预设及户外等高线底图。"],["2026-12-29","3.4","地理图与示意图独立保存拐点，切换视图保留原有站间走向。"],["2026-12-29","3.3","手机添加拐点时保持画布可见。新增整线与区间几何继承，可同步或独立复制。"],["2026-12-29","3.2","云端自动保存改为最后一次编辑后 60 秒，本机持续保存，Ctrl S 立即同步。"],["2026-12-29","3.1","新增云端自动保存、Ctrl S 快速保存与带时间的历史版本。普通工程保留最近三个版本，VIP 不限工程和版本数量。"],["2026-12-29","3.0","新增独立账号、登录注册和个人云端工程。每个账号最多保存 10 个工程。"],["2026-12-29","2.11","首次进入可选桂林、江州案例或空白画布，已有草稿自动恢复。"],
  [
   "2026-12-29",
   "2.10",
@@ -1430,6 +1430,7 @@ function film60(){
  return {x:minX+w/2,y:minY+h/2,k:Math.min(W*.84/Math.max(1,w),H*.68/Math.max(1,h))}
  }
  
+ const pins663=new Map(),ordinal663=new Map(stationIds.map((id,i)=>[id,i]));let labelScene663='',lastLabel663=-1;
  let clips=[],cache61=new Map(),pending61=false,wait61=0,failed61=false;
  function tour61(){
  clips=[];
@@ -1457,7 +1458,7 @@ function film60(){
  legs.push({a,b,start,end:total});
  e.clip61={index:clips.length,start,end:total,rev}
  }
- clips.push({l,path,legs,total,stops,from:S(rev?seq[0].b:seq[0].a).name,to:S(rev?seq.at(-1).a:seq.at(-1).b).name,o:q.o})
+ clips.push({l,path,legs,total,stops,order:new Map([legs[0].a,...legs.map(e=>e.b)].map((id,i)=>[id,i])),from:S(rev?seq[0].b:seq[0].a).name,to:S(rev?seq.at(-1).a:seq.at(-1).b).name,o:q.o})
  }
 
  let left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity,elapsed=0;
@@ -1531,29 +1532,46 @@ function film60(){
  let mapFrame65=[],offline65=false,allowLower=false,usedLower=false;
  function street61(v,check=false){
  if(!check){
- c.globalAlpha=.68*(cfg.kind==='morph'?1-smooth((t/cfg.duration-.15)/.68):1);
- for(const [img,x,y,size] of mapFrame65)c.drawImage(img,x,y,size+.8,size+.8);
- c.globalAlpha=1;return true
+ // Composite the two complete zoom levels at the same map coordinates.
+ const opacity=.68*(cfg.kind==='morph'?1-smooth((t/cfg.duration-.15)/.68):1);
+ c.save();c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
+ const upper=mapFrame65[1]?.weight||0;
+ for(const [i,layer] of mapFrame65.entries()){
+ c.globalAlpha=i?opacity*upper:opacity*(1-upper)/(1-opacity*upper);
+ for(const [img,x,y,size] of layer.frame)c.drawImage(img,x,y,size+.45,size+.45)
+ }
+ c.restore();return true
  }
  const g=D.map,k=proj.k*v.z,origin=merc(g.lon,g.lat,g.z);
- const z=clamp(Math.round(g.z+Math.log2(k/1.65)),1,18),base=clamp(Math.floor(g.z+Math.log2(proj.k/2)),1,z);
+ const zoom=clamp(g.z+Math.log2(k/1.65),1,18),lo=Math.floor(zoom),blend=smooth((zoom-lo-.22)/.56);
+ const base=clamp(Math.floor(g.z+Math.log2(proj.k/2)),1,lo);
  const ox=(origin.x+proj.x-540)*k-W*(.5+v.x),oy=(origin.y+proj.y-325)*k-H*(.51+v.y);
- for(let level=z;level>=base;level--){
+ function layer(level,weight,request=true){
  const size=256*k*2**(g.z-level),frame=[];
  let ready=true;
  for(let x=Math.floor(ox/size);x<Math.ceil((ox+W)/size);x++)for(let y=Math.floor(oy/size);y<Math.ceil((oy+H)/size);y++){
  const n=2**level;if(y<0||y>=n)continue;
  const a=((x%n)+n)%n,key=level+'/'+a+'/'+y;
- const img=level===z||level===base?tile642(level,a,y,level===base):cache61.get(key)||overview642.get(key);
+ const img=request?tile642(level,a,y,level===base):cache61.get(key)||overview642.get(key);
  if(!img?.complete||!img.naturalWidth||!img.ready662)ready=false;
  else frame.push([img,x*size-ox,y*size-oy,size])
  }
- if(ready&&frame.length){if(offline65&&level<z)usedLower=true;mapFrame65=frame;pending61=false;return true}
- if(strict662||offline65&&!allowLower)break
+ return ready&&frame.length?{frame,weight,level}:null
+ }
+ const layers=[];
+ if(blend<1)layers.push(layer(lo,1-blend));
+ if(blend>0)layers.push(layer(lo+1,blend));
+ if(layers.every(Boolean)){mapFrame65=layers;pending61=false;return true}
+ // Freeze the previous complete frame while moving instead of alternating zoom levels.
+ if(!strict662&&(offline65?allowLower:!playing||wait61&&performance.now()-wait61>3500)){
+ let fallback=layers.find(Boolean);
+ for(let level=lo;!fallback&&level>=base;level--)fallback=layer(level,1,level===base);
+ if(fallback){if(offline65)usedLower=true;mapFrame65=[fallback];pending61=false;return true}
  }
  pending61=true;return false
  }
 function prepare(){
+ pins663.clear();
  W=cv.width=cfg.ratio==='tall'?1080:cfg.ratio==='square'?1080:1920;H=cv.height=cfg.ratio==='tall'?1920:1080;F=Math.min(W,H)/1080;
  cv.style.aspectRatio=W+'/'+H;
  const geo=bounds(true),diagram=bounds(false);proj=geo;
@@ -1666,7 +1684,7 @@ function prepare(){
  else if(m.effect==='both'){lo=lim((1-f)*e.n/2-e.i);hi=lim((1+f)*e.n/2-e.i)}
  else if(m.effect==='fade')alpha=f;
  else hi=lim(f*e.n-e.i);
- if(hi<=lo||!alpha)continue;
+ if(hi<=lo||!alpha){if(!shot||e.clip61?.index!==shot.index||shot.d!==0||e.clip61.start!==0)continue}
  const pts=(fade===0||fade===1)&&cfg.kind!=='morph'?(e.cached642??=e.pts.map(p=>({... (fade?p.b:p.a),f:p.f}))):e.pts.map(p=>({f:p.f,x:mix(p.a.x,p.b.x,fade),y:mix(p.a.y,p.b.y,fade)}));
  function interp(q){let j=pts.findIndex(p=>p.f>=q);if(j<=0)return pts[0];let a=pts[j-1],b=pts[j],k=(q-a.f)/(b.f-a.f||1);return {x:mix(a.x,b.x,k),y:mix(a.y,b.y,k),f:q}}
  let first=interp(lo),last=interp(hi);
@@ -1688,24 +1706,108 @@ function prepare(){
  let transfer=q.lines.size>1||D.links.some(a=>a.a===q.id&&seen.has(a.b)||a.b===q.id&&seen.has(a.a));if(transfer)swaps++;
  let x=X(q.p),y=Y(q.p);if(x< -15||x>W+15||y< -15||y>H+15)continue;dot(x,y,transfer?10:5.3,transfer?'#162945':q.color,transfer?3:2);
  if(transfer)dot(x,y,4,'#162945');
- labels.push({x,y,s:S(q.id).name,rank:q.id===shot?.station?-1:keyStation(S(q.id))?0:transfer?1:2})
+ const end=shot&&(q.id===shot.p.legs[0].a||q.id===shot.p.legs.at(-1).b);
+ const order=shot?.p.order.get(q.id)??(10000+ordinal663.get(q.id));
+ labels.push({x,y,id:q.id,end,order,color:q.color,s:S(q.id).name,rank:end?-3:order<10000?-1:keyStation(S(q.id))?0:transfer?1:2})
  }
  if(!chron()&&shot&&shot.d<shot.p.total){let hx=X(shot.head),hy=Y(shot.head);c.beginPath();c.arc(hx,hy,24+5*Math.sin(t*7),0,Math.PI*2);c.globalAlpha=.24;c.fillStyle=shot.p.l.color;c.fill();c.globalAlpha=1;dot(hx,hy,14,shot.p.l.color,7)}
  else for(let q of heads)dot(X(q.p),Y(q.p),10,q.color,6);
+ // Keep a label on the same side of its station during camera travel.
  const stationName=cfg.names&&shot?.station?S(shot.station)?.name:'';
+ const topLabel=shot&&!chron()?208:135,bottomLabel=H-(cfg.sub&&t>=cfg.captionAt&&t<=cfg.captionEnd?222:140);
  const occupied=labels.map(q=>[q.x-13,q.y-13,q.x+13,q.y+13]);
- if(stationName)occupied.push([30,chron()?136:210,Math.min(610,W-30),chron()?204:278]);
- if(shot)occupied.push([X(shot.head)-24,Y(shot.head)-24,X(shot.head)+24,Y(shot.head)+24]);
- if(cfg.names)for(let {x,y,s,rank} of labels.sort((a,b)=>a.rank-b.rank)){
- if(x<0||x>W||y<0||y>H)continue;
- const size=Math.round(clamp(23+5*Math.log2(v.z),21,43))+(rank<2?4:0);
+ if(stationName)occupied.push([30,chron()?136:210,Math.min(610,stationName.length*39+128),chron()?204:278]);
+ if(cfg.intro.trim()&&t<Math.min(5,cfg.duration*.6))occupied.push([36,H-202-45*Math.ceil(cfg.intro.length/24),Math.min(W-36,916),H-150]);
+ const stamp663=cfg.kind;
+ if(stamp663!==labelScene663||t<lastLabel663||t-lastLabel663>.45){pins663.clear();labelScene663=stamp663}
+ lastLabel663=t;
+ const leaders=[],painted=[];
+ const intersects=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1];
+ const blocks=(r,x,y,u,v)=>{
+ let lo=0,hi=1;
+ for(const [start,delta,min,max] of [[x,u-x,r[0],r[2]],[y,v-y,r[1],r[3]]]){
+ if(Math.abs(delta)<.001){if(start<min||start>max)return false;continue}
+ const p=(min-start)/delta,q=(max-start)/delta;
+ lo=Math.max(lo,Math.min(p,q));hi=Math.min(hi,Math.max(p,q));if(lo>hi)return false
+ }
+ return true
+ };
+ const cross=(a,b,c,d,e,f)=>(c-a)*(f-b)-(d-b)*(e-a);
+ if(cfg.names)for(const q of labels.slice().sort((a,b)=>a.rank-b.rank||a.order-b.order)){
+ const {x,y,s,id,end,order}=q;
+ if(x<0||x>W||y<topLabel-12||y>bottomLabel+12)continue;
+ const old=pins663.get(id);
+ const size=Math.round(4*clamp(22+5*Math.log2(v.z),21,43))/4+(keyStation(S(id))?3:0);
  c.font='600 '+size+'px "Microsoft YaHei UI",sans-serif';
- const key=size+'|'+s;if(!width642.has(key))width642.set(key,Math.ceil(c.measureText(s)?.width||size*s.length)+18);
- const w=width642.get(key),h=size+15;
- for(let [a,b] of [[x+18,y-h/2],[x-w-18,y-h/2],[x-w/2,y+18],[x-w/2,y-h-18],[x+15,y+15],[x-w-15,y-h-15],[x+15,y-h-15],[x-w-15,y+15]]){
- if(a<18||b<(shot&&!chron()?205:135)||a+w>W-18||b+h>H-(cfg.sub&&t>=cfg.captionAt&&t<=cfg.captionEnd?220:140)||occupied.some(o=>o[0]<a+w&&o[2]>a&&o[1]<b+h&&o[3]>b))continue;
- occupied.push([a,b,a+w,b+h]);c.textAlign='left';c.lineJoin='round';c.lineWidth=6;c.strokeStyle='rgba(255,255,255,.97)';c.strokeText(s,a+9,b+size+3);text6(s,a+9,b+size+3,size);break
- }}
+ const key=size+'|'+s;if(width642.size>8000)width642.clear();if(!width642.has(key))width642.set(key,(c.measureText(s)?.width||size*s.length)+18);
+ const w=Math.min(W*.55,width642.get(key)),h=size+16;
+ let nearest=Infinity,nx=0,ny=0;
+ for(const other of labels)if(other!==q){
+ const dx=other.x-x,dy=other.y-y,d=dx*dx+dy*dy;
+ if(d<nearest){nearest=d;nx=dx;ny=dy}
+ }
+ const dense=nearest<Math.max(w+36,135)**2;
+ const vertical=Math.abs(nx)>Math.abs(ny);
+ const sides=vertical?[0,1,2,3]:[2,3,0,1];
+ if(order%2)sides.splice(0,4,sides[1],sides[0],sides[3],sides[2]);
+ const choices=old?[old]:[];
+ for(const gap of [24,56,104,158,210,252]){
+ for(const side of sides)choices.push({side,gap});
+ for(const shift of [-.42,.42])for(const side of sides)choices.push({side,gap,shift});
+ if(gap>=104&&!end&&q.rank>1)break
+ }
+ if(labels.length<75||q.rank<1){
+ for(const gap of [46,104,170,236])for(const shift of [-1,1,-1.6,1.6])for(const side of [0,1])choices.push({side,gap,shift});
+ }
+ let best=null;
+ for(const pin of choices){
+ const {side,gap,shift=0}=pin;
+ let a=side<2?x-w/2+w*shift:side===2?x+gap:x-w-gap;
+ let b=side>=2?y-h/2+h*shift:side===0?y-h-gap:y+gap;
+ if(side<2)a=clamp(a,11,W-w-11);else b=clamp(b,topLabel+1,bottomLabel-h-1);
+ const r=[a,b,a+w,b+h];
+ if(a<10||b<topLabel||a+w>W-10||b+h>bottomLabel||occupied.some(o=>intersects(o,r)))continue;
+ const u=clamp(x,a+5,a+w-5),v1=clamp(y,b+4,b+h-4),len=Math.hypot(u-x,v1-y);
+ const ax=x+(u-x)*12/len,ay=y+(v1-y)*12/len;
+ const line=[ax,ay,u,v1];
+ if(leaders.some(l=>blocks(r,...l)))continue;
+ const conflict=occupied.some((o,i)=>labels[i]!==q&&blocks(o,...line))||leaders.some(([j,k,m,n])=>cross(...line,j,k)*cross(...line,m,n)<0&&cross(j,k,m,n,ax,ay)*cross(j,k,m,n,u,v1)<0);
+ if(conflict&&best)continue;
+ best={r,line,pin,link:dense||gap>24||!!shift||end||!!old?.link||len>35};
+ if(!conflict||pin===old)break
+ }
+ if(!best)continue;
+ let {r,line,pin,link}=best;
+ // Scroll with the map. Ease a placement change only through clear space.
+ const changed=old&&old!==pin;
+ const since=changed?t:old?.since??t-.2;
+ if(old&&t-old.time<.15&&t-since<.22){
+ const f=1-Math.exp(-Math.max(0,t-old.time)*21);
+ const x0=mix(x+old.dx,r[0],f),y0=mix(y+old.dy,r[1],f);
+ const next=[x0,y0,x0+w,y0+h];
+ if(x0>=10&&y0>=topLabel&&x0+w<W-10&&y0+h<bottomLabel&&!occupied.some(o=>intersects(o,next))&&!leaders.some(l=>blocks(next,...l))){
+ const tx=clamp(x,x0+5,x0+w-5),ty=clamp(y,y0+4,y0+h-4),dist=Math.hypot(tx-x,ty-y);
+ if(dist>20){
+ const nextLine=[x+(tx-x)*12/dist,y+(ty-y)*12/dist,tx,ty];
+ if(!occupied.some((o,i)=>labels[i]!==q&&blocks(o,...nextLine))){
+ r=next;line=nextLine;link=true
+ }
+ }
+ }
+ }
+ pins663.set(id,{side:pin.side,gap:pin.gap,shift:pin.shift,link:!!link,since,time:t,dx:r[0]-x,dy:r[1]-y});
+ occupied.push(r);if(link)leaders.push(line);
+ painted.push({s,size,r,id})
+ }
+ for(const [x,y,u,w] of leaders){
+ c.beginPath();c.moveTo(x,y);c.lineTo(u,w);
+ c.lineWidth=5;c.strokeStyle='#ffffffec';c.stroke();c.lineWidth=2;c.strokeStyle='#45556f';c.stroke()
+ }
+ for(const {s,size,r:[a,b,right]} of painted){
+ c.font='600 '+size+'px "Microsoft YaHei UI",sans-serif';c.textAlign='left';c.lineJoin='round';c.lineWidth=6;c.strokeStyle='rgba(255,255,255,.98)';
+ c.strokeText(s,a+9,b+size+3,right-a-18);text6(s,a+9,b+size+3,size,'#162945',600,right-a-18)
+ }
+ c.globalAlpha=1;
  if(chron()&&shot){
  const {p,index,phase}=shot,ink='#102940',col=p.l.color;
  c.fillStyle='white';c.fillRect(0,0,W,128);c.fillStyle=col;c.fillRect(0,0,16,128);
