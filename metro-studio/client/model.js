@@ -10,7 +10,7 @@ function line(n,c=colors[(n-1)%colors.length]){
 }
 const layerNames={labels:['CaseSensitive','站名标注'],badges:['TrainFront','线路标识'],texts:['Type','文本标注'],water:['Waves','水系底图'],image:['Image','图片底图']};
 function blank(title='未命名线路图'){
-  return {version:1,title,lines:[line(1)],stations:{},links:[],texts:[],layers:Object.fromEntries(Object.keys(layerNames).map(k=>[k,{hidden:false,locked:k==='water'}])),water:false,photo:null,style:{font:16,color:'#192539',numbers:false,english:true,transfer:'ring',station:5.5,bg:'#ffffff',grid:20}};
+  return {version:1,title,historyId66:uid(),lines:[line(1)],stations:{},links:[],texts:[],layers:Object.fromEntries(Object.keys(layerNames).map(k=>[k,{hidden:false,locked:k==='water'}])),water:false,photo:null,style:{font:16,color:'#192539',numbers:false,english:true,transfer:'ring',station:5.5,bg:'#ffffff',grid:20}};
 }
 const dirs={t:[0,-21,'middle'],b:[0,22,'middle'],l:[-15,1,'end'],r:[15,1,'start'],tl:[-13,-17,'end'],tr:[13,-17,'start'],bl:[-13,18,'end'],br:[13,18,'start']};
 function station(x,y,name,dir='t',icon='',en=''){
@@ -45,6 +45,7 @@ function loadDoc(raw){
  const numeric=(v,min=-100000,max=100000)=>{if(!Number.isFinite(v))fail();return clamp(v,min,max)};
  const xy=p=>({x:numeric(p.x),y:numeric(p.y)});
  const d=blank(str(obj.title));
+ d.historyId66=typeof obj.historyId66==='string'&&/^[a-zA-Z0-9_-]{1,80}$/.test(obj.historyId66)?obj.historyId66:obj.lines?.[0]?.id||d.historyId66;
  d.origin=typeof obj.origin==="string"?obj.origin.slice(0,40):null;d.seq46=Number.isSafeInteger(obj.seq46)?obj.seq46:0;d.near46=obj.near46!==false;d.water=!!obj.water;d.lines=[];const used=new Set();
  const id=v=>{if(used.has(v))fail();used.add(v);return key(v)};
  for(let [k,v] of Object.entries(obj.stations)){

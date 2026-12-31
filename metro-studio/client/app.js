@@ -416,7 +416,7 @@ function arrangeNetwork(opt){
  labelStations49(segments);
  sel=null;
 }
-const releases=[["2026-12-31","6.5","新增 30 / 60 帧逐帧导出，支持配乐。底图按完整图层切换，逐帧导出等待高清底图。"],["2026-12-31","6.4.2","地理巡游按年展示线网，同年聚焦新增区段。优化底图连续显示和视频帧率，建设轨道标注开通年月。"],["2026-12-31","6.4.1","巡游按路径长度匀速推进，按已开通范围取景。缩放时保持完整底图并动态避让站名。"],["2026-12-31","6.4","修复安卓触屏账号菜单闪退，支持在此设备保持登录 30 天。"],["2026-12-31","6.3","影片自动生成彩色站名、全网与年代片头。发展史和巡游可独立调节自动镜头倍率。"],["2026-12-31","6.2","影片制作新增线网编年史，按开通年月逐段点亮，支持自填介绍和本地配乐导出。"],["2026-12-31","6.1.2","放慢巡游镜头并拉近跟拍距离，换线时全网停留 3 秒。"],["2026-12-31","6.1.1","冬夜歌单新增两首原创钢琴曲，12 月至次年 2 月的夜间三首循环播放。"],["2026-12-31","6.1","地理发展巡游沿建设区段跟拍，显示开通区间和新增站数。单线巡游支持街道底图，去除站名白色底块。"],["2026-12-31","6.0","影片制作上线，支持七套模板、镜头关键帧、线路动画、动态统计与无声视频导出。建设历史自动补齐未安排的区段，保留已有项目。"],["2026-12-31","5.4.1","路径规划和等时圈支持输入站名联想，优先匹配站名开头。"],["2026-12-31","5.4","逐站估时、制式限速、停站与换乘明细，多方案规划与动态等时圈。"],["2026-12-31","5.3","地理图可仅显示主要站名，线路支持选填交通制式，线网分析统一为五个直接切换的标签页。"],["2026-12-31","5.2.1","地理历史预览按缩放避让站名，优先交通枢纽、换乘站及首末站，支持双指缩放与主要站名筛选。"],["2026-12-31","5.2","环线双向分期、暂缓开站、快捷年月、标号避让、路径与拓扑分析、等时圈及历年图表。"],["2026-12-31","5.1","线网分析、覆盖范围和问题定位。时间轴支持终版叠图、清空历史和年月联动。"],["2026-12-31","5.0","建设时间轴上线，支持自动分期、区段编辑和动态运营预览。"],["2026-12-31","4.10","新增纽约、曼彻斯特、伦敦、巴黎、柏林风格，扩充底图和跨区域比例尺，自动标注铁路与机场。"],["2026-12-31","4.9.2","重绘五城换乘符号、站码和风格预览。"],["2026-12-30","4.9.1","修复顶部风格入口。"],["2026-12-30","4.9","优化示意图站名与站点对应关系、直线站距和自动引导线，排版面板可直接开关编号。"],["2026-12-30","4.8","置顶示意图风格，左下角可查看统计，恢复独立自动整理，优化站距，置顶排版入口，支持逐段勾选锁定并补充两座城市的案例介绍。"],["2026-12-30","4.7","自动整理保留地理主方向，优化城乡站名推荐，新增个人收藏夹和作者作品编辑。"],["2026-12-30","4.6","新增创作首页、七套示意图主题、印刷与透明导出、附近地名暂命名、收藏关注、精选和授权二创。"],["2026-12-30","4.5","新增智能吸附、框选批量编辑、站名引导线、按站拆分、端点合并、支线、建设状态和地理里程统计。"],["2026-12-30","4.4","新增迷你播放器、音量记忆和月份时段歌单视图，更新作品广场入口。"],["2026-12-30","4.3","新增背景音乐《☾》· 沙皮，点击底栏音符可关闭，自动记住偏好。"],["2026-12-30","4.2","修正起点续画站序，新增头像菜单、会员占位页和作品广场。"],["2026-12-30","4.1","头像入口与个人主页上线，支持更换头像、VIP 皇冠和云端工程管理。"],["2026-12-30","4.0","新增微信绑定、解绑与扫码登录支持。微信开放平台配置完成后启用，保留密码登录。"],["2026-12-30","3.9","天地图改为浏览器直连，支持站长登录免填。"],["2026-12-30","3.8","新增天地图站点服务，保留个人浏览器密钥选项。"],["2026-12-30","3.7","街道图优先加载中心区域，等高线分块显示并缓存。新增天地图矢量、影像和地形选项，需浏览器端密钥。"],["2026-12-29","3.6","等高线跟随地图实时平移，预加载视口周边地形。"],["2026-12-29","3.5","地理图支持校园级放大、70 米与 100 米预设及户外等高线底图。"],["2026-12-29","3.4","地理图与示意图独立保存拐点，切换视图保留原有站间走向。"],["2026-12-29","3.3","手机添加拐点时保持画布可见。新增整线与区间几何继承，可同步或独立复制。"],["2026-12-29","3.2","云端自动保存改为最后一次编辑后 60 秒，本机持续保存，Ctrl S 立即同步。"],["2026-12-29","3.1","新增云端自动保存、Ctrl S 快速保存与带时间的历史版本。普通工程保留最近三个版本，VIP 不限工程和版本数量。"],["2026-12-29","3.0","新增独立账号、登录注册和个人云端工程。每个账号最多保存 10 个工程。"],["2026-12-29","2.11","首次进入可选桂林、江州案例或空白画布，已有草稿自动恢复。"],
+const releases=[["2026-12-31","6.6","影片自动检测编码器。建设历史与填写草稿在本机独立保存，支持恢复。"],["2026-12-31","6.5","新增 30 / 60 帧逐帧导出，支持配乐。底图按完整图层切换，逐帧导出等待高清底图。"],["2026-12-31","6.4.2","地理巡游按年展示线网，同年聚焦新增区段。优化底图连续显示和视频帧率，建设轨道标注开通年月。"],["2026-12-31","6.4.1","巡游按路径长度匀速推进，按已开通范围取景。缩放时保持完整底图并动态避让站名。"],["2026-12-31","6.4","修复安卓触屏账号菜单闪退，支持在此设备保持登录 30 天。"],["2026-12-31","6.3","影片自动生成彩色站名、全网与年代片头。发展史和巡游可独立调节自动镜头倍率。"],["2026-12-31","6.2","影片制作新增线网编年史，按开通年月逐段点亮，支持自填介绍和本地配乐导出。"],["2026-12-31","6.1.2","放慢巡游镜头并拉近跟拍距离，换线时全网停留 3 秒。"],["2026-12-31","6.1.1","冬夜歌单新增两首原创钢琴曲，12 月至次年 2 月的夜间三首循环播放。"],["2026-12-31","6.1","地理发展巡游沿建设区段跟拍，显示开通区间和新增站数。单线巡游支持街道底图，去除站名白色底块。"],["2026-12-31","6.0","影片制作上线，支持七套模板、镜头关键帧、线路动画、动态统计与无声视频导出。建设历史自动补齐未安排的区段，保留已有项目。"],["2026-12-31","5.4.1","路径规划和等时圈支持输入站名联想，优先匹配站名开头。"],["2026-12-31","5.4","逐站估时、制式限速、停站与换乘明细，多方案规划与动态等时圈。"],["2026-12-31","5.3","地理图可仅显示主要站名，线路支持选填交通制式，线网分析统一为五个直接切换的标签页。"],["2026-12-31","5.2.1","地理历史预览按缩放避让站名，优先交通枢纽、换乘站及首末站，支持双指缩放与主要站名筛选。"],["2026-12-31","5.2","环线双向分期、暂缓开站、快捷年月、标号避让、路径与拓扑分析、等时圈及历年图表。"],["2026-12-31","5.1","线网分析、覆盖范围和问题定位。时间轴支持终版叠图、清空历史和年月联动。"],["2026-12-31","5.0","建设时间轴上线，支持自动分期、区段编辑和动态运营预览。"],["2026-12-31","4.10","新增纽约、曼彻斯特、伦敦、巴黎、柏林风格，扩充底图和跨区域比例尺，自动标注铁路与机场。"],["2026-12-31","4.9.2","重绘五城换乘符号、站码和风格预览。"],["2026-12-30","4.9.1","修复顶部风格入口。"],["2026-12-30","4.9","优化示意图站名与站点对应关系、直线站距和自动引导线，排版面板可直接开关编号。"],["2026-12-30","4.8","置顶示意图风格，左下角可查看统计，恢复独立自动整理，优化站距，置顶排版入口，支持逐段勾选锁定并补充两座城市的案例介绍。"],["2026-12-30","4.7","自动整理保留地理主方向，优化城乡站名推荐，新增个人收藏夹和作者作品编辑。"],["2026-12-30","4.6","新增创作首页、七套示意图主题、印刷与透明导出、附近地名暂命名、收藏关注、精选和授权二创。"],["2026-12-30","4.5","新增智能吸附、框选批量编辑、站名引导线、按站拆分、端点合并、支线、建设状态和地理里程统计。"],["2026-12-30","4.4","新增迷你播放器、音量记忆和月份时段歌单视图，更新作品广场入口。"],["2026-12-30","4.3","新增背景音乐《☾》· 沙皮，点击底栏音符可关闭，自动记住偏好。"],["2026-12-30","4.2","修正起点续画站序，新增头像菜单、会员占位页和作品广场。"],["2026-12-30","4.1","头像入口与个人主页上线，支持更换头像、VIP 皇冠和云端工程管理。"],["2026-12-30","4.0","新增微信绑定、解绑与扫码登录支持。微信开放平台配置完成后启用，保留密码登录。"],["2026-12-30","3.9","天地图改为浏览器直连，支持站长登录免填。"],["2026-12-30","3.8","新增天地图站点服务，保留个人浏览器密钥选项。"],["2026-12-30","3.7","街道图优先加载中心区域，等高线分块显示并缓存。新增天地图矢量、影像和地形选项，需浏览器端密钥。"],["2026-12-29","3.6","等高线跟随地图实时平移，预加载视口周边地形。"],["2026-12-29","3.5","地理图支持校园级放大、70 米与 100 米预设及户外等高线底图。"],["2026-12-29","3.4","地理图与示意图独立保存拐点，切换视图保留原有站间走向。"],["2026-12-29","3.3","手机添加拐点时保持画布可见。新增整线与区间几何继承，可同步或独立复制。"],["2026-12-29","3.2","云端自动保存改为最后一次编辑后 60 秒，本机持续保存，Ctrl S 立即同步。"],["2026-12-29","3.1","新增云端自动保存、Ctrl S 快速保存与带时间的历史版本。普通工程保留最近三个版本，VIP 不限工程和版本数量。"],["2026-12-29","3.0","新增独立账号、登录注册和个人云端工程。每个账号最多保存 10 个工程。"],["2026-12-29","2.11","首次进入可选桂林、江州案例或空白画布，已有草稿自动恢复。"],
  [
   "2026-12-29",
   "2.10",
@@ -817,6 +817,26 @@ function labelStations49(segments){
 }
 
 
+function historyKey66(){
+ return 'gh.history66.'+(currentCloud?.id?'cloud.'+currentCloud.id:'local.'+(D.historyId66||D.lines[0]?.id))
+}
+function historyData66(){return {timeline:(D.timeline||[]).map(({l,a,b,p,c,o})=>({l,a,b,p,c,o})),hold52:D.hold52||[]}}
+function read66(){return JSON.parse(localStorage.getItem(historyKey66())||'{}')}
+function write66(form,commit=false){
+ const note=$('#note66');
+ try{
+ const data=read66(),now=Date.now();
+ if(commit){
+ const value=historyData66();
+ if(data.latest&&JSON.stringify(data.latest.value)!==JSON.stringify(value))data.previous=data.latest;
+ data.latest={value,time:now}
+ }
+ if(form!==undefined)data.form=form;
+ localStorage.setItem(historyKey66(),JSON.stringify(data));
+ if(note)note.textContent=(data.form?'填写草稿已存':'建设历史已存')+' · 本机 '+new Date(now).toLocaleString();
+ if($('#recover66'))$('#recover66').hidden=!data.previous&&JSON.stringify(data.latest?.value)===JSON.stringify(historyData66())
+ }catch{if(note)note.textContent='本机独立保存失败，请导出工程备份';else show('建设历史独立保存失败，请导出工程备份')}
+}
 function history50(){
  const routes=D.lines.filter(l=>!l.hidden&&l.p.filter(p=>p.s).length>1);
  if(!routes.length)return show('先画一条至少包含两站的线路，再来设置建设时间');
@@ -825,7 +845,7 @@ function history50(){
  const bounds=mapBounds(true,true),pad=Math.max(bounds.w,bounds.h)*.06+20;
  let box=[bounds.x-pad,bounds.y-pad,bounds.w+2*pad,bounds.h+2*pad],timer,at,dates=[],edit=-1;
  dialog('线网发展时间轴',`<div id="hist50"><section><div class="bar50" id="zoom521"><button id="minus50" title="缩小">−</button><button id="fit50">全图</button><button id="plus50" title="放大">＋</button><span id="pct50"></span><label id="major521"><input id="major50" type="checkbox"> 仅主要站名</label></div><svg id="scene50" preserveAspectRatio="xMidYMid meet"></svg><div class="bar50"><b id="score50"></b><label><input id="compare50" type="checkbox" checked> 叠加终版</label></div><div class="bar50"><button id="prev50">◀</button><button id="play50">播放</button><button id="next50">▶</button><input type="month" id="when50"><label><input id="only50" type="checkbox"> 仅运营</label></div><input id="range50" type="range" step="1"><div id="ends50"></div><small>滚轮缩放 · 拖动画面平移 · 双击复位　灰点线为规划，彩色虚线为在建</small></section>
- <aside><b>① 生成分期草案</b><p>保留已排项目，只补空缺。新增区段从最后一期之后开始开通。</p><div class="bar50"><input type="number" id="start50" value="2030"><span>至</span><input type="number" id="end50" value="2060"></div>
+ <aside><b>建设历史 · 本机独立保存</b><small id="note66" role="status"></small><button id="recover66" hidden>恢复本机记录</button><hr><b>① 生成分期草案</b><p>保留已排项目，只补空缺。新增区段从最后一期之后开始开通。</p><div class="bar50"><input type="number" id="start50" value="2030"><span>至</span><input type="number" id="end50" value="2060"></div>
  <select id="mode50"><option>稳健 · 中心优先</option><option>快速 · 多线并进</option><option>枢纽 · 铁路机场优先</option></select>
  <button id="auto50" class="primary">自动补齐建设历史</button>
  <button id="clear50">清空建设历史</button><hr><b>② 手动分期</b><p>选线路和首末站，沿站序分段。未安排区段暂不显示。</p>
@@ -985,7 +1005,7 @@ el('major').onchange=draw;$('#major521').style.display=D.geo?'flex':'none';el('f
  el(k+'Y').onchange=el(k+'M').onchange=ev=>{
  let y=+el(k+'Y').value||+(el(keys[i-1])?.value||el('start').value).slice(0,4),m=+el(k+'M').value||1;
  v.value=ev.target.value?date(y*12+m-1):'';
- if(v.value)for(let j=i+1;j<3;j++)el(keys[j]).value=date(month(v.value)+j-i);
+ if(v.value)for(let j=i+1;j<3;j++){if(edit>=0&&month(el(keys[j]).value)>month(el(keys[j-1]).value))continue;el(keys[j]).value=date(month(el(keys[j-1]).value)+1)}
  syncDates()
  }
  });syncDates();
@@ -1003,7 +1023,7 @@ el('major').onchange=draw;$('#major521').style.display=D.geo?'flex':'none';el('f
  go(t??+r.max)
  }
  function save(es,t){change(()=>{D.timeline=es;if(!es.length)D.hold52=[]});holds();el('cancel').onclick();refresh(t)}
- el('cancel').onclick=()=>{edit=-1;el('add').textContent='添加区段';el('cancel').hidden=true;el('err').textContent=''};
+ el('cancel').onclick=()=>{write66(null);edit=-1;el('add').textContent='添加区段';el('cancel').hidden=true;el('err').textContent=''};
  el('list').onclick=ev=>{let b=ev.target.closest('button');if(!b)return;let i=+(b.dataset.edit??b.dataset.del),e=events()[i];if(b.hasAttribute('data-del'))return save(events().filter((_,k)=>k!==i),at);
  let j=routes.findIndex(l=>l.id===e.l);if(j<0)return;
  edit=i;el('line').value=j;options();let [a,z]=indices(line(),e);el('from').value=a;el('to').value=z>stops(line()).length?z-stops(line()).length:z;ring(true);
@@ -1034,6 +1054,47 @@ el('major').onchange=draw;$('#major521').style.display=D.geo?'flex':'none';el('f
  if(last&&firstMonth>z*12+11)return err('请将末年调至已安排的最后一期之后。');const extra=jobs.map(({score,...e},i)=>{let t=i/Math.max(1,jobs.length-1),o=firstMonth+Math.round((lastMonth-firstMonth)*(mode===1?jobs.length<=3?t:Math.floor(i/3)/Math.max(1,Math.floor((jobs.length-1)/3)):mode===0?Math.sqrt(t):t));return {...e,o,p:o-60,c:o-36}});save([...existing,...extra],extra[0].o);show("保留 "+existing.length+" 个项目，新增 "+extra.length+" 个项目")
  };
  refresh()
+ const fields66=['start','end','mode','from','to','way','stop','later',...keys.flatMap(k=>[k,k+'Y',k+'M'])];
+ function draft66(){
+ el('cancel').hidden=false;
+ const values=Object.fromEntries(fields66.map(k=>[k,el(k)?.value]));
+ for(const k of keys){const y=+values[k+'Y'],m=+values[k+'M'];if(y>=1000&&y<=9999&&m)values[k]=date(y*12+m-1)}
+ const ids=stops(line());values.fromId=ids[+values.from];values.toId=ids[+values.to%ids.length];values.stopId=ids[+values.stop];values.loopEnd=+values.to===ids.length;
+ write66({l:line().id,values,editing:events()[edit]||null,time:Date.now()})
+ }
+ const panel66=$('#hist50 aside');
+ for(const type of ['input','change'])panel66.addEventListener(type,e=>{if(fields66.concat('line').some(k=>el(k)===e.target))draft66()});
+ panel66.addEventListener('click',e=>{if(e.target.closest('#lastDate50,#yearAfter50,#yearBefore50'))draft66()});
+ function restoreForm66(f){
+ let idx=routes.findIndex(l=>l.id===f.l);if(idx<0)return;
+ el('line').value=idx;el('line').onchange();
+ for(const k of fields66)if(el(k)&&f.values[k]!=null)el(k).value=f.values[k];
+ const ids=stops(line());
+ for(const k of ['from','to','stop']){
+ const n=ids.indexOf(f.values[k+'Id']);if(n>=0)el(k).value=k==='to'&&f.values.loopEnd&&n===0?ids.length:n
+ }
+ ring('way');edit=f.editing?events().findIndex(e=>JSON.stringify(e)===JSON.stringify(f.editing)):-1;
+ el('cancel').hidden=false;el('add').textContent=edit<0?'添加区段':'保存修改';
+ $('#note66').textContent='已续填本机草稿 · '+new Date(f.time).toLocaleString()
+ }
+ function loadHistory66(){
+ const data=read66(),same=JSON.stringify(data.latest?.value)===JSON.stringify(historyData66());
+ const copy=same?data.previous:data.latest;
+ $('#recover66').hidden=!copy;
+ if(!copy)return show('当前已是本机最新记录');
+ if(!confirm('恢复 '+new Date(copy.time).toLocaleString()+' 的 '+copy.value.timeline.length+' 个项目及暂缓开站安排？仅替换建设历史，关闭时间轴后可撤销。'))return;
+ const valid=q=>D.lines.find(l=>l.id===q.l);
+ if(copy.value.timeline.some(q=>!valid(q)||![q.a,q.b].every(id=>stops(valid(q)).includes(id)))||copy.value.hold52.some(q=>!valid(q)||!stops(valid(q)).includes(q.s)))return err('当前工程线路或车站不匹配，未覆盖。');
+ change(()=>Object.assign(D,clone(copy.value)));el('cancel').onclick();holds();refresh()
+ }
+ $('#recover66').onclick=()=>{try{loadHistory66()}catch{err('无法读取本机记录')}};
+ try{
+ const data=read66(),same=JSON.stringify(data.latest?.value)===JSON.stringify(historyData66());
+ $('#recover66').hidden=!data.previous&&(!data.latest||same);
+ if(data.latest)$('#note66').textContent=(same?'本机已存 · ':'另有本机记录 · ')+new Date(data.latest.time).toLocaleString();
+ else write66(undefined,true);
+ if(data.form)restoreForm66(data.form)
+ }catch{$('#note66').textContent='本机存储不可用，请导出工程备份'}
 }
 $('#topStyle').insertAdjacentHTML('afterend','<button id="history50" title="设置建设区段并播放发展历史">时间轴</button>');
 $('#history50').onclick=history50;
@@ -1325,7 +1386,7 @@ function film60(){
  <hr><b>③ 镜头关键帧</b><p>暂停在想要的时间，拖动预览、调整缩放，再记录镜头。两个镜头之间自动过渡。</p>
  <label>缩放<input id="zoom60" type="range" min=".6" max="10" step=".01"></label>
  <div class="duo60"><button id="key60">记录镜头</button><button id="resetCam60">恢复自动</button></div>
- <hr><label>视频导出<select id="mode60"><option value="30">逐帧生成 · 30 FPS · WebM</option><option value="60">逐帧生成 · 60 FPS · WebM</option><option value="0">兼容录制 · 实时播放</option></select></label><button class="primary" id="export60">导出无声视频</button><p id="status60">逐帧生成无需播放。请保持页面打开，长片建议使用电脑。</p>
+ <hr><label>视频导出<select id="mode60"><option value="30">自动选择编码 · 30 FPS</option><option value="60">自动选择编码 · 60 FPS</option><option value="0">兼容录制 · 实时播放</option></select></label><button class="primary" id="export60">导出无声视频</button><p id="status60">逐帧生成无需播放。请保持页面打开，长片建议使用电脑。</p>
  </aside></div>`);
  const ui=k=>document.getElementById(k+'60'),cv=ui('screen'),c=cv.getContext('2d'),seek=ui('seek'),mix=(a,b,f)=>a+(b-a)*f,lim=x=>clamp(x,0,1),smooth=x=>lim(x)**2*(3-2*lim(x)),ptAt=(id,geo)=>!!D.geo===geo?S(id):S(id).alt||S(id);
  let t=cfg.duration,raf=0,playing=false,record=null,manual=null,dragging=null,begin=0,W,H,F,proj,segments,tiles=[],tileKey='',ended=false;
@@ -1735,6 +1796,14 @@ function prepare(){
  controls.forEach(b=>b.disabled=true);button.textContent='取消生成';offline65=true;
  record={state:'encoding',stop(){cancelled=true}};ui('studio').classList.add('record60');
  try{
+ status.textContent='正在试编码，检测当前分辨率和配乐支持…';
+ const choice=await choose66(cv,+ui('mode').value,buffer);
+ if(cancelled||ended)return;
+ if(!choice){
+ ui('mode').value='0';
+ if(window.MediaRecorder&&cv.captureStream){status.textContent='当前设备不支持本次逐帧编码，已切换到兼容录制。再次点击导出开始实时播放。';return}
+ throw Error('浏览器没有可用的视频编码功能。')
+ }
  const blob=await encode65(cv,cfg.duration+pre(),+ui('mode').value,buffer,cfg.volume/100,async(sec,i,n)=>{
  t=sec-pre();const start=performance.now();
  for(;;){
@@ -1745,10 +1814,10 @@ function prepare(){
  if(performance.now()-start>30000)throw Error('底图等待超时，未输出缺图视频。请重试或关闭街道底图。');
  await new Promise(r=>setTimeout(r,100))
  }
- if(i%5===0)status.textContent='正在逐帧生成 '+(100*i/n).toFixed(1)+'% · '+(i+1)+' / '+n
- },()=>cancelled||ended);
+ if(i%5===0)status.textContent=choice.label+' · 正在逐帧生成 '+(100*i/n).toFixed(1)+'% · '+(i+1)+' / '+n
+ },()=>cancelled||ended,choice);
  if(cancelled||ended||!blob){status.textContent='已取消生成';return}
- const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=(cfg.title||'轨绘')+'.webm';status.textContent='已完成 · ';a.textContent='下载视频';status.append(a);a.click();modal.addEventListener('close',()=>setTimeout(()=>URL.revokeObjectURL(a.href),60000),{once:true})
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=(cfg.title||'轨绘')+'.'+choice.ext;status.textContent='已完成 · ';a.textContent='下载视频';status.append(a);a.click();modal.addEventListener('close',()=>setTimeout(()=>URL.revokeObjectURL(a.href),60000),{once:true})
  }catch(e){status.textContent=e.message||'编码失败，请改用兼容录制。'}
  finally{record=null;offline65=false;controls.forEach(b=>b.disabled=false);button.textContent=label;ui('studio').classList.remove('record60');t=old;if(!ended)draw()}
  }
@@ -1762,7 +1831,7 @@ function prepare(){
  let stream,dest,chunks=[];
  function unlock(){ui('intro').disabled=false;if(dest)gain.disconnect(dest);stream?.getTracks().forEach(l=>l.stop());record=null;ui('studio').classList.remove('record60');ui('export').textContent=buffer?'导出配乐视频':'导出无声视频'}
  try{
- const type=[buffer?'video/webm;codecs=vp9,opus':'video/webm;codecs=vp9','video/webm','video/mp4'].find(m=>MediaRecorder.isTypeSupported(m));
+ const type=['video/mp4',buffer?'video/webm;codecs=vp9,opus':'video/webm;codecs=vp9',buffer?'video/webm;codecs=vp8,opus':'video/webm;codecs=vp8','video/webm'].find(m=>MediaRecorder.isTypeSupported(m));
  if(!type)throw Error();
  stream=cv.captureStream(60);if(buffer){dest=ac.createMediaStreamDestination();gain.connect(dest);stream.addTrack(dest.stream.getAudioTracks()[0])}record=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:12500000});
  record.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
@@ -1776,20 +1845,39 @@ function prepare(){
 }
 
 
-async function encode65(canvas,seconds,fps,music,volume,paint,cancelled){
+async function choose66(canvas,fps,music){
+ const {width,height}=canvas;
+ if(!window.VideoEncoder||!window.VideoFrame)return null;
+ if(music){
+ try{if(!window.AudioEncoder||!window.AudioData||!(await AudioEncoder.isConfigSupported({codec:'opus',sampleRate:48000,numberOfChannels:Math.min(2,music.numberOfChannels),bitrate:128000})).supported)return null}catch{return null}
+ }
+ for(const [codec,id,label] of [['vp09.00.41.08','V_VP9','VP9'],['vp8','V_VP8','VP8'],['avc1.42E02A','V_MPEG4/ISO/AVC','H.264']]){
+ const avc=label==='H.264',cfg={codec,width,height,framerate:fps,bitrate:fps===60?9000000:6000000,latencyMode:avc?'realtime':'quality',...(avc?{avc:{format:'avc'}}:{})};
+ let encoder,frame,ok=false;
+ try{
+ if(!(await VideoEncoder.isConfigSupported(cfg)).supported)continue;
+ encoder=new VideoEncoder({output:(c,m)=>{ok=!!c.byteLength&&(!avc||!!m?.decoderConfig?.description)},error:()=>{ok=false}});
+ encoder.configure(cfg);frame=new VideoFrame(canvas,{timestamp:0});encoder.encode(frame,{keyFrame:true});
+ await Promise.race([encoder.flush(),new Promise((_,reject)=>setTimeout(reject,4000))]);
+ if(ok)return {cfg,id,label,avc,ext:avc?'mkv':'webm'}
+ }catch{}finally{frame?.close();if(encoder&&encoder.state!=='closed')encoder.close()}
+ }
+ return null
+}
+async function encode65(canvas,seconds,fps,music,volume,paint,cancelled,choice){
+ const {cfg,avc,id}=choice;let privateData;
  const bytes=(...v)=>new Uint8Array(v),num=(n,w=1)=>{while(n>=256**w)w++;let a=new Uint8Array(w);while(w){a[--w]=n%256;n=Math.floor(n/256)}return a};
  const float=n=>{let a=new Uint8Array(8);new DataView(a.buffer).setFloat64(0,n);return a};
  const el=(id,...data)=>{let body=new Blob(data),n=body.size,w=1;while(n>=128**w-1)w++;return new Blob([num(id),num(128**w+n,w),body])};
- const header=el(0x1a45dfa3,el(0x4286,num(1)),el(0x42f7,num(1)),el(0x42f2,num(4)),el(0x42f3,num(8)),el(0x4282,'webm'),el(0x4287,num(4)),el(0x4285,num(2)));
+ const header=el(0x1a45dfa3,el(0x4286,num(1)),el(0x42f7,num(1)),el(0x42f2,num(4)),el(0x42f3,num(8)),el(0x4282,avc?'matroska':'webm'),el(0x4287,num(4)),el(0x4285,num(2)));
  const info=el(0x1549a966,el(0x2ad7b1,num(1000000)),el(0x4489,float(seconds*1000)),el(0x4d80,'Guihui'),el(0x5741,'Guihui'));
- const {width,height}=canvas,tracks=[el(0xae,el(0xd7,num(1)),el(0x73c5,num(1)),el(0x83,num(1)),el(0x86,'V_VP8'),el(0x23e383,num(Math.round(1e9/fps))),el(0xe0,el(0xb0,num(width)),el(0xba,num(height))))];
+ const {width,height}=canvas,tracks=[el(0xae,el(0xd7,num(1)),el(0x73c5,num(1)),el(0x83,num(1)),el(0x86,id),el(0x23e383,num(Math.round(1e9/fps))),el(0xe0,el(0xb0,num(width)),el(0xba,num(height))))];
  let error,video,audio,sample=0,clusters=[],blocks=[],channels=music?Math.min(2,music.numberOfChannels):0;
- const fail=e=>error=e,output=track=>chunk=>{
+ const fail=e=>error=e,output=track=>(chunk,meta)=>{
+ if(track===1&&avc&&meta?.decoderConfig?.description)privateData??=new Uint8Array(meta.decoderConfig.description);
  const data=new Uint8Array(chunk.byteLength);chunk.copyTo(data);
  blocks.push({track,time:Math.max(0,Math.round(chunk.timestamp/1000)),key:chunk.type==='key',data})
  };
- const cfg={codec:'vp8',width,height,framerate:fps,bitrate:fps===60?9000000:6000000,latencyMode:'quality'};
- if(!window.VideoEncoder||!(await VideoEncoder.isConfigSupported(cfg)).supported)throw Error('浏览器不支持 VP8 逐帧编码，请选择兼容录制。');
  try{
  video=new VideoEncoder({output:output(1),error:fail});video.configure(cfg);
  if(music){
@@ -1826,6 +1914,10 @@ async function encode65(canvas,seconds,fps,music,volume,paint,cancelled){
  clusters.push(el(0x1f43b675,el(0xe7,num(start)),...blocks.map(b=>{const d=b.time-start;return el(0xa3,bytes(128+b.track,d>>8,d,b.key?128:0),b.data)})));blocks=[]
  }
  }
- return new Blob([header,el(0x18538067,info,el(0x1654ae6b,...tracks),...clusters)],{type:'video/webm'})
+ if(avc){
+ if(!privateData)throw Error('H.264 编码信息缺失，请使用兼容录制。');
+ tracks[0]=el(0xae,el(0xd7,num(1)),el(0x73c5,num(1)),el(0x83,num(1)),el(0x86,id),el(0x63a2,privateData),el(0x23e383,num(Math.round(1e9/fps))),el(0xe0,el(0xb0,num(width)),el(0xba,num(height))))
+ }
+ return new Blob([header,el(0x18538067,info,el(0x1654ae6b,...tracks),...clusters)],{type:avc?'video/x-matroska':'video/webm'})
  }finally{for(const e of [video,audio])if(e&&e.state!=='closed')e.close()}
 }

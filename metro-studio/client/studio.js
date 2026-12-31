@@ -52,7 +52,9 @@ function restore(){
  if(!q.result){if(!modal.open)!direct46()&&home46(true);return}try{if(q.result){D=loadDoc(q.result.D);currentCloud=q.result.currentCloud||null;cloudContext.link=currentCloud;if(q.result.cloudDirty)planCloud(q.result.cloudDue||undefined);active=L(q.result.active)?.id||D.lines[0]?.id;fit();render();if(!direct46()&&!modal.open)home46(false)}saved(true,'已保存到本机')}catch{saved(false,'请导出备份')}}}
 }
 const snapshot=()=>({D:clone(D),active,currentCloud,cloudContext});
-function commit(old){syncTracks(old.D);syncPairs();
+function commit(old){
+ if(old.cloudContext===cloudContext&&JSON.stringify([old.D.timeline,old.D.hold52])!==JSON.stringify([D.timeline,D.hold52]))write66(undefined,true);
+ syncTracks(old.D);syncPairs();
  undo.push(old);if(undo.length>80)undo.shift();redo=[];persist(true);render()
 }
 function change(fn){const old=snapshot();fn();commit(old)}
@@ -60,7 +62,7 @@ function history(back){
  $('#sizePanel').hidden=true;
  let a=back?undo:redo,b=back?redo:undo;if(!a.length)return;
  const state=a.pop();b.push(snapshot());const different=state.D.title!==D.title;
- D=state.D;active=state.active;clearTimeout(autoTimer);cloudContext=state.cloudContext||{};currentCloud=cloudContext.link||null;sel=null;first=null;preview=null;drag=null;
+ const was66=JSON.stringify(historyData66());D=state.D;active=state.active;clearTimeout(autoTimer);cloudContext=state.cloudContext||{};currentCloud=cloudContext.link||null;if(was66!==JSON.stringify(historyData66())&&b.at(-1).cloudContext===cloudContext)write66(null,true);sel=null;first=null;preview=null;drag=null;
  if(!L(drawing)||!L(drawing).p.length)drawing=null;
  if(different||!!D.geo!==!!b.at(-1).D.geo||JSON.stringify(D.map)!==JSON.stringify(b.at(-1).D.map)){tab='layers';tool='select';drawing=null;fit()}
  persist(true);render()
