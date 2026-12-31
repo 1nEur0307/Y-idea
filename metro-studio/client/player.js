@@ -6,6 +6,8 @@ const btn=(id,k,label)=>'<button id="'+id+'" aria-label="'+label+'" title="'+lab
 const read=(k,d)=>{try{return localStorage.getItem('guihui-'+k)??d}catch{return d}},save=(k,v)=>{try{localStorage.setItem('guihui-'+k,v)}catch{}};
 let enabled=read('music','on')!=='off',vol=Math.max(0,Math.min(100,Number(read('volume','22'))||0)),last=vol||22,starting=false;
 const parts=['清晨','午后','夜晚'],tracks=[{name:'☾',artist:'沙皮',url:'/music-43.mp3',duration:215}],lists={};
+const winter=[tracks[0],{name:'候车室的雨',artist:'轨绘 · 原创',url:'/winter0.ogg',duration:96},{name:'冬江微光',artist:'轨绘 · 原创',url:'/winter1.ogg',duration:96}];
+for(const m of [12,1,2])lists[m+'-2']=winter;
 let follow=true,period=0,list=tracks,idx=0;
 audio.preload='none';audio.volume=vol/100;audio.loop=true;
 panel.innerHTML='<div class="playerBar"><b>随听歌单</b><span id="localTime"></span>'+btn('dismissMusic','close','收起播放器')+'</div>'+
@@ -23,7 +25,7 @@ function paint(){
  dock.setAttribute('aria-pressed',String(on));dock.innerHTML=ico('note')+'<span>'+list[idx].name+' · '+list[idx].artist+'</span>';
  q('songName').textContent=list[idx].name;q('artist').textContent=list[idx].artist;
  q('prevSong').disabled=q('nextSong').disabled=list.length<2;
- q('songList').innerHTML=list.map((t,i)=>'<button data-song="'+i+'">'+(idx===i?ico(on?'pause':'play'):i+1)+'<span>'+t.name+' · '+t.artist+'</span><small>'+clock(t.duration)+'</small></button>').join('')+(list===tracks?'<small>通用曲目 · 暂无本时段专属歌曲</small>':'');
+ q('songList').innerHTML=(list===winter?'<small>冬夜 · 三首循环</small>':'')+list.map((t,i)=>'<button data-song="'+i+'">'+(idx===i?ico(on?'pause':'play'):i+1)+'<span>'+t.name+' · '+t.artist+'</span><small>'+clock(t.duration)+'</small></button>').join('')+(list===tracks?'<small>通用曲目 · 暂无本时段专属歌曲</small>':'');
  progress()
 }
 async function play(){
@@ -33,13 +35,13 @@ async function play(){
 }
 function toggle(){enabled=audio.paused&&!starting;save('music',enabled?'on':'off');if(enabled)play();else{audio.pause();paint()}}
 function volume(v){vol=v;if(v)last=v;audio.volume=v/100;slider.value=v;save('volume',String(v));q('volText').textContent=v+'%';const m=q('muteSong');m.innerHTML=ico(v?'sound':'mute');m.title=v?'静音':'恢复音量';m.setAttribute('aria-label',m.title)}
-function switchSong(i){idx=(i+list.length)%list.length;audio.src=list[idx].url;audio.loop=list.length===1;paint();if(enabled)play()}
+function switchSong(i){starting=false;idx=(i+list.length)%list.length;audio.src=list[idx].url;audio.loop=list.length===1;paint();if(enabled)play()}
 function schedule(){
  const now=new Date(),h=now.getHours();q('localTime').textContent=now.toTimeString().slice(0,5);
  if(follow){month.value=now.getMonth()+1;period=h<6||h>=18?2:h<12?0:1}
  tabs.forEach((b,i)=>b.classList.toggle('on',i===period));q('followClock').classList.toggle('on',follow);
  const next=lists[month.value+'-'+period]||tracks;
- if(next!==list){list=next;switchSong(0)}
+ if(next!==list){const current=list[idx];list=next;if(audio.src&&list.includes(current)){idx=list.indexOf(current);audio.loop=list.length===1;paint()}else switchSong(0)}
 }
 month.onchange=()=>{follow=false;schedule()};tabs.forEach((b,i)=>b.onclick=()=>{follow=false;period=i;schedule()});
 q('followClock').onclick=()=>{follow=true;schedule()};
