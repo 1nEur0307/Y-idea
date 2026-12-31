@@ -416,7 +416,7 @@ function arrangeNetwork(opt){
  labelStations49(segments);
  sel=null;
 }
-const releases=[["2026-12-31","6.1.1","冬夜歌单新增两首原创钢琴曲，12 月至次年 2 月的夜间三首循环播放。"],["2026-12-31","6.1","地理发展巡游沿建设区段跟拍，显示开通区间和新增站数。单线巡游支持街道底图，去除站名白色底块。"],["2026-12-31","6.0","影片制作上线，支持七套模板、镜头关键帧、线路动画、动态统计与无声视频导出。建设历史自动补齐未安排的区段，保留已有项目。"],["2026-12-31","5.4.1","路径规划和等时圈支持输入站名联想，优先匹配站名开头。"],["2026-12-31","5.4","逐站估时、制式限速、停站与换乘明细，多方案规划与动态等时圈。"],["2026-12-31","5.3","地理图可仅显示主要站名，线路支持选填交通制式，线网分析统一为五个直接切换的标签页。"],["2026-12-31","5.2.1","地理历史预览按缩放避让站名，优先交通枢纽、换乘站及首末站，支持双指缩放与主要站名筛选。"],["2026-12-31","5.2","环线双向分期、暂缓开站、快捷年月、标号避让、路径与拓扑分析、等时圈及历年图表。"],["2026-12-31","5.1","线网分析、覆盖范围和问题定位。时间轴支持终版叠图、清空历史和年月联动。"],["2026-12-31","5.0","建设时间轴上线，支持自动分期、区段编辑和动态运营预览。"],["2026-12-31","4.10","新增纽约、曼彻斯特、伦敦、巴黎、柏林风格，扩充底图和跨区域比例尺，自动标注铁路与机场。"],["2026-12-31","4.9.2","重绘五城换乘符号、站码和风格预览。"],["2026-12-30","4.9.1","修复顶部风格入口。"],["2026-12-30","4.9","优化示意图站名与站点对应关系、直线站距和自动引导线，排版面板可直接开关编号。"],["2026-12-30","4.8","置顶示意图风格，左下角可查看统计，恢复独立自动整理，优化站距，置顶排版入口，支持逐段勾选锁定并补充两座城市的案例介绍。"],["2026-12-30","4.7","自动整理保留地理主方向，优化城乡站名推荐，新增个人收藏夹和作者作品编辑。"],["2026-12-30","4.6","新增创作首页、七套示意图主题、印刷与透明导出、附近地名暂命名、收藏关注、精选和授权二创。"],["2026-12-30","4.5","新增智能吸附、框选批量编辑、站名引导线、按站拆分、端点合并、支线、建设状态和地理里程统计。"],["2026-12-30","4.4","新增迷你播放器、音量记忆和月份时段歌单视图，更新作品广场入口。"],["2026-12-30","4.3","新增背景音乐《☾》· 沙皮，点击底栏音符可关闭，自动记住偏好。"],["2026-12-30","4.2","修正起点续画站序，新增头像菜单、会员占位页和作品广场。"],["2026-12-30","4.1","头像入口与个人主页上线，支持更换头像、VIP 皇冠和云端工程管理。"],["2026-12-30","4.0","新增微信绑定、解绑与扫码登录支持。微信开放平台配置完成后启用，保留密码登录。"],["2026-12-30","3.9","天地图改为浏览器直连，支持站长登录免填。"],["2026-12-30","3.8","新增天地图站点服务，保留个人浏览器密钥选项。"],["2026-12-30","3.7","街道图优先加载中心区域，等高线分块显示并缓存。新增天地图矢量、影像和地形选项，需浏览器端密钥。"],["2026-12-29","3.6","等高线跟随地图实时平移，预加载视口周边地形。"],["2026-12-29","3.5","地理图支持校园级放大、70 米与 100 米预设及户外等高线底图。"],["2026-12-29","3.4","地理图与示意图独立保存拐点，切换视图保留原有站间走向。"],["2026-12-29","3.3","手机添加拐点时保持画布可见。新增整线与区间几何继承，可同步或独立复制。"],["2026-12-29","3.2","云端自动保存改为最后一次编辑后 60 秒，本机持续保存，Ctrl S 立即同步。"],["2026-12-29","3.1","新增云端自动保存、Ctrl S 快速保存与带时间的历史版本。普通工程保留最近三个版本，VIP 不限工程和版本数量。"],["2026-12-29","3.0","新增独立账号、登录注册和个人云端工程。每个账号最多保存 10 个工程。"],["2026-12-29","2.11","首次进入可选桂林、江州案例或空白画布，已有草稿自动恢复。"],
+const releases=[["2026-12-31","6.1.2","放慢巡游镜头并拉近跟拍距离，换线时全网停留 3 秒。"],["2026-12-31","6.1.1","冬夜歌单新增两首原创钢琴曲，12 月至次年 2 月的夜间三首循环播放。"],["2026-12-31","6.1","地理发展巡游沿建设区段跟拍，显示开通区间和新增站数。单线巡游支持街道底图，去除站名白色底块。"],["2026-12-31","6.0","影片制作上线，支持七套模板、镜头关键帧、线路动画、动态统计与无声视频导出。建设历史自动补齐未安排的区段，保留已有项目。"],["2026-12-31","5.4.1","路径规划和等时圈支持输入站名联想，优先匹配站名开头。"],["2026-12-31","5.4","逐站估时、制式限速、停站与换乘明细，多方案规划与动态等时圈。"],["2026-12-31","5.3","地理图可仅显示主要站名，线路支持选填交通制式，线网分析统一为五个直接切换的标签页。"],["2026-12-31","5.2.1","地理历史预览按缩放避让站名，优先交通枢纽、换乘站及首末站，支持双指缩放与主要站名筛选。"],["2026-12-31","5.2","环线双向分期、暂缓开站、快捷年月、标号避让、路径与拓扑分析、等时圈及历年图表。"],["2026-12-31","5.1","线网分析、覆盖范围和问题定位。时间轴支持终版叠图、清空历史和年月联动。"],["2026-12-31","5.0","建设时间轴上线，支持自动分期、区段编辑和动态运营预览。"],["2026-12-31","4.10","新增纽约、曼彻斯特、伦敦、巴黎、柏林风格，扩充底图和跨区域比例尺，自动标注铁路与机场。"],["2026-12-31","4.9.2","重绘五城换乘符号、站码和风格预览。"],["2026-12-30","4.9.1","修复顶部风格入口。"],["2026-12-30","4.9","优化示意图站名与站点对应关系、直线站距和自动引导线，排版面板可直接开关编号。"],["2026-12-30","4.8","置顶示意图风格，左下角可查看统计，恢复独立自动整理，优化站距，置顶排版入口，支持逐段勾选锁定并补充两座城市的案例介绍。"],["2026-12-30","4.7","自动整理保留地理主方向，优化城乡站名推荐，新增个人收藏夹和作者作品编辑。"],["2026-12-30","4.6","新增创作首页、七套示意图主题、印刷与透明导出、附近地名暂命名、收藏关注、精选和授权二创。"],["2026-12-30","4.5","新增智能吸附、框选批量编辑、站名引导线、按站拆分、端点合并、支线、建设状态和地理里程统计。"],["2026-12-30","4.4","新增迷你播放器、音量记忆和月份时段歌单视图，更新作品广场入口。"],["2026-12-30","4.3","新增背景音乐《☾》· 沙皮，点击底栏音符可关闭，自动记住偏好。"],["2026-12-30","4.2","修正起点续画站序，新增头像菜单、会员占位页和作品广场。"],["2026-12-30","4.1","头像入口与个人主页上线，支持更换头像、VIP 皇冠和云端工程管理。"],["2026-12-30","4.0","新增微信绑定、解绑与扫码登录支持。微信开放平台配置完成后启用，保留密码登录。"],["2026-12-30","3.9","天地图改为浏览器直连，支持站长登录免填。"],["2026-12-30","3.8","新增天地图站点服务，保留个人浏览器密钥选项。"],["2026-12-30","3.7","街道图优先加载中心区域，等高线分块显示并缓存。新增天地图矢量、影像和地形选项，需浏览器端密钥。"],["2026-12-29","3.6","等高线跟随地图实时平移，预加载视口周边地形。"],["2026-12-29","3.5","地理图支持校园级放大、70 米与 100 米预设及户外等高线底图。"],["2026-12-29","3.4","地理图与示意图独立保存拐点，切换视图保留原有站间走向。"],["2026-12-29","3.3","手机添加拐点时保持画布可见。新增整线与区间几何继承，可同步或独立复制。"],["2026-12-29","3.2","云端自动保存改为最后一次编辑后 60 秒，本机持续保存，Ctrl S 立即同步。"],["2026-12-29","3.1","新增云端自动保存、Ctrl S 快速保存与带时间的历史版本。普通工程保留最近三个版本，VIP 不限工程和版本数量。"],["2026-12-29","3.0","新增独立账号、登录注册和个人云端工程。每个账号最多保存 10 个工程。"],["2026-12-29","2.11","首次进入可选桂林、江州案例或空白画布，已有草稿自动恢复。"],
  [
   "2026-12-29",
   "2.10",
@@ -1315,7 +1315,7 @@ function film60(){
  <hr><b>② 线路动画</b><select id="line60">`+opts(ls.map(l=>[l.id,l.name]))+`</select>
  <div id="timing60"><div class="duo60"><label>开始（秒）<input type="number" id="start60" min="0" step=".1"></label><label>持续（秒）<input type="number" id="span60" min=".1" step=".1"></label></div><select id="effect60"><option value="grow">从起点生长</option><option value="reverse">从终点生长</option><option value="both">双向展开</option><option value="fade">淡入</option></select><button id="resetLine60">还原此线时间</button></div>
  <hr><b>③ 镜头关键帧</b><p>暂停在想要的时间，拖动预览、调整缩放，再记录镜头。两个镜头之间自动过渡。</p>
- <label>缩放<input id="zoom60" type="range" min=".6" max="8" step=".01"></label>
+ <label>缩放<input id="zoom60" type="range" min=".6" max="10" step=".01"></label>
  <div class="duo60"><button id="key60">记录镜头</button><button id="resetCam60">恢复自动</button></div>
  <hr><button class="primary" id="export60">导出无声视频</button><p id="status60">按影片时长实时录制，请保持窗口在前台。关闭面板自动保存设置到工程。</p>
  </aside></div>`);
@@ -1367,16 +1367,17 @@ function film60(){
  }
  function shot61(u){
  if(!clips.length)return null;
- let index=Math.min(clips.length-1,Math.floor(u*clips.length)),p=clips[index],phase=u*clips.length-index,progress=lim((phase-.19)/.68);
+ let index=Math.min(clips.length-1,Math.floor(u*clips.length)),p=clips[index],phase=u*clips.length-index,slot=cfg.duration/clips.length,sec=phase*slot;
+ const move=cfg.kind==='tour'?2.6:Math.min(2.6,slot*.16),hold=cfg.kind==='tour'?3:0;
+ const run=slot-2*move-hold;
+ let progress=lim((sec-move)/run);
  if(cfg.kind==='single'){let m=timing(p.l);progress=lim((u-m.start)/m.span)}
  let d=p.total*progress,path=p.path,i=path.findIndex(q=>q.d>=d);if(i<0)i=path.length-1;
  let a=path[Math.max(0,i-1)],b=path[i],f=(d-a.d)/(b.d-a.d||1),head={x:mix(a.x,b.x,f),y:mix(a.y,b.y,f)};
- let zoom=clamp(1700/Math.max(1,p.total),4.6,8),last=clips[index-1],prev=last?.path.at(-1)||{x:0,y:0};
- let blend=smooth(phase/.19),exit=index===clips.length-1?smooth((phase-.89)/.11):0;
- let z=mix(last?clamp(1700/Math.max(1,last.total),4.6,8):1,zoom,blend);
- if(last)z=1+(z-1)*(1-.83*Math.sin(blend*Math.PI));
- z=mix(z,1,exit);
- let camera={x:-mix(prev.x,head.x,blend)*(1-exit)*z/W,y:-mix(prev.y,head.y,blend)*(1-exit)*z/H,z};
+ const zoom=clamp(2220/Math.max(1,p.total),6,10);
+ const focus=smooth(sec/move)*smooth((slot-hold-sec)/move);
+ const z=Math.pow(zoom,focus);
+ const camera={x:-head.x*(z-1)*zoom/(zoom-1)/W,y:-head.y*(z-1)*zoom/(zoom-1)/H,z};
  return {index,p,head,camera,d,phase}
  }
  function street61(v){
@@ -1484,7 +1485,7 @@ function prepare(){
  if(transfer)dot(x,y,4,'#162945');
  labels.push({x,y,s:S(q.id).name,rank:keyStation(S(q.id))?0:transfer?1:2})
  }
- if(shot&&shot.phase<.9){let hx=X(shot.head),hy=Y(shot.head);c.beginPath();c.arc(hx,hy,24+5*Math.sin(t*7),0,Math.PI*2);c.globalAlpha=.24;c.fillStyle=shot.p.l.color;c.fill();c.globalAlpha=1;dot(hx,hy,14,shot.p.l.color,7)}
+ if(shot&&shot.d<shot.p.total){let hx=X(shot.head),hy=Y(shot.head);c.beginPath();c.arc(hx,hy,24+5*Math.sin(t*7),0,Math.PI*2);c.globalAlpha=.24;c.fillStyle=shot.p.l.color;c.fill();c.globalAlpha=1;dot(hx,hy,14,shot.p.l.color,7)}
  else for(let q of heads)dot(X(q.p),Y(q.p),10,q.color,6);
  const occupied=labels.map(q=>[q.x-9,q.y-9,q.x+9,q.y+9]);
  if(cfg.names)for(let {x,y,s,rank} of labels.sort((a,b)=>a.rank-b.rank)){
@@ -1529,10 +1530,14 @@ function prepare(){
  ui('start').value=(m.start*cfg.duration).toFixed(2);ui('span').value=(m.span*cfg.duration).toFixed(2);ui('effect').value=m.effect;
  ui('timing').hidden=cfg.kind==='tour'||history()||['morph','plan'].includes(cfg.kind);ui('line').hidden=ui('timing').hidden;
  ui('tileWrap').style.display=['tour','single','morph'].includes(cfg.kind)&&geoOK?'block':'none';
- ui('help').textContent=({tour:(geoOK?'先推近起点，跟随线头，段间拉远转场。':'尚未建立地理坐标，暂按示意图巡游。')+(D.timeline?.length?'按已排建设项目播放。':'无建设项目，按线路顺序播放。'),history:history()?'沿用时间轴，按开通事件播放。未安排的区段不显示。':'尚无开通项目，先用逐线动画预览。请在时间轴安排开通月份。',morph:dual?'同一车站从真实位置平滑移到示意图位置。可选街道底图。':'缺少另一套坐标。请先在编辑器切换一次地图模式，完成排版后再使用。',single:'选择一条线路，镜头自动跟随延伸方向。',grow:'直接点播放。想改节奏，可选择线路调整开始时间。',plan:'从局部拉远到全网，适合展示最终规划。',short:'竖屏，多条线路依次交叠出现。',report:'按线路累计展示站数、换乘和里程。'})[cfg.kind]+(D.map?.estimated?' 地理里程为估算值。':'');
+ ui('help').textContent=({tour:(geoOK?'推近和拉远各 2.6 秒，全网停留 3 秒。每段至少 16 秒。':'尚未建立地理坐标，暂按示意图巡游。')+(D.timeline?.length?'按已排建设项目播放。':'无建设项目，按线路顺序播放。'),history:history()?'沿用时间轴，按开通事件播放。未安排的区段不显示。':'尚无开通项目，先用逐线动画预览。请在时间轴安排开通月份。',morph:dual?'同一车站从真实位置平滑移到示意图位置。可选街道底图。':'缺少另一套坐标。请先在编辑器切换一次地图模式，完成排版后再使用。',single:'选择一条线路，镜头自动跟随延伸方向。',grow:'直接点播放。想改节奏，可选择线路调整开始时间。',plan:'从局部拉远到全网，适合展示最终规划。',short:'竖屏，多条线路依次交叠出现。',report:'按线路累计展示站数、换乘和里程。'})[cfg.kind]+(D.map?.estimated?' 地理里程为估算值。':'');
  draw()
  }
  function sync(){
+ const n=(D.timeline||[]).filter(q=>routes.has(q.l)).length||ls.length;
+ const min=cfg.kind==='tour'?16*n:3;
+ ui('duration').min=min;ui('duration').max=cfg.kind==='tour'?Math.max(300,20*n):300;
+ if(cfg.duration<min){if(t===cfg.duration)t=min;cfg.duration=min}
  for(let k of ['kind','duration','ratio','line','title','sub','stats','names','tiles','captionAt','captionEnd'])ui(k)[typeof cfg[k]==='boolean'?'checked':'value']=cfg[k];
  seek.max=cfg.duration;prepare();tracks()
  }
@@ -1548,10 +1553,10 @@ function prepare(){
  if(t>=cfg.duration){pause();if(record)record.stop()}else raf=requestAnimationFrame(tick)}
  function play(){if(t>=cfg.duration-.01)t=0;manual=null;playing=true;begin=performance.now()-1000*t;ui('play').textContent='Ⅱ 暂停';raf=requestAnimationFrame(tick)}
  ui('play').onclick=()=>{if(!record)playing?pause():play()};ui('rew').onclick=()=>jump(0);seek.oninput=()=>jump(+seek.value);
- ui('kind').onchange=()=>{pause();if((cfg.keys.length||cfg.timing.length)&&!confirm('更换模板会重置当前镜头和线路时间。继续吗？')){ui('kind').value=cfg.kind;return}cfg.kind=ui('kind').value;cfg.ratio=cfg.kind==='short'?'tall':'wide';cfg.duration=({tour:Math.min(300,Math.max(30,(D.timeline?.length||ls.length)*10)),single:28,short:15,morph:10,history:45,plan:12})[cfg.kind]||24;cfg.keys=[];cfg.timing=[];cfg.tiles=['tour','single','morph'].includes(cfg.kind)&&geoOK;manual=null;t=cfg.duration;sync()};
+ ui('kind').onchange=()=>{pause();if((cfg.keys.length||cfg.timing.length)&&!confirm('更换模板会重置当前镜头和线路时间。继续吗？')){ui('kind').value=cfg.kind;return}cfg.kind=ui('kind').value;cfg.ratio=cfg.kind==='short'?'tall':'wide';cfg.duration=({tour:Math.max(30,((D.timeline||[]).filter(q=>routes.has(q.l)).length||ls.length)*20),single:28,short:15,morph:10,history:45,plan:12})[cfg.kind]||24;cfg.keys=[];cfg.timing=[];cfg.tiles=['tour','single','morph'].includes(cfg.kind)&&geoOK;manual=null;t=cfg.duration;sync()};
  for(let k of ['ratio','line','duration','captionAt','captionEnd','tiles','names','stats'])ui(k).onchange=()=>{
  pause();let b=ui(k);cfg[k]=b.type==='checkbox'?b.checked:b.type==='number'?+b.value:b.value;
- cfg.duration=clamp(cfg.duration,3,300);cfg.captionAt=clamp(cfg.captionAt,0,cfg.duration-.1);cfg.captionEnd=clamp(cfg.captionEnd,cfg.captionAt+.1,cfg.duration);t=Math.min(t,cfg.duration);sync()
+ cfg.duration=clamp(cfg.duration,3,+ui('duration').max);cfg.captionAt=clamp(cfg.captionAt,0,cfg.duration-.1);cfg.captionEnd=clamp(cfg.captionEnd,cfg.captionAt+.1,cfg.duration);t=Math.min(t,cfg.duration);sync()
  };
  for(let k of ['title','sub'])ui(k).oninput=()=>{cfg[k]=ui(k).value;tracks()};
  function untime(){cfg.timing=cfg.timing.filter(m=>m.id!==cfg.line)}
@@ -1567,7 +1572,7 @@ function prepare(){
  cv.onpointerdown=e=>{if(record)return;pause();cv.setPointerCapture(e.pointerId);dragging={x:e.clientX,y:e.clientY,...{cam:{...cam(t/cfg.duration)}}}};
  cv.onpointermove=e=>{if(!dragging)return;manual={...dragging.cam,x:dragging.cam.x+(e.clientX-dragging.x)/cv.clientWidth,y:dragging.cam.y+(e.clientY-dragging.y)/cv.clientHeight};draw()};
  cv.onlostpointercapture=()=>dragging=null;
- function zoom(z){if(record)return;pause();manual={...cam(t/cfg.duration),z:clamp(z,.6,8)};draw()}
+ function zoom(z){if(record)return;pause();manual={...cam(t/cfg.duration),z:clamp(z,.6,10)};draw()}
  cv.onwheel=e=>{e.preventDefault();zoom(cam(t/cfg.duration).z*(e.deltaY>0?.91:1.1))};ui('zoom').oninput=()=>zoom(+ui('zoom').value);
  ui('key').onclick=()=>{pause();let u=t/cfg.duration;let nowCam=cam(u);cfg.keys=cfg.keys.filter(k=>Math.abs(k.u-u)>.003);cfg.keys.push({...nowCam,u});cfg.keys.sort((a,b)=>a.u-b.u);manual=null;tracks()};
  ui('resetCam').onclick=()=>{manual=null;cfg.keys=[];tracks()};
