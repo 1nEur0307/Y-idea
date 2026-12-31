@@ -416,7 +416,7 @@ function arrangeNetwork(opt){
  labelStations49(segments);
  sel=null;
 }
-const releases=[["2026-12-31","6.6.1","巡游逐站提示、弯道平滑跟随，扩大自动倍率范围，修复导出末帧与底图等待。"],["2026-12-31","6.6","影片自动检测编码器。建设历史与填写草稿在本机独立保存，支持恢复。"],["2026-12-31","6.5","新增 30 / 60 帧逐帧导出，支持配乐。底图按完整图层切换，逐帧导出等待高清底图。"],["2026-12-31","6.4.2","地理巡游按年展示线网，同年聚焦新增区段。优化底图连续显示和视频帧率，建设轨道标注开通年月。"],["2026-12-31","6.4.1","巡游按路径长度匀速推进，按已开通范围取景。缩放时保持完整底图并动态避让站名。"],["2026-12-31","6.4","修复安卓触屏账号菜单闪退，支持在此设备保持登录 30 天。"],["2026-12-31","6.3","影片自动生成彩色站名、全网与年代片头。发展史和巡游可独立调节自动镜头倍率。"],["2026-12-31","6.2","影片制作新增线网编年史，按开通年月逐段点亮，支持自填介绍和本地配乐导出。"],["2026-12-31","6.1.2","放慢巡游镜头并拉近跟拍距离，换线时全网停留 3 秒。"],["2026-12-31","6.1.1","冬夜歌单新增两首原创钢琴曲，12 月至次年 2 月的夜间三首循环播放。"],["2026-12-31","6.1","地理发展巡游沿建设区段跟拍，显示开通区间和新增站数。单线巡游支持街道底图，去除站名白色底块。"],["2026-12-31","6.0","影片制作上线，支持七套模板、镜头关键帧、线路动画、动态统计与无声视频导出。建设历史自动补齐未安排的区段，保留已有项目。"],["2026-12-31","5.4.1","路径规划和等时圈支持输入站名联想，优先匹配站名开头。"],["2026-12-31","5.4","逐站估时、制式限速、停站与换乘明细，多方案规划与动态等时圈。"],["2026-12-31","5.3","地理图可仅显示主要站名，线路支持选填交通制式，线网分析统一为五个直接切换的标签页。"],["2026-12-31","5.2.1","地理历史预览按缩放避让站名，优先交通枢纽、换乘站及首末站，支持双指缩放与主要站名筛选。"],["2026-12-31","5.2","环线双向分期、暂缓开站、快捷年月、标号避让、路径与拓扑分析、等时圈及历年图表。"],["2026-12-31","5.1","线网分析、覆盖范围和问题定位。时间轴支持终版叠图、清空历史和年月联动。"],["2026-12-31","5.0","建设时间轴上线，支持自动分期、区段编辑和动态运营预览。"],["2026-12-31","4.10","新增纽约、曼彻斯特、伦敦、巴黎、柏林风格，扩充底图和跨区域比例尺，自动标注铁路与机场。"],["2026-12-31","4.9.2","重绘五城换乘符号、站码和风格预览。"],["2026-12-30","4.9.1","修复顶部风格入口。"],["2026-12-30","4.9","优化示意图站名与站点对应关系、直线站距和自动引导线，排版面板可直接开关编号。"],["2026-12-30","4.8","置顶示意图风格，左下角可查看统计，恢复独立自动整理，优化站距，置顶排版入口，支持逐段勾选锁定并补充两座城市的案例介绍。"],["2026-12-30","4.7","自动整理保留地理主方向，优化城乡站名推荐，新增个人收藏夹和作者作品编辑。"],["2026-12-30","4.6","新增创作首页、七套示意图主题、印刷与透明导出、附近地名暂命名、收藏关注、精选和授权二创。"],["2026-12-30","4.5","新增智能吸附、框选批量编辑、站名引导线、按站拆分、端点合并、支线、建设状态和地理里程统计。"],["2026-12-30","4.4","新增迷你播放器、音量记忆和月份时段歌单视图，更新作品广场入口。"],["2026-12-30","4.3","新增背景音乐《☾》· 沙皮，点击底栏音符可关闭，自动记住偏好。"],["2026-12-30","4.2","修正起点续画站序，新增头像菜单、会员占位页和作品广场。"],["2026-12-30","4.1","头像入口与个人主页上线，支持更换头像、VIP 皇冠和云端工程管理。"],["2026-12-30","4.0","新增微信绑定、解绑与扫码登录支持。微信开放平台配置完成后启用，保留密码登录。"],["2026-12-30","3.9","天地图改为浏览器直连，支持站长登录免填。"],["2026-12-30","3.8","新增天地图站点服务，保留个人浏览器密钥选项。"],["2026-12-30","3.7","街道图优先加载中心区域，等高线分块显示并缓存。新增天地图矢量、影像和地形选项，需浏览器端密钥。"],["2026-12-29","3.6","等高线跟随地图实时平移，预加载视口周边地形。"],["2026-12-29","3.5","地理图支持校园级放大、70 米与 100 米预设及户外等高线底图。"],["2026-12-29","3.4","地理图与示意图独立保存拐点，切换视图保留原有站间走向。"],["2026-12-29","3.3","手机添加拐点时保持画布可见。新增整线与区间几何继承，可同步或独立复制。"],["2026-12-29","3.2","云端自动保存改为最后一次编辑后 60 秒，本机持续保存，Ctrl S 立即同步。"],["2026-12-29","3.1","新增云端自动保存、Ctrl S 快速保存与带时间的历史版本。普通工程保留最近三个版本，VIP 不限工程和版本数量。"],["2026-12-29","3.0","新增独立账号、登录注册和个人云端工程。每个账号最多保存 10 个工程。"],["2026-12-29","2.11","首次进入可选桂林、江州案例或空白画布，已有草稿自动恢复。"],
+const releases=[["2026-12-31","6.6.2","兼容录制自动等待首帧、高清瓦片和解码完成，使用独立画布输出完整帧。"],["2026-12-31","6.6.1","巡游逐站提示、弯道平滑跟随，扩大自动倍率范围，修复导出末帧与底图等待。"],["2026-12-31","6.6","影片自动检测编码器。建设历史与填写草稿在本机独立保存，支持恢复。"],["2026-12-31","6.5","新增 30 / 60 帧逐帧导出，支持配乐。底图按完整图层切换，逐帧导出等待高清底图。"],["2026-12-31","6.4.2","地理巡游按年展示线网，同年聚焦新增区段。优化底图连续显示和视频帧率，建设轨道标注开通年月。"],["2026-12-31","6.4.1","巡游按路径长度匀速推进，按已开通范围取景。缩放时保持完整底图并动态避让站名。"],["2026-12-31","6.4","修复安卓触屏账号菜单闪退，支持在此设备保持登录 30 天。"],["2026-12-31","6.3","影片自动生成彩色站名、全网与年代片头。发展史和巡游可独立调节自动镜头倍率。"],["2026-12-31","6.2","影片制作新增线网编年史，按开通年月逐段点亮，支持自填介绍和本地配乐导出。"],["2026-12-31","6.1.2","放慢巡游镜头并拉近跟拍距离，换线时全网停留 3 秒。"],["2026-12-31","6.1.1","冬夜歌单新增两首原创钢琴曲，12 月至次年 2 月的夜间三首循环播放。"],["2026-12-31","6.1","地理发展巡游沿建设区段跟拍，显示开通区间和新增站数。单线巡游支持街道底图，去除站名白色底块。"],["2026-12-31","6.0","影片制作上线，支持七套模板、镜头关键帧、线路动画、动态统计与无声视频导出。建设历史自动补齐未安排的区段，保留已有项目。"],["2026-12-31","5.4.1","路径规划和等时圈支持输入站名联想，优先匹配站名开头。"],["2026-12-31","5.4","逐站估时、制式限速、停站与换乘明细，多方案规划与动态等时圈。"],["2026-12-31","5.3","地理图可仅显示主要站名，线路支持选填交通制式，线网分析统一为五个直接切换的标签页。"],["2026-12-31","5.2.1","地理历史预览按缩放避让站名，优先交通枢纽、换乘站及首末站，支持双指缩放与主要站名筛选。"],["2026-12-31","5.2","环线双向分期、暂缓开站、快捷年月、标号避让、路径与拓扑分析、等时圈及历年图表。"],["2026-12-31","5.1","线网分析、覆盖范围和问题定位。时间轴支持终版叠图、清空历史和年月联动。"],["2026-12-31","5.0","建设时间轴上线，支持自动分期、区段编辑和动态运营预览。"],["2026-12-31","4.10","新增纽约、曼彻斯特、伦敦、巴黎、柏林风格，扩充底图和跨区域比例尺，自动标注铁路与机场。"],["2026-12-31","4.9.2","重绘五城换乘符号、站码和风格预览。"],["2026-12-30","4.9.1","修复顶部风格入口。"],["2026-12-30","4.9","优化示意图站名与站点对应关系、直线站距和自动引导线，排版面板可直接开关编号。"],["2026-12-30","4.8","置顶示意图风格，左下角可查看统计，恢复独立自动整理，优化站距，置顶排版入口，支持逐段勾选锁定并补充两座城市的案例介绍。"],["2026-12-30","4.7","自动整理保留地理主方向，优化城乡站名推荐，新增个人收藏夹和作者作品编辑。"],["2026-12-30","4.6","新增创作首页、七套示意图主题、印刷与透明导出、附近地名暂命名、收藏关注、精选和授权二创。"],["2026-12-30","4.5","新增智能吸附、框选批量编辑、站名引导线、按站拆分、端点合并、支线、建设状态和地理里程统计。"],["2026-12-30","4.4","新增迷你播放器、音量记忆和月份时段歌单视图，更新作品广场入口。"],["2026-12-30","4.3","新增背景音乐《☾》· 沙皮，点击底栏音符可关闭，自动记住偏好。"],["2026-12-30","4.2","修正起点续画站序，新增头像菜单、会员占位页和作品广场。"],["2026-12-30","4.1","头像入口与个人主页上线，支持更换头像、VIP 皇冠和云端工程管理。"],["2026-12-30","4.0","新增微信绑定、解绑与扫码登录支持。微信开放平台配置完成后启用，保留密码登录。"],["2026-12-30","3.9","天地图改为浏览器直连，支持站长登录免填。"],["2026-12-30","3.8","新增天地图站点服务，保留个人浏览器密钥选项。"],["2026-12-30","3.7","街道图优先加载中心区域，等高线分块显示并缓存。新增天地图矢量、影像和地形选项，需浏览器端密钥。"],["2026-12-29","3.6","等高线跟随地图实时平移，预加载视口周边地形。"],["2026-12-29","3.5","地理图支持校园级放大、70 米与 100 米预设及户外等高线底图。"],["2026-12-29","3.4","地理图与示意图独立保存拐点，切换视图保留原有站间走向。"],["2026-12-29","3.3","手机添加拐点时保持画布可见。新增整线与区间几何继承，可同步或独立复制。"],["2026-12-29","3.2","云端自动保存改为最后一次编辑后 60 秒，本机持续保存，Ctrl S 立即同步。"],["2026-12-29","3.1","新增云端自动保存、Ctrl S 快速保存与带时间的历史版本。普通工程保留最近三个版本，VIP 不限工程和版本数量。"],["2026-12-29","3.0","新增独立账号、登录注册和个人云端工程。每个账号最多保存 10 个工程。"],["2026-12-29","2.11","首次进入可选桂林、江州案例或空白画布，已有草稿自动恢复。"],
  [
   "2026-12-29",
   "2.10",
@@ -1516,17 +1516,22 @@ function film60(){
  let img=bank.get(key)||cache61.get(key)||overview642.get(key);
  if(!img||img.retryAt&&Date.now()>img.retryAt){
  img=new Image();img.crossOrigin='anonymous';img.referrerPolicy='strict-origin-when-cross-origin';
- img.onload=()=>{if(!offline65&&!playing&&!ended&&!repaint642)repaint642=requestAnimationFrame(()=>{repaint642=0;if(!ended&&!playing)draw()})};
+ img.onload=async()=>{
+ try{if(img.decode)await img.decode();img.ready662=true}
+ catch{img.retryAt=Date.now()+1800;return}
+ if(!strict662&&!offline65&&!playing&&!ended&&!repaint642)repaint642=requestAnimationFrame(()=>{repaint642=0;if(!ended&&!playing&&!strict662&&!offline65)draw()})
+ };
  img.onerror=()=>{img.retryAt=Date.now()+3500};
  img.src='https://tile.openstreetmap.org/'+key+'.png';
  }
  bank.delete(key);bank.set(key,img);if(bank.size>(base?48:192))bank.delete(bank.keys().next().value);
  return img
  }
+ let output662=null,strict662=false;
  let mapFrame65=[],offline65=false,allowLower=false,usedLower=false;
  function street61(v,check=false){
  if(!check){
- c.globalAlpha=.68;
+ c.globalAlpha=.68*(cfg.kind==='morph'?1-smooth((t/cfg.duration-.15)/.68):1);
  for(const [img,x,y,size] of mapFrame65)c.drawImage(img,x,y,size+.8,size+.8);
  c.globalAlpha=1;return true
  }
@@ -1540,11 +1545,11 @@ function film60(){
  const n=2**level;if(y<0||y>=n)continue;
  const a=((x%n)+n)%n,key=level+'/'+a+'/'+y;
  const img=level===z||level===base?tile642(level,a,y,level===base):cache61.get(key)||overview642.get(key);
- if(!img?.complete||!img.naturalWidth)ready=false;
+ if(!img?.complete||!img.naturalWidth||!img.ready662)ready=false;
  else frame.push([img,x*size-ox,y*size-oy,size])
  }
  if(ready&&frame.length){if(offline65&&level<z)usedLower=true;mapFrame65=frame;pending61=false;return true}
- if(offline65&&!allowLower)break
+ if(strict662||offline65&&!allowLower)break
  }
  pending61=true;return false
  }
@@ -1582,15 +1587,7 @@ function prepare(){
  for(let e of segments)e.n=counts.get(e.l.id);tour61();
  setupTiles()
  }
- function setupTiles(){
- if(!geoOK||!cfg.tiles||cfg.kind!=='morph'){tiles=[];tileKey='';return}
- let key=cfg.ratio;if(tileKey===key)return;tileKey=key;tiles=[];
- let g=D.map,z=clamp(Math.floor(g.z+Math.log2(proj.k)),1,18),scale=proj.k*2**(g.z-z),size=256*scale,origin=merc(g.lon,g.lat,g.z),x0=(origin.x+proj.x-540)*proj.k,y0=(origin.y+proj.y-325)*proj.k;
- for(let x=Math.floor((x0-W*.55)/size);x<Math.ceil((x0+W*.55)/size);x++)for(let y=Math.floor((y0-H*.55)/size);y<Math.ceil((y0+H*.55)/size);y++){
- if(x<0||y<0||x>=2**z||y>=2**z)continue;
- let img=new Image();img.crossOrigin='anonymous';img.onload=()=>{if(!offline65&&!playing&&!ended)draw()};img.onerror=()=>{if(!ended&&!record)ui('status').textContent='部分底图未加载，线网仍可播放。'};img.src='https://tile.openstreetmap.org/'+z+'/'+x+'/'+y+'.png';tiles.push({img,x:x*size-x0,y:y*size-y0,size})
- }
- }
+ function setupTiles(){tiles=[];tileKey=''}
  function cam(u){
  if(manual)return manual;
  if(!cfg.keys.length)return {x:0,y:0,z:cfg.kind==='plan'?1.36-.36*smooth(u):cfg.kind==='report'?1+.1*smooth(u):1};
@@ -1653,9 +1650,9 @@ function prepare(){
  }else if(cfg.kind==='history'&&!manual&&!cfg.keys.length){v.z=1+(cfg.magnify-1)*smooth((1-u)/.12)}else if(shot){fade=geoOK?0:1;if(!manual&&!cfg.keys.length)v=shot.camera}
  const px=W*(.5+v.x),py=H*(.51+v.y),lineW=clamp(7*v.z**.4,6,16),seen=new Map(),activeLines=new Set(),heads=[],labels=[],eventIndex=Math.min(events.length-1,Math.floor(u*.999999*events.length)),epoch=events[eventIndex];
  let km=0,missing=false,lead=null;
- pending61=false;if(shot&&!chron()&&geoOK&&cfg.tiles&&!street61(v,true))return;
+ pending61=false;if((shot&&!chron()||cfg.kind==='morph'&&fade<1)&&geoOK&&cfg.tiles&&!street61(v,true))return;
  c.fillStyle='#f5f8fc';c.fillRect(0,0,W,H);
- pending61=false;if(shot&&!chron()&&geoOK&&cfg.tiles)street61(v);if(tiles.length&&fade<1){c.globalAlpha=.52*(1-fade);for(let q of tiles)if(q.img.naturalWidth)c.drawImage(q.img,px+q.x*v.z,py+q.y*v.z,q.size*v.z+1,q.size*v.z+1);c.globalAlpha=1}
+ pending61=false;if((shot&&!chron()||cfg.kind==='morph'&&fade<1)&&geoOK&&cfg.tiles){street61(v);}if(tiles.length&&fade<1){c.globalAlpha=.52*(1-fade);for(let q of tiles)if(q.img.naturalWidth)c.drawImage(q.img,px+q.x*v.z,py+q.y*v.z,q.size*v.z+1,q.size*v.z+1);c.globalAlpha=1}
  let pathData=[];
  for(let e of segments){
  if(cfg.kind==='single'&&cfg.line!==e.l.id)continue;
@@ -1757,7 +1754,7 @@ function prepare(){
  rows.forEach((s,i)=>text6(s,65,H-150-h+53+i*45,31,'white',550,W-135));c.restore()
  }
  if(cfg.sub&&t>=cfg.captionAt&&t<=cfg.captionEnd){c.save();if(cfg.intro.trim()&&t<introSpan)c.translate(0,-250);c.fillStyle='#132c50ee';c.fillRect(W*.12,H-214,W*.76,66);text6(cfg.sub,W/2,H-169,33,'white',600,W*.72,'center');c.restore()}
- if((tiles.length&&fade<1)||(shot&&geoOK&&cfg.tiles))text6('© OpenStreetMap contributors',36,H-8,18);
+ if((cfg.kind==='morph'&&cfg.tiles&&geoOK&&fade<1)||(shot&&geoOK&&cfg.tiles))text6('© OpenStreetMap contributors',36,H-8,18);
  clock63(v.z,u)
  }
 
@@ -1789,11 +1786,12 @@ function prepare(){
  function tick(now){if(!playing)return;if(!wait61)t=clamp((now-begin)/1000,-pre(),cfg.duration);draw();
  if(pending61){
  if(!wait61){hush();wait61=now;if(record?.state==='recording')record.pause();ui('status').textContent='正在补齐底图，影片暂时停留在上一帧…'}
- if(now-wait61>12000){pause();failed61=true;wait61=0;record?.stop();ui('status').textContent='底图加载超时。请检查网络或关闭底图后重试。';return}
+ if(now-wait61>(strict662?45000:15000)){pause();failed61=true;wait61=0;record?.stop();ui('status').textContent='底图加载超时。请检查网络或关闭底图后重试。';return}
  raf=requestAnimationFrame(tick);return
  }
  if(wait61){begin+=now-wait61;wait61=0;if(record?.state==='paused')record.resume();listen();ui('status').textContent=record?'正在录制，请保持窗口在前台。':'底图已就绪'}
- if(t>=cfg.duration){pause();if(record)record.stop()}else raf=requestAnimationFrame(tick)}
+ if(output662)output662.drawImage(cv,0,0);
+ if(t>=cfg.duration){pause();const end=record;if(end)setTimeout(()=>{if(end.state==='recording')end.stop()},120)}else raf=requestAnimationFrame(tick)}
  function play(){if(t>=cfg.duration-.01)t=-pre();manual=null;playing=true;listen();begin=performance.now()-1000*t;ui('play').textContent='Ⅱ 暂停';raf=requestAnimationFrame(tick)}
  ui('play').onclick=()=>{if(!record)playing?pause():play()};ui('rew').onclick=()=>jump(-pre());seek.oninput=()=>jump(+seek.value-pre());
  ui('watch').onclick=()=>{if(record)return;jump(-pre());play()};
@@ -1862,18 +1860,30 @@ function prepare(){
  if(record){pause();wait61=0;if(record.state!=='inactive')record.stop();return}failed61=false;
  pause();t=-pre();manual=null;draw();
  if(busy)return ui('status').textContent='请等配乐读取完毕。';if(!cv.captureStream||!window.MediaRecorder)return ui('status').textContent='当前浏览器不支持录制，请使用新版 Chrome 或 Edge。';
- if(pending61)return ui('status').textContent='正在加载首帧底图，画面就绪后请再次导出。';
- if(tiles.some(q=>!q.img.naturalWidth))return ui('status').textContent='底图尚未加载完成，请稍后重试或取消勾选底图。';
- let stream,dest,chunks=[];
- function unlock(){ui('intro').disabled=false;if(dest)gain.disconnect(dest);stream?.getTracks().forEach(l=>l.stop());record=null;ui('studio').classList.remove('record60');ui('export').textContent=buffer?'导出配乐视频':'导出无声视频'}
+ let stream,dest,chunks=[];let abort=false;strict662=true;record={state:'preparing',stop(){abort=true}};
+ const button=ui('export'),original=button.textContent;
+ const frozen=[...ui('studio').querySelectorAll('input,textarea,select,button')].filter(x=>x!==button&&!x.disabled);
+ frozen.forEach(x=>x.disabled=true);button.textContent='取消准备';ui('studio').classList.add('record60');
+ const started=performance.now();
+ while(!abort&&!ended){
+ draw();
+ if(!pending61&&tiles.every(q=>q.img.complete&&q.img.naturalWidth))break;
+ ui('status').textContent='正在准备高清底图，完成后自动开始录制…';
+ if(performance.now()-started>45000){abort=true;ui('status').textContent='首帧底图未能完整加载，请检查网络后重试。';break}
+ await new Promise(r=>setTimeout(r,100))
+ }
+ if(abort||ended){unlock();button.textContent=original;if(!ended&&performance.now()-started<=45000)ui('status').textContent='已取消准备';return}
+ function unlock(){output662=null;strict662=false;frozen.forEach(x=>x.disabled=false);ui('intro').disabled=false;if(dest)gain.disconnect(dest);stream?.getTracks().forEach(l=>l.stop());record=null;ui('studio').classList.remove('record60');ui('export').textContent=buffer?'导出配乐视频':'导出无声视频'}
  try{
  const type=['video/mp4',buffer?'video/webm;codecs=vp9,opus':'video/webm;codecs=vp9',buffer?'video/webm;codecs=vp8,opus':'video/webm;codecs=vp8','video/webm'].find(m=>MediaRecorder.isTypeSupported(m));
  if(!type)throw Error();
- stream=cv.captureStream(60);if(buffer){dest=ac.createMediaStreamDestination();gain.connect(dest);stream.addTrack(dest.stream.getAudioTracks()[0])}record=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:12500000});
+ const stage=document.createElement('canvas');stage.width=W;stage.height=H;
+ output662=stage.getContext('2d',{alpha:false});output662.drawImage(cv,0,0);
+ stream=stage.captureStream(60);if(buffer){dest=ac.createMediaStreamDestination();gain.connect(dest);stream.addTrack(dest.stream.getAudioTracks()[0])}record=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:12500000});
  record.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
  record.onstop=()=>{unlock();if(ended||failed61||!chunks.length)return;
  let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(chunks,{type}));a.download=(cfg.title||'轨绘')+(type.includes('mp4')?'.mp4':'.webm');a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);ui('status').textContent='视频已生成，请查看浏览器下载。'};
- record.start();ui('intro').disabled=true;ui('studio').classList.add('record60');ui('export').textContent='结束并导出当前片段';ui('status').textContent='正在录制，请保持窗口在前台。';play()
+ record.start();output662.drawImage(cv,0,0);ui('intro').disabled=true;ui('studio').classList.add('record60');ui('export').textContent='结束并导出当前片段';ui('status').textContent='正在录制，请保持窗口在前台。';play()
  }catch{unlock();ui('status').textContent='录制失败，请关闭街道底图或更换浏览器重试。'}
  };
  modal.addEventListener('close',()=>{ended=true;pause();loadId++;ac?.close();document.dispatchEvent(new Event("filmClose62"));if(record&&record.state!=='inactive')record.stop();if(initial!==JSON.stringify(cfg))change(()=>D.film60=cfg)},{once:true});
