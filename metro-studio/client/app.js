@@ -416,7 +416,7 @@ function arrangeNetwork(opt){
  labelStations49(segments);
  sel=null;
 }
-const releases=[["2027-01-01","6.9.2","高清巡游按镜头匹配街道图层，预览与导出同源，图块完整后再写入视频。"],["2026-12-31","6.9.1","影片默认 4.35× 和高清底图，线路色卡与紧凑统计，按工程和全网镜头切换标注。"],["2026-12-31","6.9","新增线网诊断、车站排名、停运对比和可下载报告。"],["2026-12-31","6.8","列车模拟支持折返、环行、大小交路、快慢车和跨线运行。"],["2026-12-31","6.7","影片增加运镜节奏、开通卡片、片尾与字幕样式，支持高清拼图。"],["2026-12-31","6.6.5","影片导出前拼合并检查完整底图，录制时固定使用同一张地图，避免推拉镜头缺块。"],["2026-12-31","6.6.4","竖屏密集区段增加站名备用位置，减少短暂漏标。"],["2026-12-31","6.6.3","修复巡游终点漏标。密集站名固定方位并用引线对应站点，底图层级平滑过渡。"],["2026-12-31","6.6.2","兼容录制自动等待首帧、高清瓦片和解码完成，使用独立画布输出完整帧。"],["2026-12-31","6.6.1","巡游逐站提示、弯道平滑跟随，扩大自动倍率范围，修复导出末帧与底图等待。"],["2026-12-31","6.6","影片自动检测编码器。建设历史与填写草稿在本机独立保存，支持恢复。"],["2026-12-31","6.5","新增 30 / 60 帧逐帧导出，支持配乐。底图按完整图层切换，逐帧导出等待高清底图。"],["2026-12-31","6.4.2","地理巡游按年展示线网，同年聚焦新增区段。优化底图连续显示和视频帧率，建设轨道标注开通年月。"],["2026-12-31","6.4.1","巡游按路径长度匀速推进，按已开通范围取景。缩放时保持完整底图并动态避让站名。"],["2026-12-31","6.4","修复安卓触屏账号菜单闪退，支持在此设备保持登录 30 天。"],["2026-12-31","6.3","影片自动生成彩色站名、全网与年代片头。发展史和巡游可独立调节自动镜头倍率。"],["2026-12-31","6.2","影片制作新增线网编年史，按开通年月逐段点亮，支持自填介绍和本地配乐导出。"],["2026-12-31","6.1.2","放慢巡游镜头并拉近跟拍距离，换线时全网停留 3 秒。"],["2026-12-31","6.1.1","冬夜歌单新增两首原创钢琴曲，12 月至次年 2 月的夜间三首循环播放。"],["2026-12-31","6.1","地理发展巡游沿建设区段跟拍，显示开通区间和新增站数。单线巡游支持街道底图，去除站名白色底块。"],["2026-12-31","6.0","影片制作上线，支持七套模板、镜头关键帧、线路动画、动态统计与无声视频导出。建设历史自动补齐未安排的区段，保留已有项目。"],["2026-12-31","5.4.1","路径规划和等时圈支持输入站名联想，优先匹配站名开头。"],["2026-12-31","5.4","逐站估时、制式限速、停站与换乘明细，多方案规划与动态等时圈。"],["2026-12-31","5.3","地理图可仅显示主要站名，线路支持选填交通制式，线网分析统一为五个直接切换的标签页。"],["2026-12-31","5.2.1","地理历史预览按缩放避让站名，优先交通枢纽、换乘站及首末站，支持双指缩放与主要站名筛选。"],["2026-12-31","5.2","环线双向分期、暂缓开站、快捷年月、标号避让、路径与拓扑分析、等时圈及历年图表。"],["2026-12-31","5.1","线网分析、覆盖范围和问题定位。时间轴支持终版叠图、清空历史和年月联动。"],["2026-12-31","5.0","建设时间轴上线，支持自动分期、区段编辑和动态运营预览。"],["2026-12-31","4.10","新增纽约、曼彻斯特、伦敦、巴黎、柏林风格，扩充底图和跨区域比例尺，自动标注铁路与机场。"],["2026-12-31","4.9.2","重绘五城换乘符号、站码和风格预览。"],["2026-12-30","4.9.1","修复顶部风格入口。"],["2026-12-30","4.9","优化示意图站名与站点对应关系、直线站距和自动引导线，排版面板可直接开关编号。"],["2026-12-30","4.8","置顶示意图风格，左下角可查看统计，恢复独立自动整理，优化站距，置顶排版入口，支持逐段勾选锁定并补充两座城市的案例介绍。"],["2026-12-30","4.7","自动整理保留地理主方向，优化城乡站名推荐，新增个人收藏夹和作者作品编辑。"],["2026-12-30","4.6","新增创作首页、七套示意图主题、印刷与透明导出、附近地名暂命名、收藏关注、精选和授权二创。"],["2026-12-30","4.5","新增智能吸附、框选批量编辑、站名引导线、按站拆分、端点合并、支线、建设状态和地理里程统计。"],["2026-12-30","4.4","新增迷你播放器、音量记忆和月份时段歌单视图，更新作品广场入口。"],["2026-12-30","4.3","新增背景音乐《☾》· 沙皮，点击底栏音符可关闭，自动记住偏好。"],["2026-12-30","4.2","修正起点续画站序，新增头像菜单、会员占位页和作品广场。"],["2026-12-30","4.1","头像入口与个人主页上线，支持更换头像、VIP 皇冠和云端工程管理。"],["2026-12-30","4.0","新增微信绑定、解绑与扫码登录支持。微信开放平台配置完成后启用，保留密码登录。"],["2026-12-30","3.9","天地图改为浏览器直连，支持站长登录免填。"],["2026-12-30","3.8","新增天地图站点服务，保留个人浏览器密钥选项。"],["2026-12-30","3.7","街道图优先加载中心区域，等高线分块显示并缓存。新增天地图矢量、影像和地形选项，需浏览器端密钥。"],["2026-12-29","3.6","等高线跟随地图实时平移，预加载视口周边地形。"],["2026-12-29","3.5","地理图支持校园级放大、70 米与 100 米预设及户外等高线底图。"],["2026-12-29","3.4","地理图与示意图独立保存拐点，切换视图保留原有站间走向。"],["2026-12-29","3.3","手机添加拐点时保持画布可见。新增整线与区间几何继承，可同步或独立复制。"],["2026-12-29","3.2","云端自动保存改为最后一次编辑后 60 秒，本机持续保存，Ctrl S 立即同步。"],["2026-12-29","3.1","新增云端自动保存、Ctrl S 快速保存与带时间的历史版本。普通工程保留最近三个版本，VIP 不限工程和版本数量。"],["2026-12-29","3.0","新增独立账号、登录注册和个人云端工程。每个账号最多保存 10 个工程。"],["2026-12-29","2.11","首次进入可选桂林、江州案例或空白画布，已有草稿自动恢复。"],
+const releases=[["2027-01-01","6.10","影片支持指定输出文件夹、进度与剩余时间、重复下载、自动 MP4 和本机 WebM 转换。"],["2027-01-01","6.9.2","高清巡游按镜头匹配街道图层，预览与导出同源，图块完整后再写入视频。"],["2026-12-31","6.9.1","影片默认 4.35× 和高清底图，线路色卡与紧凑统计，按工程和全网镜头切换标注。"],["2026-12-31","6.9","新增线网诊断、车站排名、停运对比和可下载报告。"],["2026-12-31","6.8","列车模拟支持折返、环行、大小交路、快慢车和跨线运行。"],["2026-12-31","6.7","影片增加运镜节奏、开通卡片、片尾与字幕样式，支持高清拼图。"],["2026-12-31","6.6.5","影片导出前拼合并检查完整底图，录制时固定使用同一张地图，避免推拉镜头缺块。"],["2026-12-31","6.6.4","竖屏密集区段增加站名备用位置，减少短暂漏标。"],["2026-12-31","6.6.3","修复巡游终点漏标。密集站名固定方位并用引线对应站点，底图层级平滑过渡。"],["2026-12-31","6.6.2","兼容录制自动等待首帧、高清瓦片和解码完成，使用独立画布输出完整帧。"],["2026-12-31","6.6.1","巡游逐站提示、弯道平滑跟随，扩大自动倍率范围，修复导出末帧与底图等待。"],["2026-12-31","6.6","影片自动检测编码器。建设历史与填写草稿在本机独立保存，支持恢复。"],["2026-12-31","6.5","新增 30 / 60 帧逐帧导出，支持配乐。底图按完整图层切换，逐帧导出等待高清底图。"],["2026-12-31","6.4.2","地理巡游按年展示线网，同年聚焦新增区段。优化底图连续显示和视频帧率，建设轨道标注开通年月。"],["2026-12-31","6.4.1","巡游按路径长度匀速推进，按已开通范围取景。缩放时保持完整底图并动态避让站名。"],["2026-12-31","6.4","修复安卓触屏账号菜单闪退，支持在此设备保持登录 30 天。"],["2026-12-31","6.3","影片自动生成彩色站名、全网与年代片头。发展史和巡游可独立调节自动镜头倍率。"],["2026-12-31","6.2","影片制作新增线网编年史，按开通年月逐段点亮，支持自填介绍和本地配乐导出。"],["2026-12-31","6.1.2","放慢巡游镜头并拉近跟拍距离，换线时全网停留 3 秒。"],["2026-12-31","6.1.1","冬夜歌单新增两首原创钢琴曲，12 月至次年 2 月的夜间三首循环播放。"],["2026-12-31","6.1","地理发展巡游沿建设区段跟拍，显示开通区间和新增站数。单线巡游支持街道底图，去除站名白色底块。"],["2026-12-31","6.0","影片制作上线，支持七套模板、镜头关键帧、线路动画、动态统计与无声视频导出。建设历史自动补齐未安排的区段，保留已有项目。"],["2026-12-31","5.4.1","路径规划和等时圈支持输入站名联想，优先匹配站名开头。"],["2026-12-31","5.4","逐站估时、制式限速、停站与换乘明细，多方案规划与动态等时圈。"],["2026-12-31","5.3","地理图可仅显示主要站名，线路支持选填交通制式，线网分析统一为五个直接切换的标签页。"],["2026-12-31","5.2.1","地理历史预览按缩放避让站名，优先交通枢纽、换乘站及首末站，支持双指缩放与主要站名筛选。"],["2026-12-31","5.2","环线双向分期、暂缓开站、快捷年月、标号避让、路径与拓扑分析、等时圈及历年图表。"],["2026-12-31","5.1","线网分析、覆盖范围和问题定位。时间轴支持终版叠图、清空历史和年月联动。"],["2026-12-31","5.0","建设时间轴上线，支持自动分期、区段编辑和动态运营预览。"],["2026-12-31","4.10","新增纽约、曼彻斯特、伦敦、巴黎、柏林风格，扩充底图和跨区域比例尺，自动标注铁路与机场。"],["2026-12-31","4.9.2","重绘五城换乘符号、站码和风格预览。"],["2026-12-30","4.9.1","修复顶部风格入口。"],["2026-12-30","4.9","优化示意图站名与站点对应关系、直线站距和自动引导线，排版面板可直接开关编号。"],["2026-12-30","4.8","置顶示意图风格，左下角可查看统计，恢复独立自动整理，优化站距，置顶排版入口，支持逐段勾选锁定并补充两座城市的案例介绍。"],["2026-12-30","4.7","自动整理保留地理主方向，优化城乡站名推荐，新增个人收藏夹和作者作品编辑。"],["2026-12-30","4.6","新增创作首页、七套示意图主题、印刷与透明导出、附近地名暂命名、收藏关注、精选和授权二创。"],["2026-12-30","4.5","新增智能吸附、框选批量编辑、站名引导线、按站拆分、端点合并、支线、建设状态和地理里程统计。"],["2026-12-30","4.4","新增迷你播放器、音量记忆和月份时段歌单视图，更新作品广场入口。"],["2026-12-30","4.3","新增背景音乐《☾》· 沙皮，点击底栏音符可关闭，自动记住偏好。"],["2026-12-30","4.2","修正起点续画站序，新增头像菜单、会员占位页和作品广场。"],["2026-12-30","4.1","头像入口与个人主页上线，支持更换头像、VIP 皇冠和云端工程管理。"],["2026-12-30","4.0","新增微信绑定、解绑与扫码登录支持。微信开放平台配置完成后启用，保留密码登录。"],["2026-12-30","3.9","天地图改为浏览器直连，支持站长登录免填。"],["2026-12-30","3.8","新增天地图站点服务，保留个人浏览器密钥选项。"],["2026-12-30","3.7","街道图优先加载中心区域，等高线分块显示并缓存。新增天地图矢量、影像和地形选项，需浏览器端密钥。"],["2026-12-29","3.6","等高线跟随地图实时平移，预加载视口周边地形。"],["2026-12-29","3.5","地理图支持校园级放大、70 米与 100 米预设及户外等高线底图。"],["2026-12-29","3.4","地理图与示意图独立保存拐点，切换视图保留原有站间走向。"],["2026-12-29","3.3","手机添加拐点时保持画布可见。新增整线与区间几何继承，可同步或独立复制。"],["2026-12-29","3.2","云端自动保存改为最后一次编辑后 60 秒，本机持续保存，Ctrl S 立即同步。"],["2026-12-29","3.1","新增云端自动保存、Ctrl S 快速保存与带时间的历史版本。普通工程保留最近三个版本，VIP 不限工程和版本数量。"],["2026-12-29","3.0","新增独立账号、登录注册和个人云端工程。每个账号最多保存 10 个工程。"],["2026-12-29","2.11","首次进入可选桂林、江州案例或空白画布，已有草稿自动恢复。"],
  [
   "2026-12-29",
   "2.10",
@@ -1399,7 +1399,11 @@ function film60(){
  <hr><b>③ 镜头关键帧</b><p>暂停在想要的时间，拖动预览、调整缩放，再记录镜头。两个镜头之间自动过渡。</p>
  <label>缩放<input id="zoom60" type="range" min=".6" max="10" step=".01"></label>
  <div class="duo60"><button id="key60">记录镜头</button><button id="resetCam60">恢复自动</button></div>
- <hr><label>视频导出<select id="mode60"><option value="30">自动选择编码 · 30 FPS</option><option value="60">自动选择编码 · 60 FPS</option><option value="0">兼容录制 · 实时播放</option></select></label><button class="primary" id="export60">导出无声视频</button><p id="status60">逐帧生成无需播放。请保持页面打开，长片建议使用电脑。</p>
+ <hr><label>视频导出<select id="mode60"><option value="30">自动选择编码 · 30 FPS</option><option value="60">自动选择编码 · 60 FPS</option><option value="0">兼容录制 · 实时播放</option></select></label><label>输出文件名<input id="filename60" maxlength="90"></label>
+ <div class="duo60"><button id="folder60">选择保存文件夹</button><button id="defaultDir60" hidden>恢复默认下载</button></div>
+ <small id="location60">浏览器下载目录 · Ctrl+J 查看</small>
+ <label><input type="checkbox" checked id="mp460"> 自动输出 MP4</label>
+ <button class="primary" id="export60">导出无声视频</button><div id="meter60" hidden><progress id="bar60" max="1" style="width:100%;accent-color:#176de0"></progress><strong id="eta60" style="font-size:13px;color:#174582"></strong></div><p id="status60">逐帧生成无需播放。请保持页面打开，长片建议使用电脑。</p><div id="files60"></div><label>已有 WebM 转 MP4<input id="existing60" type="file" accept="video/webm,.webm"></label><small>本机转换，不上传。关闭窗口前请保存文件。</small>
  </aside></div>`);
  const ui=k=>document.getElementById(k+'60'),cv=ui('screen'),c=cv.getContext('2d'),seek=ui('seek'),mix=(a,b,f)=>a+(b-a)*f,lim=x=>clamp(x,0,1),smooth=x=>lim(x)**2*(3-2*lim(x)),ptAt=(id,geo)=>!!D.geo===geo?S(id):S(id).alt||S(id);
  let t=cfg.duration,raf=0,playing=false,record=null,manual=null,dragging=null,begin=0,W,H,F,proj,segments,tiles=[],tileKey='',ended=false;
@@ -2112,12 +2116,12 @@ function prepare(){
  try{draw();if(output662?.isContextLost?.())throw Error('录制画布失效，请重新生成。')}
  catch(e){pause();failed61=true;record?.stop();ui('status').textContent=e.message;return}
  if(pending61){
- if(!wait61){hush();wait61=now;if(record?.state==='recording')record.pause();ui('status').textContent='正在补齐底图，影片暂时停留在上一帧…'}
+ if(output662)meter610('等待底图',(t+pre())/(cfg.duration+pre()),cfg.duration-t);if(!wait61){hush();wait61=now;if(record?.state==='recording')record.pause();ui('status').textContent='正在补齐底图，影片暂时停留在上一帧…'}
  if(now-wait61>(strict662?45000:15000)){pause();failed61=true;wait61=0;record?.stop();ui('status').textContent='底图加载超时。请检查网络或关闭底图后重试。';return}
  raf=requestAnimationFrame(tick);return
  }
  if(wait61){begin+=now-wait61;wait61=0;if(record?.state==='paused')record.resume();listen();ui('status').textContent=record?'正在录制，请保持窗口在前台。':'底图已就绪'}
- if(output662)output662.drawImage(cv,0,0);
+ if(output662){output662.drawImage(cv,0,0);meter610('兼容录制',(t+pre())/(cfg.duration+pre()),cfg.duration-t)}
  if(t>=cfg.duration){pause();const end=record;if(end)setTimeout(()=>{if(end.state==='recording')end.stop()},120)}else raf=requestAnimationFrame(tick)}
  function play(){if(t>=cfg.duration-.01)t=-pre();manual=null;playing=true;listen();begin=performance.now()-1000*t;ui('play').textContent='Ⅱ 暂停';raf=requestAnimationFrame(tick)}
  ui('play').onclick=()=>{if(!record)playing?pause():play()};ui('rew').onclick=()=>jump(-pre());seek.oninput=()=>jump(+seek.value-pre());
@@ -2149,6 +2153,83 @@ function prepare(){
  cv.onwheel=e=>{e.preventDefault();zoom(cam(t/cfg.duration).z*(e.deltaY>0?.91:1.1))};ui('zoom').oninput=()=>zoom(+ui('zoom').value);
  ui('key').onclick=()=>{if(t<0)return ui('status').textContent='请在正片中记录镜头。';pause();let u=t/cfg.duration;let nowCam=cam(u);cfg.keys=cfg.keys.filter(k=>Math.abs(k.u-u)>.003);cfg.keys.push({...nowCam,u});cfg.keys.sort((a,b)=>a.u-b.u);manual=null;tracks()};
  ui('resetCam').onclick=()=>{manual=null;cfg.keys=[];tracks()};
+ let directory610=null,started610=0,stop610=false,finishing610=false;
+ const links610=[];
+ function close610(callback){
+ function handle(){if(modal.open&&cv.isConnected)return;modal.removeEventListener('close',handle);callback()}
+ modal.addEventListener('close',handle)
+ }
+ const guard610=e=>{if((record||finishing610)&&(e.type==='cancel'||e.target.closest?.('[data-a="close"]'))){e.preventDefault();e.stopImmediatePropagation();ui('status').textContent='请先结束录制或取消生成，避免丢失文件。';ui('export').scrollIntoView({block:'nearest'})}};
+ modal.addEventListener('cancel',guard610);modal.addEventListener('click',guard610,true);
+ close610(()=>{modal.removeEventListener('cancel',guard610);modal.removeEventListener('click',guard610,true)});
+ const time610=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+' 分 '+s%60+' 秒'};
+ function meter610(title,f,eta){
+ const elapsed=(performance.now()-started610)/1000;
+ ui('meter').hidden=false;ui('bar').value=clamp(f,0,1);
+ const remain=eta??(f>.005?elapsed*(1-f)/f:null);
+ ui('eta').textContent=title+' · '+Math.floor(f*100)+'%'+(f>=1?'':remain==null?' · 正在估算':' · 预计剩余 '+time610(remain))
+ }
+ function begin610(){
+ started610=performance.now();stop610=false;meter610('准备导出',0,+ui('mode').value?null:cfg.duration+pre())
+ }
+ const clean610=name=>name.replace(/[\\/:*?"<>|\x00-\x1f]/g,'_').trim().slice(0,90)||'轨绘';
+ ui('filename').value=cfg.title||'轨绘';
+ ui('folder').onclick=async()=>{
+ if(!window.showDirectoryPicker||record||finishing610)return;
+ try{const d=await window.showDirectoryPicker({mode:'readwrite',id:'guihui-movies'});
+ directory610=d;ui('location').textContent='保存到 '+d.name+' 文件夹';ui('defaultDir').hidden=false}
+ catch(e){if(e.name!=='AbortError')ui('location').textContent='无法选择文件夹，将使用浏览器下载。'}
+ };
+ ui('defaultDir').onclick=()=>{directory610=null;ui('location').textContent='浏览器下载目录 · Ctrl+J 查看';ui('defaultDir').hidden=true};
+ if(!window.showDirectoryPicker){ui('folder').hidden=true;ui('location').textContent='使用浏览器下载目录。可在浏览器下载设置中更改位置。'}
+ function link610(blob,name,label){
+ const a=document.createElement('a');a.download=name;a.href=URL.createObjectURL(blob);links610.push(a.href);
+ a.textContent=label+' · '+name+' ('+(blob.size/1048576).toFixed(1)+' MB)';a.style.cssText='display:block;overflow-wrap:anywhere;padding:6px 0;color:#1555b8';
+ ui('files').prepend(a);return a
+ }
+ async function deliver610(blob,ext,title=ui('filename').value,partial=false){
+ if(!blob?.size){ui('status').textContent='没有收到视频数据，请重试。';return}
+ finishing610=true;stop610=false;
+ const button=ui('export'),oldLabel=button.textContent;
+ const prefix=clean610(title)+(partial?'_未完成':'')+'_'+new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().replace(/[-:.TZ]/g,'').slice(0,17);
+ try{
+ button.textContent='取消转换';
+ let a;
+ if(ext==='webm'){
+ a=link610(blob,prefix+'.webm','下载 WebM 原片');
+ if(ui('mp4').checked){
+ started610=performance.now();meter610('转换 MP4',0);
+ ui('status').textContent='正在本机转为 MP4，原片可随时下载。';
+ try{const mp4=await convert610(blob,f=>meter610('转换 MP4',f),()=>stop610||ended);
+ if(stop610||ended||!mp4){ui('status').textContent='转换已取消，原片仍可下载。';ui('meter').hidden=true;return}
+ blob=mp4;ext='mp4';a=null
+ }catch(e){ui('status').textContent='MP4 转换未完成 · '+e.message+' 请点击下方原片链接。';ui('meter').hidden=true;return}
+ }
+ }
+ const name=prefix+'.'+ext;
+ if(!a)a=link610(blob,name,'再次下载');
+ button.disabled=true;meter610('正在保存',.99,1);
+ const note=partial?'仅保留了中断前的片段。':'';
+ if(directory610){
+ let stream;
+ try{
+ const handle=await directory610.getFileHandle(name,{create:true});stream=await handle.createWritable();
+ await stream.write(blob);await stream.close();stream=null;
+ const file=await handle.getFile();if(file.size!==blob.size)throw Error('文件大小不匹配');
+ ui('status').textContent=note+'已保存至 '+directory610.name+' / '+name;meter610('保存完成',1);return
+ }catch(e){if(stream)await stream.abort().catch(()=>{});ui('status').textContent=note+'目录写入失败，已改用浏览器下载。可点击下方链接重试。'}
+ }else ui('status').textContent=note+'已请求下载 '+name+'。在浏览器下载记录中查看，未出现时点击下方链接。';
+ a.click();meter610('文件已生成',1)
+ }finally{finishing610=false;button.disabled=false;button.textContent=oldLabel;if(!ended)ui('files').scrollIntoView({block:'nearest'})}
+ }
+ ui('title').addEventListener('input',()=>{if(!ui('filename').dataset.edited)ui('filename').value=cfg.title});ui('filename').oninput=()=>ui('filename').dataset.edited='1';
+ ui('existing').onchange=async()=>{
+ const file=ui('existing').files[0];ui('existing').value='';
+ if(!file||record||finishing610)return;
+ pause();ui('mp4').checked=true;await deliver610(file,'webm',file.name.replace(/\.webm$/i,''))
+ };
+ close610(()=>{setTimeout(()=>links610.forEach(u=>URL.revokeObjectURL(u)),60000)});
+
  async function render65(){
  if(busy)return ui('status').textContent='请等配乐读取完毕。';
  pause();manual=null;dragging=null;let cancelled=false;
@@ -2158,7 +2239,7 @@ function prepare(){
  record={state:'encoding',stop(){cancelled=true}};ui('studio').classList.add('record60');
  try{
  status.textContent='正在试编码，检测当前分辨率和配乐支持…';
- const choice=await choose66(cv,+ui('mode').value,buffer);
+ const choice=await choose66(cv,+ui('mode').value,buffer,ui('mp4').checked);
  if(cancelled||ended)return;
  if(!choice){
  ui('mode').value='0';
@@ -2176,15 +2257,16 @@ function prepare(){
  if(performance.now()-start>30000)throw Error('底图等待超时，未输出缺图视频。请重试或关闭街道底图。');
  await new Promise(r=>setTimeout(r,100))
  }
- if(i%5===0)status.textContent=choice.label+' · 正在逐帧生成 '+(100*i/n).toFixed(1)+'% · '+(i+1)+' / '+n
+ if(i%5===0)meter610('逐帧生成',i/n);if(i%5===0)status.textContent=choice.label+' · 正在逐帧生成 '+(100*i/n).toFixed(1)+'% · '+(i+1)+' / '+n
  },()=>cancelled||ended,choice);
  if(cancelled||ended||!blob){status.textContent='已取消生成';return}
- const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=(cfg.title||'轨绘')+'.'+choice.ext;status.textContent=usedLower?'已完成，使用较低清晰度底图 · ':'已完成 · ';a.textContent='下载视频';status.append(a);a.click();modal.addEventListener('close',()=>setTimeout(()=>URL.revokeObjectURL(a.href),60000),{once:true})
+ await deliver610(blob,choice.ext);
  }catch(e){status.textContent=e.message||'编码失败，请改用兼容录制。'}
- finally{atlas665=null;record=null;offline65=false;controls.forEach(b=>b.disabled=false);button.textContent=label;ui('studio').classList.remove('record60');t=old;if(!ended)draw()}
+ finally{if(ui('bar').value<1)ui('meter').hidden=true;atlas665=null;record=null;offline65=false;controls.forEach(b=>b.disabled=false);button.textContent=label;ui('studio').classList.remove('record60');t=old;if(!ended)draw()}
  }
  ui('export').onclick=async()=>{
- if(offline65){record.stop();return}if(!record&&+ui('mode').value)return render65();
+ if(finishing610){stop610=true;return}if(!record&&!busy&&!ended){begin610();ui('meter').scrollIntoView({block:'nearest'})}
+ if(offline65){record.stop();ui('meter').hidden=true;return}if(ended)return;if(!record&&+ui('mode').value)return render65();
  if(record){pause();wait61=0;if(record.state!=='inactive')record.stop();return}failed61=false;
  pause();t=-pre();manual=null;dragging=null;
  if(busy)return ui('status').textContent='请等配乐读取完毕。';if(!cv.captureStream||!window.MediaRecorder)return ui('status').textContent='当前浏览器不支持录制，请使用新版 Chrome 或 Edge。';
@@ -2202,31 +2284,155 @@ function prepare(){
  await new Promise(r=>setTimeout(r,100))
  }
  if(abort||ended){unlock();button.textContent=original;if(!ended&&performance.now()-started<=45000)ui('status').textContent='已取消准备';return}
- function unlock(){atlas665=null;output662=null;strict662=false;frozen.forEach(x=>x.disabled=false);ui('intro').disabled=false;if(dest)gain.disconnect(dest);stream?.getTracks().forEach(l=>l.stop());record=null;ui('studio').classList.remove('record60');ui('export').textContent=buffer?'导出配乐视频':'导出无声视频'}
+ function unlock(){ui('meter').hidden=true;atlas665=null;output662=null;strict662=false;frozen.forEach(x=>x.disabled=false);ui('intro').disabled=false;if(dest)gain.disconnect(dest);stream?.getTracks().forEach(l=>l.stop());record=null;ui('studio').classList.remove('record60');ui('export').textContent=buffer?'导出配乐视频':'导出无声视频'}
  try{
- const type=['video/mp4',buffer?'video/webm;codecs=vp9,opus':'video/webm;codecs=vp9',buffer?'video/webm;codecs=vp8,opus':'video/webm;codecs=vp8','video/webm'].find(m=>MediaRecorder.isTypeSupported(m));
+ const type=[...(ui('mp4').checked?[buffer?'video/mp4;codecs=avc1.42E02A,mp4a.40.2':'video/mp4;codecs=avc1.42E02A','video/mp4']:[]),buffer?'video/webm;codecs=vp9,opus':'video/webm;codecs=vp9',buffer?'video/webm;codecs=vp8,opus':'video/webm;codecs=vp8','video/webm'].find(m=>MediaRecorder.isTypeSupported(m));
  if(!type)throw Error();
  const stage=document.createElement('canvas');stage.width=W;stage.height=H;
  output662=stage.getContext('2d',{alpha:false});output662.drawImage(cv,0,0);
  stream=stage.captureStream(60);if(buffer){dest=ac.createMediaStreamDestination();gain.connect(dest);stream.addTrack(dest.stream.getAudioTracks()[0])}record=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:cfg.hd&&cfg.tiles?20000000:12500000});
  record.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
- record.onstop=()=>{unlock();if(ended||failed61||!chunks.length)return;
- let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(chunks,{type}));a.download=(cfg.title||'轨绘')+(type.includes('mp4')?'.mp4':'.webm');a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);ui('status').textContent='视频已生成，请查看浏览器下载。'};
- record.start();output662.drawImage(cv,0,0);ui('intro').disabled=true;ui('studio').classList.add('record60');ui('export').textContent='结束并导出当前片段';ui('status').textContent=(atlas665?(usedLower?'已锁定低分辨率底图 · ':'完整底图已锁定 · '):'')+'正在录制，请保持窗口在前台。';play()
+ record.onerror=()=>{failed61=true;pause();ui('status').textContent='录制中断，正在检查可用片段。'};
+ record.onstop=async()=>{
+ const mime=chunks[0]?.type||record.mimeType||type,partial=failed61;
+ unlock();if(ended)return;
+ if(!chunks.length){ui('meter').hidden=true;ui('status').textContent='录制器没有返回视频，请尝试逐帧导出。';return}
+ await deliver610(new Blob(chunks,{type:mime}),mime.includes('mp4')?'mp4':'webm',ui('filename').value,partial)
+ };
+ record.start(2000);output662.drawImage(cv,0,0);ui('intro').disabled=true;ui('studio').classList.add('record60');ui('export').textContent='结束并导出当前片段';ui('status').textContent=(atlas665?(usedLower?'已锁定低分辨率底图 · ':'完整底图已锁定 · '):'')+'正在录制，请保持窗口在前台。';play()
  }catch{unlock();ui('status').textContent='录制失败，请关闭街道底图或更换浏览器重试。'}
  };
- modal.addEventListener('close',()=>{ended=true;pause();loadId++;ac?.close();document.dispatchEvent(new Event("filmClose62"));if(record&&record.state!=='inactive')record.stop();if(initial!==JSON.stringify(cfg))change(()=>D.film60=cfg)},{once:true});
+ close610(()=>{ended=true;pause();loadId++;ac?.close();document.dispatchEvent(new Event("filmClose62"));if(record&&record.state!=='inactive')record.stop();if(initial!==JSON.stringify(cfg))change(()=>D.film60=cfg)});
  sync()
 }
 
 
-async function choose66(canvas,fps,music){
+ // ISO BMFF, one sample per chunk. AVC is configured for realtime baseline
+ // (no B frames). Offsets point into mdat, so moov can be written last.
+function movie610(samples,width,height,codec,config,channels=0,aac=null,fps=30){
+ const bytes=(...a)=>Uint8Array.from(a),u16=x=>bytes(x>>>8,x),u32=x=>bytes(x>>>24,x>>>16,x>>>8,x);
+ const zero=n=>new Uint8Array(n),box=(name,...parts)=>{const b=new Blob(parts);return new Blob([u32(b.size+8),name,b])};
+ const full=(name,flags,...p)=>box(name,u32(flags),...p);
+ const identity=[u32(65536),u32(0),u32(0),u32(0),u32(65536),u32(0),u32(0),u32(0),u32(1073741824)];
+ const ftyp=box('ftyp','isom',u32(512),'isomiso6mp41');
+ let off=ftyp.size+8,duration=0;const payload=[];
+ for(const s of samples){s.offset=off;off+=s.data.length;payload.push(s.data)}
+ if(off>4294967295)throw Error('视频超过 4 GB，请分段导出。');
+ const tracks=[];
+ for(const id of [1,2]){
+ const video=id===1,rows=samples.filter(s=>s.track===id);
+ if(!rows.length){if(video||channels)throw Error('缺少编码数据');continue}
+ const runs=[],keys=[],sizes=new Uint8Array(rows.length*4),pos=new Uint8Array(rows.length*4),sv=new DataView(sizes.buffer),pv=new DataView(pos.buffer);
+ let total=0;
+ for(let i=0;i<rows.length;i++){
+ const s=rows[i],next=rows[i+1],d=next?Math.round((next.time-s.time)*90):Math.round(video?90000/fps:aac?1920:1800);
+ if(d<=0)throw Error('时间戳顺序异常，保留原片。');
+ if(s.key)keys.push(u32(i+1));total+=d;
+ if(runs.at(-1)?.d===d)runs.at(-1).n++;else runs.push({n:1,d});
+ sv.setUint32(i*4,s.data.length);pv.setUint32(i*4,s.offset)
+ }
+ if(total>=4294967296)throw Error('影片过长，请分段。');
+ const ms=Math.ceil(total/90);duration=Math.max(duration,ms);
+ const tkhd=full('tkhd',7,zero(8),u32(id),zero(4),u32(ms),zero(12),u16(video?0:256),zero(2),...identity,u32(video?width*65536:0),u32(video?height*65536:0));
+ const mdhd=full('mdhd',0,zero(8),u32(90000),u32(total),u16(0x55c4),zero(2));
+ const hdlr=full('hdlr',0,zero(4),video?'vide':'soun',zero(12),video?'Video':'Audio',zero(1));
+ const dinf=box('dinf',full('dref',0,u32(1),full('url ',1)));
+ let entry;
+ if(video){
+ const avc=codec==='avc1';
+ if(avc&&!config)throw Error('缺少 H.264 参数');
+ entry=box(codec,zero(6),u16(1),zero(16),u16(width),u16(height),u32(0x480000),u32(0x480000),zero(4),u16(1),zero(32),u16(24),u16(65535),avc?box('avcC',config):full('vpcC',0x1000000,bytes(0,42,0x82,2,2,2,0,0)))
+ }else{
+ const desc=(tag,...p)=>{const b=new Blob(p);return new Blob([bytes(tag,b.size),b])};
+ const es=aac?full('esds',0,desc(3,u16(2),zero(1),desc(4,bytes(64,21),zero(3),u32(128000),u32(128000),desc(5,aac)),desc(6,bytes(2)))):box('dOps',bytes(0,channels),u16(312),u32(48000),zero(3));
+ entry=box(aac?'mp4a':'Opus',zero(6),u16(1),zero(8),u16(channels),u16(16),zero(4),u32(48000*65536),es)
+ }
+ const times=new Uint8Array(runs.length*8),tv=new DataView(times.buffer);
+ runs.forEach((r,i)=>{tv.setUint32(i*8,r.n);tv.setUint32(i*8+4,r.d)});
+ const stbl=box('stbl',full('stsd',0,u32(1),entry),full('stts',0,u32(runs.length),times),full('stsc',0,u32(1),u32(1),u32(1),u32(1)),full('stsz',0,u32(0),u32(rows.length),sizes),full('stco',0,u32(rows.length),pos),video?full('stss',0,u32(keys.length),new Blob(keys)):zero(0));
+ const minf=box('minf',video?full('vmhd',1,zero(8)):full('smhd',0,zero(4)),dinf,stbl);
+ tracks.push(box('trak',tkhd,box('mdia',mdhd,hdlr,minf)))
+ }
+ const mvhd=full('mvhd',0,zero(8),u32(1000),u32(duration),u32(65536),u16(256),zero(10),...identity,zero(24),u32(3));
+ return new Blob([ftyp,box('mdat',new Blob(payload)),box('moov',mvhd,...tracks)],{type:'video/mp4'})
+}
+
+// Read browser WebM recordings locally. Unsupported containers stay downloadable.
+async function convert610(blob,progress,cancel){
+ if(blob.size>800*1024*1024)throw Error('原片较大，已保留 WebM，请分段转码。');
+ const data=new Uint8Array(await blob.arrayBuffer());
+ let scale=1,w=0,h=0,video=0,audio=0,channels=0,codec='',samples=[];
+ function uint(i,end){let v=0;while(i<end)v=v*256+data[i++];return v}
+ function vint(i,id=false){
+ let mask=128,j=i+1;while(mask&&!(data[i]&mask)){mask>>=1;j++}
+ if(!mask||j>data.length)throw Error('WebM 文件不完整');
+ return [id?uint(i,j):(data[i]-mask)*256**(j-i-1)+uint(i+1,j),j]
+ }
+ function walk(i,end,base=0,track={},depth=0){
+ if(depth>8)throw Error('容器结构异常');
+ while(i<end){
+ const [id,j]=vint(i,true),[size,k]=vint(j),stop=Math.min(end,k+size);
+ if(stop<=i)throw Error('无效 WebM');
+ const num=()=>uint(k,stop);
+ if([0x18538067,0x1549a966,0x1654ae6b,0xe0,0xe1,0xa0,0x1f43b675].includes(id))walk(k,stop,base,track,depth+1);
+ else if(id===0xae){
+ const t={};walk(k,stop,0,t,depth+1);
+ if(t.kind===1){video=t.id;codec=t.codec}
+ if(t.kind===2){if(t.codec!=='A_OPUS')throw Error('暂不支持此音轨');audio=t.id;channels=t.ch||1}
+ }else if(id===0x2ad7b1)scale=num()/1e6;
+ else if(id===0xe7)base=num();
+ else if(id===0xd7)track.id=num();
+ else if(id===0x83)track.kind=num();
+ else if(id===0x86)track.codec=new TextDecoder().decode(data.subarray(k,stop));
+ else if(id===0x9f)track.ch=num();
+ else if(id===0xb0)w=num();
+ else if(id===0xba)h=num();
+ else if(id===0xa3||id===0xa1){
+ const [n,p]=vint(k),flags=data[p+2];
+ if(flags&6)throw Error('不支持合并帧');
+ const time=(base+((uint(p,p+2)<<16)>>16))*scale;
+ if(n===video||n===audio)samples.push({time,track:n===video?1:2,key:!!(flags&128),data:data.subarray(p+3,stop)})
+ }
+ i=stop
+ }
+ }
+ walk(0,data.length);
+ if(!['V_VP8','V_VP9'].includes(codec)||!w||!h||channels>2)throw Error('需要 VP8 或 VP9 视频及单声道或立体声 Opus');
+ const frames=samples.filter(s=>s.track===1);
+ if(!frames.length)throw Error('未找到视频帧');
+ const fps=frames.length>1?clamp(Math.round(1000*(frames.length-1)/(frames.at(-1).time-frames[0].time)),1,60):30;
+ const fallback=()=>{if(codec!=='V_VP9')throw Error('此设备不支持 H.264 转码，已保留原片。');return movie610(samples,w,h,'vp09',null,channels,null,fps)};
+ if(!window.VideoDecoder||!window.VideoEncoder)return fallback();
+ let dec,enc,error,config;const out=samples.filter(s=>s.track===2),fail=e=>error=e;
+ try{
+ enc=new VideoEncoder({error:fail,output:(q,m)=>{if(m?.decoderConfig?.description)config=new Uint8Array(m.decoderConfig.description);const a=new Uint8Array(q.byteLength);q.copyTo(a);out.push({track:1,key:q.type==='key',data:a,time:q.timestamp/1000})}});
+ enc.configure({codec:'avc1.42E02A',width:w,height:h,framerate:fps,bitrate:12000000,latencyMode:'realtime',avc:{format:'avc'}});
+ let i=0;
+ dec=new VideoDecoder({error:fail,output:f=>{try{enc.encode(f,{keyFrame:i++%(fps*2)===0})}catch(e){fail(e)}finally{f.close()}}});
+ dec.configure({codec:codec==='V_VP8'?'vp8':'vp09.00.41.08',codedWidth:w,codedHeight:h});
+ for(const [j,s] of frames.entries()){
+ if(cancel())return;
+ if(error)throw error;
+ dec.decode(new EncodedVideoChunk({type:s.key?'key':'delta',timestamp:Math.round(s.time*1000),data:s.data}));
+ if(j%10===0)progress(j/frames.length);
+ while(dec.decodeQueueSize>12||enc.encodeQueueSize>10){if(error)throw error;if(cancel())return;await new Promise(r=>setTimeout(r,8))}
+ }
+ await dec.flush();await enc.flush();if(error)throw error;
+ if(i!==frames.length)throw Error('帧数不符');
+ out.sort((a,b)=>a.time-b.time);
+ return movie610(out,w,h,'avc1',config,channels,null,fps)
+ }catch(e){if(cancel())return;return fallback()}finally{for(const e of [dec,enc])if(e&&e.state!=='closed')e.close()}
+}
+
+async function choose66(canvas,fps,music,mp4=true){
  const {width,height}=canvas;
  if(!window.VideoEncoder||!window.VideoFrame)return null;
+ const formats=[['vp09.00.41.08','V_VP9','VP9'],['vp8','V_VP8','VP8']];
+ if(mp4)formats.unshift(['avc1.42E02A','V_MPEG4/ISO/AVC','H.264']);
+ for(const [codec,id,label] of formats){
  if(music){
- try{if(!window.AudioEncoder||!window.AudioData||!(await AudioEncoder.isConfigSupported({codec:'opus',sampleRate:48000,numberOfChannels:Math.min(2,music.numberOfChannels),bitrate:128000})).supported)return null}catch{return null}
+ try{if(!window.AudioEncoder||!window.AudioData||!(await AudioEncoder.isConfigSupported({codec:label==='H.264'?'mp4a.40.2':'opus',sampleRate:48000,numberOfChannels:Math.min(2,music.numberOfChannels),bitrate:128000})).supported)continue}catch{continue}
  }
- for(const [codec,id,label] of [['vp09.00.41.08','V_VP9','VP9'],['vp8','V_VP8','VP8'],['avc1.42E02A','V_MPEG4/ISO/AVC','H.264']]){
  const avc=label==='H.264',cfg={codec,width,height,framerate:fps,bitrate:fps===60?9000000:6000000,latencyMode:avc?'realtime':'quality',...(avc?{avc:{format:'avc'}}:{})};
  let encoder,frame,ok=false;
  try{
@@ -2234,13 +2440,13 @@ async function choose66(canvas,fps,music){
  encoder=new VideoEncoder({output:(c,m)=>{ok=!!c.byteLength&&(!avc||!!m?.decoderConfig?.description)},error:()=>{ok=false}});
  encoder.configure(cfg);frame=new VideoFrame(canvas,{timestamp:0});encoder.encode(frame,{keyFrame:true});
  await Promise.race([encoder.flush(),new Promise((_,reject)=>setTimeout(reject,4000))]);
- if(ok)return {cfg,id,label,avc,ext:avc?'mkv':'webm'}
+ if(ok)return {cfg,id,label,avc,ext:avc?'mp4':'webm'}
  }catch{}finally{frame?.close();if(encoder&&encoder.state!=='closed')encoder.close()}
  }
  return null
 }
 async function encode65(canvas,seconds,fps,music,volume,paint,cancelled,choice){
- const {cfg,avc,id}=choice;let privateData;
+ const {cfg,avc,id}=choice;let privateData,aacData;const mp4samples=[];
  const bytes=(...v)=>new Uint8Array(v),num=(n,w=1)=>{while(n>=256**w)w++;let a=new Uint8Array(w);while(w){a[--w]=n%256;n=Math.floor(n/256)}return a};
  const float=n=>{let a=new Uint8Array(8);new DataView(a.buffer).setFloat64(0,n);return a};
  const el=(id,...data)=>{let body=new Blob(data),n=body.size,w=1;while(n>=128**w-1)w++;return new Blob([num(id),num(128**w+n,w),body])};
@@ -2251,12 +2457,16 @@ async function encode65(canvas,seconds,fps,music,volume,paint,cancelled,choice){
  const fail=e=>error=e,output=track=>(chunk,meta)=>{
  if(track===1&&avc&&meta?.decoderConfig?.description)privateData??=new Uint8Array(meta.decoderConfig.description);
  const data=new Uint8Array(chunk.byteLength);chunk.copyTo(data);
+ if(avc){
+ if(track===2&&meta?.decoderConfig?.description)aacData??=new Uint8Array(meta.decoderConfig.description);
+ mp4samples.push({track,time:chunk.timestamp/1000,key:chunk.type==='key',data});return
+ }
  blocks.push({track,time:Math.max(0,Math.round(chunk.timestamp/1000)),key:chunk.type==='key',data})
  };
  try{
  video=new VideoEncoder({output:output(1),error:fail});video.configure(cfg);
  if(music){
- const options={codec:'opus',sampleRate:48000,numberOfChannels:channels,bitrate:128000};
+ const options={codec:avc?'mp4a.40.2':'opus',sampleRate:48000,numberOfChannels:channels,bitrate:128000};
  if(!window.AudioEncoder||!(await AudioEncoder.isConfigSupported(options)).supported)throw Error('当前浏览器不支持 Opus，请移除音乐或选择兼容录制。');
  audio=new AudioEncoder({output:output(2),error:fail});audio.configure(options);
  tracks.push(el(0xae,el(0xd7,num(2)),el(0x73c5,num(2)),el(0x83,num(2)),el(0x86,'A_OPUS'),el(0x63a2,'OpusHead',bytes(1,channels,56,1,128,187,0,0,0,0,0)),el(0x56aa,num(6500000)),el(0x56bb,num(80000000)),el(0xe1,el(0xb5,float(48000)),el(0x9f,num(channels)))))
@@ -2284,15 +2494,12 @@ async function encode65(canvas,seconds,fps,music,volume,paint,cancelled,choice){
  if(i%6===0)await new Promise(r=>setTimeout(r,0));
  if((i+1)%(fps*2)===0||i===count-1){
  await video.flush();if(audio&&i===count-1)await audio.flush();if(error)throw error;
- const start=Math.floor(i/(fps*2))*2000;
+ if(avc)continue;const start=Math.floor(i/(fps*2))*2000;
  blocks.sort((a,b)=>a.time-b.time||a.track-b.track);
  clusters.push(el(0x1f43b675,el(0xe7,num(start)),...blocks.map(b=>{const d=b.time-start;return el(0xa3,bytes(128+b.track,d>>8,d,b.key?128:0),b.data)})));blocks=[]
  }
  }
- if(avc){
- if(!privateData)throw Error('H.264 编码信息缺失，请使用兼容录制。');
- tracks[0]=el(0xae,el(0xd7,num(1)),el(0x73c5,num(1)),el(0x83,num(1)),el(0x86,id),el(0x63a2,privateData),el(0x23e383,num(Math.round(1e9/fps))),el(0xe0,el(0xb0,num(width)),el(0xba,num(height))))
- }
+ if(avc)return movie610(mp4samples,width,height,'avc1',privateData,channels,channels?(aacData||bytes(17,channels<<3)):null,fps);
  return new Blob([header,el(0x18538067,info,el(0x1654ae6b,...tracks),...clusters)],{type:avc?'video/x-matroska':'video/webm'})
  }finally{for(const e of [video,audio])if(e&&e.state!=='closed')e.close()}
 }
