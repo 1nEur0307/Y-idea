@@ -2,13 +2,13 @@ async function gallery(op,input,sql,bucket,owner,admin,now){
  const id=String(input.id||''),tidy=(v,n)=>typeof v==='string'?v.trim().slice(0,n):'';
  if(op==='gallery'){
  const offset=Math.max(0,Math.min(1000000,parseInt(input.offset)||0));
- const mode=input.mode||'',filter=input.mine?'w.author=?':mode==='收藏'?"EXISTS(SELECT 1 FROM social46 WHERE work=w.id AND who=? AND kind='saveWork')":mode==='关注'?'EXISTS(SELECT 1 FROM follows46 WHERE who=? AND creator=w.author)':mode==='精选'?'i.featured=1':mode==='举报'&&admin?"EXISTS(SELECT 1 FROM social46 WHERE work=w.id AND kind='flagWork')":mode==='作者'?'m.display=?':'1';
+ const mode=input.mode||'',filter=input.mine?'w.author=?':mode==='收藏'?"EXISTS(SELECT 1 FROM social46 WHERE work=w.id AND who=? AND kind='saveWork')":mode==='关注'?'EXISTS(SELECT 1 FROM follows46 WHERE who=? AND creator=w.author)':mode==='精选'?'i.featured=1':mode==='举报'&&admin?"EXISTS(SELECT 1 FROM social46 WHERE work=w.id AND kind='flagWork')":mode==='城市'?'i.city=?':mode==='作者'?'m.display=?':'1';
  const sort=mode==='热门'?'hearts DESC,comments DESC,':'';
  const rows=await sql(`SELECT w.id,w.title,w.note,w.created,m.display AS author,(w.author=?) AS own,(w.author=? OR ?=1) AS canDelete,(SELECT COUNT(*) FROM likes WHERE work=w.id) AS hearts,(SELECT COUNT(*) FROM replies WHERE work=w.id) AS comments,EXISTS(SELECT 1 FROM likes WHERE work=w.id AND author=?) AS liked,
  EXISTS(SELECT 1 FROM social46 WHERE work=w.id AND who=? AND kind='saveWork') AS saved,
  EXISTS(SELECT 1 FROM follows46 WHERE who=? AND creator=w.author) AS following,
  i.city,i.tracks,i.stops,i.share,i.credit,i.featured
- FROM works w JOIN members m ON w.author=m.id LEFT JOIN info46 i ON i.work=w.id WHERE ${filter} ORDER BY ${sort}w.created DESC,w.id LIMIT 13 OFFSET ?`,owner,owner,+admin,owner,owner,owner,...(filter.includes('?')?[mode==='作者'?tidy(input.author,80):owner]:[]),offset).all();
+ FROM works w JOIN members m ON w.author=m.id LEFT JOIN info46 i ON i.work=w.id WHERE ${filter} ORDER BY ${sort}w.created DESC,w.id LIMIT 13 OFFSET ?`,owner,owner,+admin,owner,owner,owner,...(filter.includes('?')?[['城市','作者'].includes(mode)?tidy(input.author,80):owner]:[]),offset).all();
  return json({admin,items:rows.results.slice(0,12),more:rows.results.length>12})
  }
  if(['publish','reply'].includes(op)){
@@ -204,7 +204,7 @@ async function api(req,env,url){
  const db=env.DB,bucket=env.BUCKET,now=Date.now(),op=url.pathname.slice(5);
  const sql=(s,...values)=>db.prepare(s).bind(...values);
  if(req.method!=='POST'||!req.headers.get('content-type')?.startsWith('application/json')||req.headers.get('sec-fetch-site')==='cross-site')return error('无效请求',403);
- const limit=op==='publish'?max:op==='save'?max:op==='portrait'?180000:4096;
+ const limit=op==='send7'?max:op==='publish'?max:op==='save'?max:op==='portrait'?180000:4096;
  if(+req.headers.get('content-length')>limit)return error('工程超过 16 MiB，请压缩图片底图',413);
  const body=await req.text();
  if(encoder.encode(body).length>limit)return error('请求过大',413);
@@ -243,6 +243,11 @@ async function api(req,env,url){
   }else if(!user||!same(verifier,user.verifier))return error('用户名或密码错误',401);
   return issueSession(sql,user.id,user.display,now,input.remember===true)
  }
+ if(op==='read7'){
+ if(!/^[a-f0-9-]{36}$/.test(input.key))return error('链接无效');
+ const file=await bucket.get('share7/'+input.key);if(!file)return error('该链接已失效',404);
+ return json({data:await file.json(),revision:file.etag})
+ }
  const token=sessionToken(req);
  if(!token&&['gallery','discussion'].includes(op))return gallery(op,input,sql,bucket,'',false,now);
  if(!/^[a-f0-9]{64}$/.test(token))return error('请先登录',401);
@@ -259,6 +264,20 @@ async function api(req,env,url){
    await bucket.put(avatarPath,v)
   }
   return json({ok:true})
+ }
+ if(op==='send7'){
+ const key=input.key||crypto.randomUUID(),data=input.data;
+ if(!/^[a-f0-9-]{36}$/.test(key)||!['room','ride'].includes(data?.kind)||!Array.isArray(data?.doc?.lines))return error('工程无效');
+ const path='share7/'+key,old=input.key?await bucket.head(path):null;
+ if(input.key&&(!old||data.kind!=='room'||old.customMetadata?.kind!=='room'||old.etag!==input.revision))return error('已有新版本，请备份后重新拉取',409);
+ const saved=await bucket.put(path,JSON.stringify(data),{customMetadata:{owner:old?.customMetadata?.owner||owner,kind:data.kind},...(old?{onlyIf:{etagMatches:old.etag}}:{})});
+ if(!saved)return error('协作版本冲突，请重新拉取',409);
+ return json({key,revision:saved.etag})
+ }
+ if(op==='revoke7'){
+ if(!/^[a-f0-9-]{36}$/.test(input.key))return error('链接无效');
+ const path='share7/'+input.key;if((await bucket.head(path))?.customMetadata?.owner!==owner)return error('仅创建者可撤销',403);
+ await bucket.delete(path);return json({ok:true})
  }
  if(['publish','gallery','discussion','heart','reply','removeWork','removeReply','saveWork','flagWork','follow46','feature46','source46','edit47'].includes(op))return gallery(op,input,sql,bucket,owner,vip,now);
  if(op==='mapKey')return json({key:(vip)?env.TIANDITU_KEY||'':''});

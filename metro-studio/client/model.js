@@ -45,6 +45,9 @@ function loadDoc(raw){
  const numeric=(v,min=-100000,max=100000)=>{if(!Number.isFinite(v))fail();return clamp(v,min,max)};
  const xy=p=>({x:numeric(p.x),y:numeric(p.y)});
  const d=blank(str(obj.title));
+ if(Array.isArray(obj.zones7))d.zones7=obj.zones7.slice(0,1500).filter(z=>z&&Number.isFinite(z.x)&&Number.isFinite(z.y)).map(z=>({x:z.x,y:z.y,geo:!!z.geo,name:str(z.name,40),kind:clamp(Math.floor(+z.kind||0),0,5),pop:clamp(+z.pop||0,0,1e8)}));
+ d.exits7=Object.fromEntries(Object.entries(obj.exits7||{}).filter(([k])=>Object.hasOwn(obj.stations,k)).map(([k,v])=>[k,str(v,180)]));
+ d.levels7=Object.fromEntries(Object.entries(obj.levels7||{}).filter(([k])=>/^i[a-z0-9]+$/.test(k)).map(([k,v])=>[k,clamp(+v||0,-100,100)]));
  d.historyId66=typeof obj.historyId66==='string'&&/^[a-zA-Z0-9_-]{1,80}$/.test(obj.historyId66)?obj.historyId66:obj.lines?.[0]?.id||d.historyId66;
  d.origin=typeof obj.origin==="string"?obj.origin.slice(0,40):null;d.seq46=Number.isSafeInteger(obj.seq46)?obj.seq46:0;d.near46=obj.near46!==false;d.water=!!obj.water;d.lines=[];const used=new Set();
  const id=v=>{if(used.has(v))fail();used.add(v);return key(v)};
@@ -72,7 +75,7 @@ function loadDoc(raw){
  const v=obj.sizing||{};d.sizing={auto:v.auto!==false,tiles:['small','normal','large'].includes(v.tiles)?v.tiles:'small'};
  for(const [k,min,max] of [['font',11,24],['min',11,16],['radius',2,14],['floor',2,6],['line',1,20]])if(Number.isFinite(v[k]))d.sizing[k]=clamp(v[k],min,max);
  const g=obj.map||{};
- d.map={lon:numeric(g.lon??110.295,-180,180),lat:numeric(g.lat??25.275,-85,85),z:numeric(g.z??12,2,19),place:str(g.place||'桂林',24),source:['vec','img','ter','hike','relief','night','paper','blue','lights'].includes(g.source)?g.source:g.source==='topo'?'topo':g.source==='gray'?'gray':'osm',opacity:numeric(g.opacity??74,10,100),estimated:!!g.estimated,frame:g.frame?{...xy(g.frame),w:numeric(g.frame.w,1,100000),h:numeric(g.frame.h,1,100000)}:null};
+ d.map={lon:numeric(g.lon??110.295,-180,180),lat:numeric(g.lat??25.275,-85,85),z:numeric(g.z??12,2,19),place:str(g.place||'桂林',24),source:['vec','img','ter','hike','relief','night','paper','blue','lights','gpw'].includes(g.source)?g.source:g.source==='topo'?'topo':g.source==='gray'?'gray':'osm',opacity:numeric(g.opacity??74,10,100),estimated:!!g.estimated,frame:g.frame?{...xy(g.frame),w:numeric(g.frame.w,1,100000),h:numeric(g.frame.h,1,100000)}:null};
  function other(a,b){if(b.alt)a.alt={...xy(b.alt),...(b.alt.dx!=null?{dx:numeric(b.alt.dx),dy:numeric(b.alt.dy),anchor:['start','end','middle'].includes(b.alt.anchor)?b.alt.anchor:'middle',angle:numeric(b.alt.angle??0)}:{})}}
  for(let k in d.stations)other(d.stations[k],obj.stations[k]);
  d.lines.forEach((l,i)=>l.p.forEach((p,j)=>{if(!p.s)other(p,obj.lines[i].p[j])}));

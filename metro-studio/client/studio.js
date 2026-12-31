@@ -81,7 +81,7 @@ function mapBounds(withLabels=true,skipLegend=false){
   l.p.forEach((p,i)=>{
     const q=pt(p);add(q.x,q.y,Math.max(10,l.width),Math.max(10,l.width));
     if(withLabels&&p.s&&!seen.has(p.s)&&visible('labels')){
-      seen.add(p.s);const size=D.style.font;const len=Math.max(q.name.length*size+(hub410(q)?size+3:0),D.style.english?q.en.length*size*.5:0)+(D.style.numbers?size*2:0);
+      seen.add(p.s);const size=D.style.font;const len=Math.max(q.name.length*size+(hub410(q)?size+3:0),D.style.english?(q.en||(D.style.profile==="国际双语"?english7(q.name):"")).length*size*.5:0)+(D.style.numbers?size*2:0);
       const w=len/2;const angle=q.angle*Math.PI/180,off=q.anchor==='middle'?0:q.anchor==='start'?w:-w;
       add(q.x+q.dx+off*Math.cos(angle),q.y+q.dy+off*Math.sin(angle),Math.abs(w*Math.cos(angle))+size*.8,Math.abs(w*Math.sin(angle))+size*(q.en?1.55:.8))
     }
@@ -172,7 +172,7 @@ function artwork(out=false){
    const tier53=smart?(keyStation(p)?0:isTransfer?1:ends53.has(id)?2:3):3;
    if(!far&&visible('labels')&&(!D.only||isTransfer)&&(!D.geo||!D.major53||tier53<3)){
     let num=p.num||String(l.p.filter(v=>v.s).findIndex(v=>v.s===id)+1).padStart(2,'0');
-    const en=sty.english&&p.en,fs=p.font||sty.font;
+    const en=sty.english&&(p.en||(!D.geo&&sty.profile==="国际双语"?english7(p.name):"")),fs=p.font||sty.font;
     const hub=hub410(p);let ico=hub?'<g transform="translate('+(p.anchor==='end'?-fs*(p.name.length+(sty.numbers?3.1:1.5)):p.anchor==='middle'?-fs*(p.name.length/2+(sty.numbers?2.1:1.45)):-fs*1.4)+' '+(-fs*.58)+')" color="'+sty.color+'">'+hubMark410(hub,fs)+'</g>':'';
     const txt=(x,y,size,weight,v,col=p.ink||sty.color)=>'<text text-anchor="'+p.anchor+'" font-weight="'+weight+'" x="'+x+'" y="'+y+'" font-size="'+size+'" fill="'+col+'" stroke="'+sty.bg+'" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke fill">'+v+'</text>';
     if((p.leader==='on'||!D.geo&&p.guide49)&&!smart)walk+=leader45(p.x,p.y,p.x+p.dx*dim.offset,p.y+p.dy*dim.offset);

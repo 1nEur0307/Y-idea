@@ -386,3 +386,29 @@ dialog:has(#sim68){width:min(1100px,96vw);max-height:94dvh;overflow:auto}
 #diagnosis69 table{width:100%;font-size:13px;white-space:normal}
 #diagnosis69 td{white-space:normal;overflow-wrap:anywhere}
 @media(max-width:760px){#sim68{grid-template-columns:minmax(0,1fr);gap:8px}#sim68 aside{grid-row:2}#map68{height:36dvh}.tiles69>div{padding:7px;font-size:12px}.tiles69 strong{font-size:19px}dialog .tabs53,#a52 nav.tabs53{display:grid;grid-template-columns:repeat(3,1fr)}}
+#tools #open7{order:-6;flex:none;background:#103a46;color:white;font-weight:700}
+dialog:has(#hub7){width:min(1160px,96vw);height:min(870px,94dvh);overflow:auto}
+#hub7{font:14px/1.6 "Segoe UI","Microsoft YaHei",sans-serif;color:#163047}
+#hub7 nav{display:flex;flex-wrap:wrap;gap:5px;background:#eff4f7;padding:6px;border-radius:13px;margin:10px auto 18px;position:static;width:100%;height:auto}
+#hub7 button{padding:7px 12px;border:1px solid #d7e3eb;border-radius:9px;background:white;color:#16558b;height:auto;white-space:normal;min-height:36px;font-weight:600}
+#hub7 button:hover,#hub7 button.on7,#hub7 #public7,#hub7 #save7,#hub7 #branch7{background:#105c68;color:white}
+#hub7 nav button{flex:1;min-width:102px;border:none}
+#hub7 .split7{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:20px}
+#hub7 .split7>div{min-width:0}
+#hub7 .split7>div+div{background:#f1f6f8;border-radius:16px;padding:16px}
+#hub7 .actions7{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0}
+#hub7 .actions7 label{flex:1;min-width:104px}
+#hub7 label{display:block;color:#476378;font-size:13px;margin:6px 0}
+#hub7 input,#hub7 select{display:block;width:100%;min-width:0;margin:4px 0;padding:8px;background:white;color:#14334b;border:1px solid #d5e0ea;border-radius:8px}
+#hub7 small{display:block;color:#536d83;line-height:1.7;margin:8px 0}
+#hub7 p{margin:7px 0;color:#415d75}
+#hub7 h3{font-size:17px;margin:10px 0}
+#hub7 #plot7{position:static;display:block;width:100%;height:auto;border:1px solid #dce7ed;border-radius:15px;margin:12px 0;cursor:crosshair}
+#hub7 #qr7{display:block;max-width:100%;margin:auto}
+#hub7 .row7{padding:13px;border:1px solid #dce7ed;border-radius:13px;margin:9px 0}
+#hub7 .row7 button{margin-right:6px}
+#hub7 #zones7{overflow:auto;max-height:155px}
+#passenger7{display:block;height:100dvh;overflow:auto;background:#f2f7fa;padding:clamp(10px,3vw,40px)}
+#passenger7 #hub7{display:block;width:min(1100px,100%);margin:auto;background:white;padding:clamp(12px,2.5vw,32px);border-radius:20px;overflow:visible;height:auto}
+#passenger7 h1{font-size:22px;letter-spacing:.03em}
+@media(max-width:800px){#hub7 .split7{grid-template-columns:100%;gap:10px}dialog:has(#hub7){padding:12px}#hub7 nav{display:grid;grid-template-columns:repeat(3,1fr)}#hub7 nav button{min-width:0;font-size:12px;padding:6px 2px}}
