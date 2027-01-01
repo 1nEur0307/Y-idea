@@ -416,7 +416,7 @@ function arrangeNetwork(opt){
  labelStations49(segments);
  sel=null;
 }
-const releases=[["2027-01-01","7.2.2","本机导出记录、输出位置与起止时间、成片重新下载和编码超时提示。"],["2027-01-01","7.2.1","影片导出与转码申请保持亮屏，兼容录制切后台暂停，回到前台继续。"],["2027-01-01","7.2","乘客查询、时刻及票价模拟，分享页面与二维码，协作空间与方案分支。"],["2027-01-01","7.1","双语示意图、导视牌、动态车厢屏、海报及票卡。"],["2027-01-01","7.0","人口图层、分时客流、选址与方案比较，历史对照、地形和立体线路。"],["2027-01-01","6.10.1","片头先准备近景与全景，缓存线路和站名，减少缩放停顿。"],["2027-01-01","6.10","影片支持指定输出文件夹、进度与剩余时间、重复下载、自动 MP4 和本机 WebM 转换。"],["2027-01-01","6.9.2","高清巡游按镜头匹配街道图层，预览与导出同源，图块完整后再写入视频。"],["2026-12-31","6.9.1","影片默认 4.35× 和高清底图，线路色卡与紧凑统计，按工程和全网镜头切换标注。"],["2026-12-31","6.9","新增线网诊断、车站排名、停运对比和可下载报告。"],["2026-12-31","6.8","列车模拟支持折返、环行、大小交路、快慢车和跨线运行。"],["2026-12-31","6.7","影片增加运镜节奏、开通卡片、片尾与字幕样式，支持高清拼图。"],["2026-12-31","6.6.5","影片导出前拼合并检查完整底图，录制时固定使用同一张地图，避免推拉镜头缺块。"],["2026-12-31","6.6.4","竖屏密集区段增加站名备用位置，减少短暂漏标。"],["2026-12-31","6.6.3","修复巡游终点漏标。密集站名固定方位并用引线对应站点，底图层级平滑过渡。"],["2026-12-31","6.6.2","兼容录制自动等待首帧、高清瓦片和解码完成，使用独立画布输出完整帧。"],["2026-12-31","6.6.1","巡游逐站提示、弯道平滑跟随，扩大自动倍率范围，修复导出末帧与底图等待。"],["2026-12-31","6.6","影片自动检测编码器。建设历史与填写草稿在本机独立保存，支持恢复。"],["2026-12-31","6.5","新增 30 / 60 帧逐帧导出，支持配乐。底图按完整图层切换，逐帧导出等待高清底图。"],["2026-12-31","6.4.2","地理巡游按年展示线网，同年聚焦新增区段。优化底图连续显示和视频帧率，建设轨道标注开通年月。"],["2026-12-31","6.4.1","巡游按路径长度匀速推进，按已开通范围取景。缩放时保持完整底图并动态避让站名。"],["2026-12-31","6.4","修复安卓触屏账号菜单闪退，支持在此设备保持登录 30 天。"],["2026-12-31","6.3","影片自动生成彩色站名、全网与年代片头。发展史和巡游可独立调节自动镜头倍率。"],["2026-12-31","6.2","影片制作新增线网编年史，按开通年月逐段点亮，支持自填介绍和本地配乐导出。"],["2026-12-31","6.1.2","放慢巡游镜头并拉近跟拍距离，换线时全网停留 3 秒。"],["2026-12-31","6.1.1","冬夜歌单新增两首原创钢琴曲，12 月至次年 2 月的夜间三首循环播放。"],["2026-12-31","6.1","地理发展巡游沿建设区段跟拍，显示开通区间和新增站数。单线巡游支持街道底图，去除站名白色底块。"],["2026-12-31","6.0","影片制作上线，支持七套模板、镜头关键帧、线路动画、动态统计与无声视频导出。建设历史自动补齐未安排的区段，保留已有项目。"],["2026-12-31","5.4.1","路径规划和等时圈支持输入站名联想，优先匹配站名开头。"],["2026-12-31","5.4","逐站估时、制式限速、停站与换乘明细，多方案规划与动态等时圈。"],["2026-12-31","5.3","地理图可仅显示主要站名，线路支持选填交通制式，线网分析统一为五个直接切换的标签页。"],["2026-12-31","5.2.1","地理历史预览按缩放避让站名，优先交通枢纽、换乘站及首末站，支持双指缩放与主要站名筛选。"],["2026-12-31","5.2","环线双向分期、暂缓开站、快捷年月、标号避让、路径与拓扑分析、等时圈及历年图表。"],["2026-12-31","5.1","线网分析、覆盖范围和问题定位。时间轴支持终版叠图、清空历史和年月联动。"],["2026-12-31","5.0","建设时间轴上线，支持自动分期、区段编辑和动态运营预览。"],["2026-12-31","4.10","新增纽约、曼彻斯特、伦敦、巴黎、柏林风格，扩充底图和跨区域比例尺，自动标注铁路与机场。"],["2026-12-31","4.9.2","重绘五城换乘符号、站码和风格预览。"],["2026-12-30","4.9.1","修复顶部风格入口。"],["2026-12-30","4.9","优化示意图站名与站点对应关系、直线站距和自动引导线，排版面板可直接开关编号。"],["2026-12-30","4.8","置顶示意图风格，左下角可查看统计，恢复独立自动整理，优化站距，置顶排版入口，支持逐段勾选锁定并补充两座城市的案例介绍。"],["2026-12-30","4.7","自动整理保留地理主方向，优化城乡站名推荐，新增个人收藏夹和作者作品编辑。"],["2026-12-30","4.6","新增创作首页、七套示意图主题、印刷与透明导出、附近地名暂命名、收藏关注、精选和授权二创。"],["2026-12-30","4.5","新增智能吸附、框选批量编辑、站名引导线、按站拆分、端点合并、支线、建设状态和地理里程统计。"],["2026-12-30","4.4","新增迷你播放器、音量记忆和月份时段歌单视图，更新作品广场入口。"],["2026-12-30","4.3","新增背景音乐《☾》· 沙皮，点击底栏音符可关闭，自动记住偏好。"],["2026-12-30","4.2","修正起点续画站序，新增头像菜单、会员占位页和作品广场。"],["2026-12-30","4.1","头像入口与个人主页上线，支持更换头像、VIP 皇冠和云端工程管理。"],["2026-12-30","4.0","新增微信绑定、解绑与扫码登录支持。微信开放平台配置完成后启用，保留密码登录。"],["2026-12-30","3.9","天地图改为浏览器直连，支持站长登录免填。"],["2026-12-30","3.8","新增天地图站点服务，保留个人浏览器密钥选项。"],["2026-12-30","3.7","街道图优先加载中心区域，等高线分块显示并缓存。新增天地图矢量、影像和地形选项，需浏览器端密钥。"],["2026-12-29","3.6","等高线跟随地图实时平移，预加载视口周边地形。"],["2026-12-29","3.5","地理图支持校园级放大、70 米与 100 米预设及户外等高线底图。"],["2026-12-29","3.4","地理图与示意图独立保存拐点，切换视图保留原有站间走向。"],["2026-12-29","3.3","手机添加拐点时保持画布可见。新增整线与区间几何继承，可同步或独立复制。"],["2026-12-29","3.2","云端自动保存改为最后一次编辑后 60 秒，本机持续保存，Ctrl S 立即同步。"],["2026-12-29","3.1","新增云端自动保存、Ctrl S 快速保存与带时间的历史版本。普通工程保留最近三个版本，VIP 不限工程和版本数量。"],["2026-12-29","3.0","新增独立账号、登录注册和个人云端工程。每个账号最多保存 10 个工程。"],["2026-12-29","2.11","首次进入可选桂林、江州案例或空白画布，已有草稿自动恢复。"],
+const releases=[["2027-01-02","7.2.3","高清片头和巡游按当前镜头取图，避免放大截图，提高街道底图视频码率。"],["2027-01-01","7.2.2","本机导出记录、输出位置与起止时间、成片重新下载和编码超时提示。"],["2027-01-01","7.2.1","影片导出与转码申请保持亮屏，兼容录制切后台暂停，回到前台继续。"],["2027-01-01","7.2","乘客查询、时刻及票价模拟，分享页面与二维码，协作空间与方案分支。"],["2027-01-01","7.1","双语示意图、导视牌、动态车厢屏、海报及票卡。"],["2027-01-01","7.0","人口图层、分时客流、选址与方案比较，历史对照、地形和立体线路。"],["2027-01-01","6.10.1","片头先准备近景与全景，缓存线路和站名，减少缩放停顿。"],["2027-01-01","6.10","影片支持指定输出文件夹、进度与剩余时间、重复下载、自动 MP4 和本机 WebM 转换。"],["2027-01-01","6.9.2","高清巡游按镜头匹配街道图层，预览与导出同源，图块完整后再写入视频。"],["2026-12-31","6.9.1","影片默认 4.35× 和高清底图，线路色卡与紧凑统计，按工程和全网镜头切换标注。"],["2026-12-31","6.9","新增线网诊断、车站排名、停运对比和可下载报告。"],["2026-12-31","6.8","列车模拟支持折返、环行、大小交路、快慢车和跨线运行。"],["2026-12-31","6.7","影片增加运镜节奏、开通卡片、片尾与字幕样式，支持高清拼图。"],["2026-12-31","6.6.5","影片导出前拼合并检查完整底图，录制时固定使用同一张地图，避免推拉镜头缺块。"],["2026-12-31","6.6.4","竖屏密集区段增加站名备用位置，减少短暂漏标。"],["2026-12-31","6.6.3","修复巡游终点漏标。密集站名固定方位并用引线对应站点，底图层级平滑过渡。"],["2026-12-31","6.6.2","兼容录制自动等待首帧、高清瓦片和解码完成，使用独立画布输出完整帧。"],["2026-12-31","6.6.1","巡游逐站提示、弯道平滑跟随，扩大自动倍率范围，修复导出末帧与底图等待。"],["2026-12-31","6.6","影片自动检测编码器。建设历史与填写草稿在本机独立保存，支持恢复。"],["2026-12-31","6.5","新增 30 / 60 帧逐帧导出，支持配乐。底图按完整图层切换，逐帧导出等待高清底图。"],["2026-12-31","6.4.2","地理巡游按年展示线网，同年聚焦新增区段。优化底图连续显示和视频帧率，建设轨道标注开通年月。"],["2026-12-31","6.4.1","巡游按路径长度匀速推进，按已开通范围取景。缩放时保持完整底图并动态避让站名。"],["2026-12-31","6.4","修复安卓触屏账号菜单闪退，支持在此设备保持登录 30 天。"],["2026-12-31","6.3","影片自动生成彩色站名、全网与年代片头。发展史和巡游可独立调节自动镜头倍率。"],["2026-12-31","6.2","影片制作新增线网编年史，按开通年月逐段点亮，支持自填介绍和本地配乐导出。"],["2026-12-31","6.1.2","放慢巡游镜头并拉近跟拍距离，换线时全网停留 3 秒。"],["2026-12-31","6.1.1","冬夜歌单新增两首原创钢琴曲，12 月至次年 2 月的夜间三首循环播放。"],["2026-12-31","6.1","地理发展巡游沿建设区段跟拍，显示开通区间和新增站数。单线巡游支持街道底图，去除站名白色底块。"],["2026-12-31","6.0","影片制作上线，支持七套模板、镜头关键帧、线路动画、动态统计与无声视频导出。建设历史自动补齐未安排的区段，保留已有项目。"],["2026-12-31","5.4.1","路径规划和等时圈支持输入站名联想，优先匹配站名开头。"],["2026-12-31","5.4","逐站估时、制式限速、停站与换乘明细，多方案规划与动态等时圈。"],["2026-12-31","5.3","地理图可仅显示主要站名，线路支持选填交通制式，线网分析统一为五个直接切换的标签页。"],["2026-12-31","5.2.1","地理历史预览按缩放避让站名，优先交通枢纽、换乘站及首末站，支持双指缩放与主要站名筛选。"],["2026-12-31","5.2","环线双向分期、暂缓开站、快捷年月、标号避让、路径与拓扑分析、等时圈及历年图表。"],["2026-12-31","5.1","线网分析、覆盖范围和问题定位。时间轴支持终版叠图、清空历史和年月联动。"],["2026-12-31","5.0","建设时间轴上线，支持自动分期、区段编辑和动态运营预览。"],["2026-12-31","4.10","新增纽约、曼彻斯特、伦敦、巴黎、柏林风格，扩充底图和跨区域比例尺，自动标注铁路与机场。"],["2026-12-31","4.9.2","重绘五城换乘符号、站码和风格预览。"],["2026-12-30","4.9.1","修复顶部风格入口。"],["2026-12-30","4.9","优化示意图站名与站点对应关系、直线站距和自动引导线，排版面板可直接开关编号。"],["2026-12-30","4.8","置顶示意图风格，左下角可查看统计，恢复独立自动整理，优化站距，置顶排版入口，支持逐段勾选锁定并补充两座城市的案例介绍。"],["2026-12-30","4.7","自动整理保留地理主方向，优化城乡站名推荐，新增个人收藏夹和作者作品编辑。"],["2026-12-30","4.6","新增创作首页、七套示意图主题、印刷与透明导出、附近地名暂命名、收藏关注、精选和授权二创。"],["2026-12-30","4.5","新增智能吸附、框选批量编辑、站名引导线、按站拆分、端点合并、支线、建设状态和地理里程统计。"],["2026-12-30","4.4","新增迷你播放器、音量记忆和月份时段歌单视图，更新作品广场入口。"],["2026-12-30","4.3","新增背景音乐《☾》· 沙皮，点击底栏音符可关闭，自动记住偏好。"],["2026-12-30","4.2","修正起点续画站序，新增头像菜单、会员占位页和作品广场。"],["2026-12-30","4.1","头像入口与个人主页上线，支持更换头像、VIP 皇冠和云端工程管理。"],["2026-12-30","4.0","新增微信绑定、解绑与扫码登录支持。微信开放平台配置完成后启用，保留密码登录。"],["2026-12-30","3.9","天地图改为浏览器直连，支持站长登录免填。"],["2026-12-30","3.8","新增天地图站点服务，保留个人浏览器密钥选项。"],["2026-12-30","3.7","街道图优先加载中心区域，等高线分块显示并缓存。新增天地图矢量、影像和地形选项，需浏览器端密钥。"],["2026-12-29","3.6","等高线跟随地图实时平移，预加载视口周边地形。"],["2026-12-29","3.5","地理图支持校园级放大、70 米与 100 米预设及户外等高线底图。"],["2026-12-29","3.4","地理图与示意图独立保存拐点，切换视图保留原有站间走向。"],["2026-12-29","3.3","手机添加拐点时保持画布可见。新增整线与区间几何继承，可同步或独立复制。"],["2026-12-29","3.2","云端自动保存改为最后一次编辑后 60 秒，本机持续保存，Ctrl S 立即同步。"],["2026-12-29","3.1","新增云端自动保存、Ctrl S 快速保存与带时间的历史版本。普通工程保留最近三个版本，VIP 不限工程和版本数量。"],["2026-12-29","3.0","新增独立账号、登录注册和个人云端工程。每个账号最多保存 10 个工程。"],["2026-12-29","2.11","首次进入可选桂林、江州案例或空白画布，已有草稿自动恢复。"],
  [
   "2026-12-29",
   "2.10",
@@ -1381,7 +1381,7 @@ function film60(){
  <div id="pace60"><div class="duo60"><label>推拉秒数<input type="number" min=".5" max="10" step=".1" id="move60"></label><label>停留秒数<input type="number" min="0" max="20" step=".5" id="hold60"></label></div>
  <label>转场<select id="transition60"><option value="ease">平滑推拉</option><option value="linear">匀速过渡</option><option value="soft">柔和缓入缓出</option></select></label></div>
  <label id="cardLabel60"><input id="cards60" type="checkbox"> 开通介绍卡 · 区段与里程</label>
- <label id="hdLabel60"><input id="hd60" type="checkbox"> 高清街道底图<small>随镜头加载细节，缺图时等待。导出需联网，建议逐帧生成。</small></label>
+ <label id="hdLabel60"><input id="hd60" type="checkbox"> 高清街道底图<small>片头和正片随镜头加载高清图，缺图时等待。建议逐帧导出，文件较大。</small></label>
  <label>片头与片尾风格<select id="design60"><option value="classic">经典深蓝</option><option value="route">线路主题色</option><option value="night">午夜蓝绿</option></select></label>
  <label>片头副标题<input id="tagline60" maxlength="50" placeholder="留空自动生成"></label>
  <label>片尾文字<input id="endText60" maxlength="60" placeholder="留空关闭，占用最后 3 秒"></label>
@@ -1545,7 +1545,7 @@ function film60(){
  img.onerror=()=>{img.retryAt=Date.now()+3500;if(cfg.hd&&!playing&&!record&&(!img.retried692))setTimeout(()=>{if(!playing&&!ended&&!record&&cfg.hd&&cfg.tiles)draw()},3700)};
  img.src='https://tile.openstreetmap.org/'+key+'.png';
  }
- bank.delete(key);bank.set(key,img);if(bank.size>(base?48:192))bank.delete(bank.keys().next().value);
+ bank.delete(key);bank.set(key,img);if(bank.size>(base?48:220))bank.delete(bank.keys().next().value);
  return img
  }
  let output662=null,strict662=false;
@@ -1642,22 +1642,22 @@ function film60(){
  // the last verified canvas until the next level and viewport are complete.
  let viewport692=null;
  const checked692=new WeakSet();
- function hd692(v,check,target=c){
- const g=D.map,k=proj.k*v.z,z=clamp(Math.round(g.z+Math.log2(k)),0,19),n=2**z;
+ function hd692(v,check,target=c,opening=false){
+ const g=D.map,k=proj.k*v.z,z=clamp(Math.ceil(g.z+Math.log2(k)-1e-9),0,19),n=2**z;
  const ratio=n/2**g.z,scale=ratio/k,o=merc(g.lon,g.lat,z);
  const x=o.x+(proj.x-540)*ratio-W*(.5+v.x)*scale,y=o.y+(proj.y-325)*ratio-H*(.51+v.y)*scale;
  const w=W*scale,h=H*scale;
  if(!check){
  const m=viewport692;
- target.save();target.imageSmoothingEnabled=true;target.imageSmoothingQuality='medium';
- target.globalAlpha=.86*(cfg.kind==='morph'?1-smooth((t/cfg.duration-.15)/.68):1);
+ target.save();target.imageSmoothingEnabled=true;target.imageSmoothingQuality='high';
+ target.globalAlpha=.96*(!opening&&cfg.kind==='morph'?1-smooth((t/cfg.duration-.15)/.68):1);
  target.drawImage(m.canvas,x-m.left,y-m.top,w,h,0,0,W,H);target.restore();return true
  }
  if(c.isContextLost?.())throw Error('影片画布失效，请重新打开影片制作。');
  const old=viewport692;
  if(old&&old.z===z&&!old.ctx.isContextLost?.()&&x>=old.left&&y>=old.top&&x+w<=old.left+old.canvas.width&&y+h<=old.top+old.canvas.height){pending61=false;return true}
  const i0=Math.floor(x/256),j0=Math.floor(y/256),cols=Math.ceil((x+w)/256)-i0,rows=Math.ceil((y+h)/256)-j0;
- if(!(cols>0&&rows>0&&cols*rows<=144))throw Error('镜头范围过大，请调近镜头。');
+ if(!(cols>0&&rows>0&&cols*rows<=180))throw Error('镜头范围过大，请调近镜头。');
  const batch=[];let missing=false;
  for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
  const a=((i+i0)%n+n)%n,b=j+j0;
@@ -1790,7 +1790,7 @@ function prepare(){
  }
  let introCache611=null,nextIntro611=0;
  function intro611(real){
- const key=[cfg.kind,cfg.line,cfg.magnify,cfg.tiles,cfg.names,real,W,H].join('|');
+ const key=[cfg.kind,cfg.line,cfg.magnify,cfg.tiles,cfg.hd,!!atlas665,cfg.names,real,W,H].join('|');
  if(!introCache611||introCache611.key!==key){
  const part=cfg.kind==='single'?segments.filter(e=>e.l.id===cfg.line):segments;
  const a=real?'a':'b',focus=part[Math.floor(part.length/2)]?.pts[0][a]||{x:0,y:0};
@@ -1806,7 +1806,7 @@ function prepare(){
  if(start>1.8)introCache611.maps.push({z:start/1.4})
  }
  const scene=introCache611;
- if(real&&cfg.tiles){
+ if(real&&cfg.tiles&&!cfg.hd){
  for(const m of scene.maps){
  if(m.canvas&&!m.ctx.isContextLost?.())continue;
  const v=scene.view(m.z);
@@ -1824,11 +1824,14 @@ function prepare(){
  const scene=intro611(real);if(!scene)return;
  const {maps,lines,nodes,paths,view,start,sprites}=scene;
  const pull=smooth(sec/5.6),z=start**(1-pull),v=view(z);
+ const live723=real&&cfg.tiles&&cfg.hd;
+ if(live723&&!(scene.still&&sec>=5.6)&&!hd692(v,true))return;
  const px=W*(.5+v.x),py=H*(.51+v.y);
  c.save();c.fillStyle='#f6fafb';c.fillRect(0,0,W,H);
  if(scene.still&&sec>=5.6)c.drawImage(scene.still,0,0);
  else{
- if(real&&cfg.tiles){
+ if(live723)hd692(v,false,c,true);
+ else if(real&&cfg.tiles){
  // Pan and zoom both snapshots in map coordinates. Between scales,
  // let the vector network carry the transition instead of upscaling tiles.
  for(const m of maps){
@@ -2183,7 +2186,7 @@ function prepare(){
  try{draw();if(output662?.isContextLost?.())throw Error('录制画布失效，请重新生成。')}
  catch(e){pause();failed61=true;record?.stop();ui('status').textContent=e.message;return}
  if(pending61){
- if(output662)meter610('等待底图',(t+pre())/(cfg.duration+pre()),cfg.duration-t);if(!wait61){hush();wait61=now;if(record?.state==='recording')record.pause();ui('status').textContent=t<0?'正在准备片头近景和全景，完成后连续播放…':'正在补齐底图，影片暂时停留在上一帧…'}
+ if(output662)meter610('等待底图',(t+pre())/(cfg.duration+pre()),cfg.duration-t);if(!wait61){hush();wait61=now;if(record?.state==='recording')record.pause();ui('status').textContent=t<0?'正在加载片头当前镜头的地图细节…':'正在补齐底图，影片暂时停留在上一帧…'}
  if(now-wait61>(strict662||t<0?45000:15000)){pause();failed61=true;wait61=0;record?.stop();ui('status').textContent='底图加载超时。请检查网络或关闭底图后重试。';return}
  raf=requestAnimationFrame(tick);return
  }
@@ -2417,7 +2420,7 @@ function prepare(){
  guard721();record={state:'encoding',stop(){cancelled=true}};ui('studio').classList.add('record60');
  try{
  status.textContent='正在试编码，检测当前分辨率和配乐支持…';
- const choice=await deadline722(choose66(cv,+ui('mode').value,buffer,ui('mp4').checked));
+ const choice=await deadline722(choose66(cv,+ui('mode').value,buffer,ui('mp4').checked,cfg.hd&&cfg.tiles));
  if(cancelled||ended)return;
  if(!choice){
  ui('mode').value='0';
@@ -2587,7 +2590,7 @@ async function convert610(blob,progress,cancel){
  let dec,enc,error,config;const out=samples.filter(s=>s.track===2),fail=e=>error=e;
  try{
  enc=new VideoEncoder({error:fail,output:(q,m)=>{if(m?.decoderConfig?.description)config=new Uint8Array(m.decoderConfig.description);const a=new Uint8Array(q.byteLength);q.copyTo(a);out.push({track:1,key:q.type==='key',data:a,time:q.timestamp/1000})}});
- enc.configure({codec:'avc1.42E02A',width:w,height:h,framerate:fps,bitrate:12000000,latencyMode:'realtime',avc:{format:'avc'}});
+ enc.configure({codec:'avc1.42E02A',width:w,height:h,framerate:fps,bitrate:fps>=50?20000000:13000000,latencyMode:'realtime',avc:{format:'avc'}});
  let i=0;
  dec=new VideoDecoder({error:fail,output:f=>{try{enc.encode(f,{keyFrame:i++%(fps*2)===0})}catch(e){fail(e)}finally{f.close()}}});
  dec.configure({codec:codec==='V_VP8'?'vp8':'vp09.00.41.08',codedWidth:w,codedHeight:h});
@@ -2605,7 +2608,7 @@ async function convert610(blob,progress,cancel){
  }catch(e){if(cancel())return;return fallback()}finally{for(const e of [dec,enc])if(e&&e.state!=='closed')e.close()}
 }
 
-async function choose66(canvas,fps,music,mp4=true){
+async function choose66(canvas,fps,music,mp4=true,sharp=false){
  const {width,height}=canvas;
  if(!window.VideoEncoder||!window.VideoFrame)return null;
  const formats=[['vp09.00.41.08','V_VP9','VP9'],['vp8','V_VP8','VP8']];
@@ -2614,7 +2617,7 @@ async function choose66(canvas,fps,music,mp4=true){
  if(music){
  try{if(!window.AudioEncoder||!window.AudioData||!(await AudioEncoder.isConfigSupported({codec:label==='H.264'?'mp4a.40.2':'opus',sampleRate:48000,numberOfChannels:Math.min(2,music.numberOfChannels),bitrate:128000})).supported)continue}catch{continue}
  }
- const avc=label==='H.264',cfg={codec,width,height,framerate:fps,bitrate:fps===60?9000000:6000000,latencyMode:avc?'realtime':'quality',...(avc?{avc:{format:'avc'}}:{})};
+ const avc=label==='H.264',cfg={codec,width,height,framerate:fps,bitrate:sharp?(fps>=50?20000000:13000000):(fps===60?9000000:6000000),latencyMode:avc?'realtime':'quality',...(avc?{avc:{format:'avc'}}:{})};
  let encoder,frame,ok=false;
  try{
  if(!(await VideoEncoder.isConfigSupported(cfg)).supported)continue;
