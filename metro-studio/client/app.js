@@ -416,7 +416,7 @@ function arrangeNetwork(opt){
  labelStations49(segments);
  sel=null;
 }
-const releases=[["2027-01-01","7.2.1","影片导出与转码申请保持亮屏，兼容录制切后台暂停，回到前台继续。"],["2027-01-01","7.2","乘客查询、时刻及票价模拟，分享页面与二维码，协作空间与方案分支。"],["2027-01-01","7.1","双语示意图、导视牌、动态车厢屏、海报及票卡。"],["2027-01-01","7.0","人口图层、分时客流、选址与方案比较，历史对照、地形和立体线路。"],["2027-01-01","6.10.1","片头先准备近景与全景，缓存线路和站名，减少缩放停顿。"],["2027-01-01","6.10","影片支持指定输出文件夹、进度与剩余时间、重复下载、自动 MP4 和本机 WebM 转换。"],["2027-01-01","6.9.2","高清巡游按镜头匹配街道图层，预览与导出同源，图块完整后再写入视频。"],["2026-12-31","6.9.1","影片默认 4.35× 和高清底图，线路色卡与紧凑统计，按工程和全网镜头切换标注。"],["2026-12-31","6.9","新增线网诊断、车站排名、停运对比和可下载报告。"],["2026-12-31","6.8","列车模拟支持折返、环行、大小交路、快慢车和跨线运行。"],["2026-12-31","6.7","影片增加运镜节奏、开通卡片、片尾与字幕样式，支持高清拼图。"],["2026-12-31","6.6.5","影片导出前拼合并检查完整底图，录制时固定使用同一张地图，避免推拉镜头缺块。"],["2026-12-31","6.6.4","竖屏密集区段增加站名备用位置，减少短暂漏标。"],["2026-12-31","6.6.3","修复巡游终点漏标。密集站名固定方位并用引线对应站点，底图层级平滑过渡。"],["2026-12-31","6.6.2","兼容录制自动等待首帧、高清瓦片和解码完成，使用独立画布输出完整帧。"],["2026-12-31","6.6.1","巡游逐站提示、弯道平滑跟随，扩大自动倍率范围，修复导出末帧与底图等待。"],["2026-12-31","6.6","影片自动检测编码器。建设历史与填写草稿在本机独立保存，支持恢复。"],["2026-12-31","6.5","新增 30 / 60 帧逐帧导出，支持配乐。底图按完整图层切换，逐帧导出等待高清底图。"],["2026-12-31","6.4.2","地理巡游按年展示线网，同年聚焦新增区段。优化底图连续显示和视频帧率，建设轨道标注开通年月。"],["2026-12-31","6.4.1","巡游按路径长度匀速推进，按已开通范围取景。缩放时保持完整底图并动态避让站名。"],["2026-12-31","6.4","修复安卓触屏账号菜单闪退，支持在此设备保持登录 30 天。"],["2026-12-31","6.3","影片自动生成彩色站名、全网与年代片头。发展史和巡游可独立调节自动镜头倍率。"],["2026-12-31","6.2","影片制作新增线网编年史，按开通年月逐段点亮，支持自填介绍和本地配乐导出。"],["2026-12-31","6.1.2","放慢巡游镜头并拉近跟拍距离，换线时全网停留 3 秒。"],["2026-12-31","6.1.1","冬夜歌单新增两首原创钢琴曲，12 月至次年 2 月的夜间三首循环播放。"],["2026-12-31","6.1","地理发展巡游沿建设区段跟拍，显示开通区间和新增站数。单线巡游支持街道底图，去除站名白色底块。"],["2026-12-31","6.0","影片制作上线，支持七套模板、镜头关键帧、线路动画、动态统计与无声视频导出。建设历史自动补齐未安排的区段，保留已有项目。"],["2026-12-31","5.4.1","路径规划和等时圈支持输入站名联想，优先匹配站名开头。"],["2026-12-31","5.4","逐站估时、制式限速、停站与换乘明细，多方案规划与动态等时圈。"],["2026-12-31","5.3","地理图可仅显示主要站名，线路支持选填交通制式，线网分析统一为五个直接切换的标签页。"],["2026-12-31","5.2.1","地理历史预览按缩放避让站名，优先交通枢纽、换乘站及首末站，支持双指缩放与主要站名筛选。"],["2026-12-31","5.2","环线双向分期、暂缓开站、快捷年月、标号避让、路径与拓扑分析、等时圈及历年图表。"],["2026-12-31","5.1","线网分析、覆盖范围和问题定位。时间轴支持终版叠图、清空历史和年月联动。"],["2026-12-31","5.0","建设时间轴上线，支持自动分期、区段编辑和动态运营预览。"],["2026-12-31","4.10","新增纽约、曼彻斯特、伦敦、巴黎、柏林风格，扩充底图和跨区域比例尺，自动标注铁路与机场。"],["2026-12-31","4.9.2","重绘五城换乘符号、站码和风格预览。"],["2026-12-30","4.9.1","修复顶部风格入口。"],["2026-12-30","4.9","优化示意图站名与站点对应关系、直线站距和自动引导线，排版面板可直接开关编号。"],["2026-12-30","4.8","置顶示意图风格，左下角可查看统计，恢复独立自动整理，优化站距，置顶排版入口，支持逐段勾选锁定并补充两座城市的案例介绍。"],["2026-12-30","4.7","自动整理保留地理主方向，优化城乡站名推荐，新增个人收藏夹和作者作品编辑。"],["2026-12-30","4.6","新增创作首页、七套示意图主题、印刷与透明导出、附近地名暂命名、收藏关注、精选和授权二创。"],["2026-12-30","4.5","新增智能吸附、框选批量编辑、站名引导线、按站拆分、端点合并、支线、建设状态和地理里程统计。"],["2026-12-30","4.4","新增迷你播放器、音量记忆和月份时段歌单视图，更新作品广场入口。"],["2026-12-30","4.3","新增背景音乐《☾》· 沙皮，点击底栏音符可关闭，自动记住偏好。"],["2026-12-30","4.2","修正起点续画站序，新增头像菜单、会员占位页和作品广场。"],["2026-12-30","4.1","头像入口与个人主页上线，支持更换头像、VIP 皇冠和云端工程管理。"],["2026-12-30","4.0","新增微信绑定、解绑与扫码登录支持。微信开放平台配置完成后启用，保留密码登录。"],["2026-12-30","3.9","天地图改为浏览器直连，支持站长登录免填。"],["2026-12-30","3.8","新增天地图站点服务，保留个人浏览器密钥选项。"],["2026-12-30","3.7","街道图优先加载中心区域，等高线分块显示并缓存。新增天地图矢量、影像和地形选项，需浏览器端密钥。"],["2026-12-29","3.6","等高线跟随地图实时平移，预加载视口周边地形。"],["2026-12-29","3.5","地理图支持校园级放大、70 米与 100 米预设及户外等高线底图。"],["2026-12-29","3.4","地理图与示意图独立保存拐点，切换视图保留原有站间走向。"],["2026-12-29","3.3","手机添加拐点时保持画布可见。新增整线与区间几何继承，可同步或独立复制。"],["2026-12-29","3.2","云端自动保存改为最后一次编辑后 60 秒，本机持续保存，Ctrl S 立即同步。"],["2026-12-29","3.1","新增云端自动保存、Ctrl S 快速保存与带时间的历史版本。普通工程保留最近三个版本，VIP 不限工程和版本数量。"],["2026-12-29","3.0","新增独立账号、登录注册和个人云端工程。每个账号最多保存 10 个工程。"],["2026-12-29","2.11","首次进入可选桂林、江州案例或空白画布，已有草稿自动恢复。"],
+const releases=[["2027-01-01","7.2.2","本机导出记录、输出位置与起止时间、成片重新下载和编码超时提示。"],["2027-01-01","7.2.1","影片导出与转码申请保持亮屏，兼容录制切后台暂停，回到前台继续。"],["2027-01-01","7.2","乘客查询、时刻及票价模拟，分享页面与二维码，协作空间与方案分支。"],["2027-01-01","7.1","双语示意图、导视牌、动态车厢屏、海报及票卡。"],["2027-01-01","7.0","人口图层、分时客流、选址与方案比较，历史对照、地形和立体线路。"],["2027-01-01","6.10.1","片头先准备近景与全景，缓存线路和站名，减少缩放停顿。"],["2027-01-01","6.10","影片支持指定输出文件夹、进度与剩余时间、重复下载、自动 MP4 和本机 WebM 转换。"],["2027-01-01","6.9.2","高清巡游按镜头匹配街道图层，预览与导出同源，图块完整后再写入视频。"],["2026-12-31","6.9.1","影片默认 4.35× 和高清底图，线路色卡与紧凑统计，按工程和全网镜头切换标注。"],["2026-12-31","6.9","新增线网诊断、车站排名、停运对比和可下载报告。"],["2026-12-31","6.8","列车模拟支持折返、环行、大小交路、快慢车和跨线运行。"],["2026-12-31","6.7","影片增加运镜节奏、开通卡片、片尾与字幕样式，支持高清拼图。"],["2026-12-31","6.6.5","影片导出前拼合并检查完整底图，录制时固定使用同一张地图，避免推拉镜头缺块。"],["2026-12-31","6.6.4","竖屏密集区段增加站名备用位置，减少短暂漏标。"],["2026-12-31","6.6.3","修复巡游终点漏标。密集站名固定方位并用引线对应站点，底图层级平滑过渡。"],["2026-12-31","6.6.2","兼容录制自动等待首帧、高清瓦片和解码完成，使用独立画布输出完整帧。"],["2026-12-31","6.6.1","巡游逐站提示、弯道平滑跟随，扩大自动倍率范围，修复导出末帧与底图等待。"],["2026-12-31","6.6","影片自动检测编码器。建设历史与填写草稿在本机独立保存，支持恢复。"],["2026-12-31","6.5","新增 30 / 60 帧逐帧导出，支持配乐。底图按完整图层切换，逐帧导出等待高清底图。"],["2026-12-31","6.4.2","地理巡游按年展示线网，同年聚焦新增区段。优化底图连续显示和视频帧率，建设轨道标注开通年月。"],["2026-12-31","6.4.1","巡游按路径长度匀速推进，按已开通范围取景。缩放时保持完整底图并动态避让站名。"],["2026-12-31","6.4","修复安卓触屏账号菜单闪退，支持在此设备保持登录 30 天。"],["2026-12-31","6.3","影片自动生成彩色站名、全网与年代片头。发展史和巡游可独立调节自动镜头倍率。"],["2026-12-31","6.2","影片制作新增线网编年史，按开通年月逐段点亮，支持自填介绍和本地配乐导出。"],["2026-12-31","6.1.2","放慢巡游镜头并拉近跟拍距离，换线时全网停留 3 秒。"],["2026-12-31","6.1.1","冬夜歌单新增两首原创钢琴曲，12 月至次年 2 月的夜间三首循环播放。"],["2026-12-31","6.1","地理发展巡游沿建设区段跟拍，显示开通区间和新增站数。单线巡游支持街道底图，去除站名白色底块。"],["2026-12-31","6.0","影片制作上线，支持七套模板、镜头关键帧、线路动画、动态统计与无声视频导出。建设历史自动补齐未安排的区段，保留已有项目。"],["2026-12-31","5.4.1","路径规划和等时圈支持输入站名联想，优先匹配站名开头。"],["2026-12-31","5.4","逐站估时、制式限速、停站与换乘明细，多方案规划与动态等时圈。"],["2026-12-31","5.3","地理图可仅显示主要站名，线路支持选填交通制式，线网分析统一为五个直接切换的标签页。"],["2026-12-31","5.2.1","地理历史预览按缩放避让站名，优先交通枢纽、换乘站及首末站，支持双指缩放与主要站名筛选。"],["2026-12-31","5.2","环线双向分期、暂缓开站、快捷年月、标号避让、路径与拓扑分析、等时圈及历年图表。"],["2026-12-31","5.1","线网分析、覆盖范围和问题定位。时间轴支持终版叠图、清空历史和年月联动。"],["2026-12-31","5.0","建设时间轴上线，支持自动分期、区段编辑和动态运营预览。"],["2026-12-31","4.10","新增纽约、曼彻斯特、伦敦、巴黎、柏林风格，扩充底图和跨区域比例尺，自动标注铁路与机场。"],["2026-12-31","4.9.2","重绘五城换乘符号、站码和风格预览。"],["2026-12-30","4.9.1","修复顶部风格入口。"],["2026-12-30","4.9","优化示意图站名与站点对应关系、直线站距和自动引导线，排版面板可直接开关编号。"],["2026-12-30","4.8","置顶示意图风格，左下角可查看统计，恢复独立自动整理，优化站距，置顶排版入口，支持逐段勾选锁定并补充两座城市的案例介绍。"],["2026-12-30","4.7","自动整理保留地理主方向，优化城乡站名推荐，新增个人收藏夹和作者作品编辑。"],["2026-12-30","4.6","新增创作首页、七套示意图主题、印刷与透明导出、附近地名暂命名、收藏关注、精选和授权二创。"],["2026-12-30","4.5","新增智能吸附、框选批量编辑、站名引导线、按站拆分、端点合并、支线、建设状态和地理里程统计。"],["2026-12-30","4.4","新增迷你播放器、音量记忆和月份时段歌单视图，更新作品广场入口。"],["2026-12-30","4.3","新增背景音乐《☾》· 沙皮，点击底栏音符可关闭，自动记住偏好。"],["2026-12-30","4.2","修正起点续画站序，新增头像菜单、会员占位页和作品广场。"],["2026-12-30","4.1","头像入口与个人主页上线，支持更换头像、VIP 皇冠和云端工程管理。"],["2026-12-30","4.0","新增微信绑定、解绑与扫码登录支持。微信开放平台配置完成后启用，保留密码登录。"],["2026-12-30","3.9","天地图改为浏览器直连，支持站长登录免填。"],["2026-12-30","3.8","新增天地图站点服务，保留个人浏览器密钥选项。"],["2026-12-30","3.7","街道图优先加载中心区域，等高线分块显示并缓存。新增天地图矢量、影像和地形选项，需浏览器端密钥。"],["2026-12-29","3.6","等高线跟随地图实时平移，预加载视口周边地形。"],["2026-12-29","3.5","地理图支持校园级放大、70 米与 100 米预设及户外等高线底图。"],["2026-12-29","3.4","地理图与示意图独立保存拐点，切换视图保留原有站间走向。"],["2026-12-29","3.3","手机添加拐点时保持画布可见。新增整线与区间几何继承，可同步或独立复制。"],["2026-12-29","3.2","云端自动保存改为最后一次编辑后 60 秒，本机持续保存，Ctrl S 立即同步。"],["2026-12-29","3.1","新增云端自动保存、Ctrl S 快速保存与带时间的历史版本。普通工程保留最近三个版本，VIP 不限工程和版本数量。"],["2026-12-29","3.0","新增独立账号、登录注册和个人云端工程。每个账号最多保存 10 个工程。"],["2026-12-29","2.11","首次进入可选桂林、江州案例或空白画布，已有草稿自动恢复。"],
  [
   "2026-12-29",
   "2.10",
@@ -2230,13 +2230,78 @@ function prepare(){
  modal.addEventListener('cancel',guard610);modal.addEventListener('click',guard610,true);
  close610(()=>{modal.removeEventListener('cancel',guard610);modal.removeEventListener('click',guard610,true)});
  const time610=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+' 分 '+s%60+' 秒'};
+ const history722=document.createElement('details'),head722=document.createElement('summary'),list722=document.createElement('div');
+ history722.open=true;history722.style.cssText='background:#f3f7fc;border-radius:12px;padding:12px;font-size:13px;line-height:1.65;color:#263954;overflow-wrap:anywhere';
+ head722.style.cssText='cursor:pointer;font-weight:700';list722.style.cssText='max-height:235px;overflow:auto';
+ history722.append(head722,list722);ui('files').after(history722);
+ const key722='gh.movie.log.2',stamp722=n=>new Date(n).toLocaleString('zh-CN',{hour12:false});
+ let job722=null,mem722=[],volatile722=false;
+ function rows722(){try{return volatile722?mem722:JSON.parse(localStorage.getItem(key722)||'[]')}catch{return mem722}}
+ function save722(row){
+ mem722=[row,...rows722().filter(x=>x.id!==row.id)].sort((a,b)=>b.start-a.start).slice(0,50);
+ try{localStorage.setItem(key722,JSON.stringify(mem722))}catch{volatile722=true}
+ }
+ function db722(id,blob){
+ return deadline722(new Promise((resolve,reject)=>{
+ const q=indexedDB.open('gh.movie.files.2',1);
+ q.onupgradeneeded=()=>q.result.createObjectStore('videos');
+ q.onerror=()=>reject(q.error);
+ q.onsuccess=()=>{
+ const db=q.result;
+ try{
+ const tx=db.transaction('videos',blob?'readwrite':'readonly'),store=tx.objectStore('videos');
+ const op=blob?store.put(blob,id):store.get(id);
+ if(blob){const keys=store.getAllKeys();keys.onsuccess=()=>keys.result.filter(k=>k!==id).sort().slice(0,-2).forEach(k=>store.delete(k))}
+ tx.oncomplete=()=>resolve(op.result);tx.onabort=()=>reject(tx.error)
+ }catch(e){reject(e)}finally{db.close()}
+ }
+ }),30000)
+ }
+ function show722(){
+ const rows=rows722();
+ head722.textContent='导出记录 · 本机 '+rows.length+(volatile722?'（存储受限，仅本页）':'');
+ list722.replaceChildren();
+ const hint=document.createElement('div');hint.textContent='保留近 50 条记录，空间允许时缓存最近 3 个视频。浏览器下载请按 Ctrl+J，在下载记录中打开所在文件夹。';list722.append(hint);
+ for(const row of rows){
+ const card=document.createElement('div');card.style.cssText='border-top:1px solid #d6e1ef;padding:9px 0;white-space:pre-line';
+ const stale=!row.end&&Date.now()-row.last>90000;
+ const state=row.end?row.result:stale?'可能已中断 · 最后响应 '+stamp722(row.last):row.phase;
+ card.textContent=state+'\n'+row.dir+' / '+row.name+'\n开始 '+stamp722(row.start)+(row.end?'\n结束 '+stamp722(row.end)+' · 耗时 '+time610((row.end-row.start)/1000):'')+(row.detail?'\n'+row.detail:'');
+ if(row.cached&&rows.filter(x=>x.cached).slice(0,3).includes(row)){
+ const b=document.createElement('button');b.type='button';b.textContent='重新下载';b.style.cssText='display:block;color:#145ccb;margin-top:6px';
+ b.onclick=async()=>{try{const blob=await db722(row.id);if(!blob)throw Error();link610(blob,row.name,'下载副本').click()}catch{b.textContent='缓存不可用，请查看原保存位置'}};
+ card.append(b)
+ }
+ list722.append(card)
+ }
+ }
+ function start722(name){
+ const now=Date.now();
+ job722={id:now+'-'+Math.random(),start:now,last:now,phase:'准备导出',name:clean610(name||ui('filename').value),dir:directory610?directory610.name:'浏览器下载目录'};
+ save722(job722);show722()
+ }
+ function finish722(result,detail=ui('status').textContent){
+ if(!job722)return;
+ Object.assign(job722,{end:Date.now(),result,detail});save722(job722);job722=null;show722()
+ }
+ async function cache722(blob,name){
+ const row=job722;if(!row)return;
+ row.name=name;row.phase='缓存成片';save722(row);show722();
+ try{await db722(row.id,blob);row.cached=true}catch{row.cached=false}
+ save722(row);show722()
+ }
+ const heartbeat722=setInterval(()=>{if(job722){job722.last=Date.now();save722(job722);show722()}},5000);
+ function lost722(){finish722('页面离开 · 导出中断','请检查下载记录或缓存')}
+ window.addEventListener('pagehide',lost722);
+ close610(()=>{clearInterval(heartbeat722);window.removeEventListener('pagehide',lost722);lost722()});show722();
  function meter610(title,f,eta){
+ if(job722)job722.phase=title+' · '+Math.floor(f*100)+'%';
  const elapsed=(performance.now()-started610)/1000;
  ui('meter').hidden=false;ui('bar').value=clamp(f,0,1);
  const remain=eta??(f>.005?elapsed*(1-f)/f:null);
  ui('eta').textContent=title+' · '+Math.floor(f*100)+'%'+(f>=1?'':remain==null?' · 正在估算':' · 预计剩余 '+time610(remain))
  }
- function begin610(){
+ function begin610(){start722();
  started610=performance.now();stop610=false;meter610('准备导出',0,+ui('mode').value?null:cfg.duration+pre())
  }
  const clean610=name=>name.replace(/[\\/:*?"<>|\x00-\x1f]/g,'_').trim().slice(0,90)||'轨绘';
@@ -2299,7 +2364,7 @@ function prepare(){
  document.addEventListener('visibilitychange',visibility721);
  close610(()=>{done721();document.removeEventListener('visibilitychange',visibility721)});
  async function deliver610(blob,ext,title=ui('filename').value,partial=false){
- if(!blob?.size){ui('status').textContent='没有收到视频数据，请重试。';return}
+ if(!blob?.size){ui('status').textContent='没有收到视频数据，请重试。';finish722('失败');return}
  guard721();finishing610=true;stop610=false;
  const button=ui('export'),oldLabel=button.textContent;
  const prefix=clean610(title)+(partial?'_未完成':'')+'_'+new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().replace(/[-:.TZ]/g,'').slice(0,17);
@@ -2309,6 +2374,7 @@ function prepare(){
  if(ext==='webm'){
  a=link610(blob,prefix+'.webm','下载 WebM 原片');
  if(ui('mp4').checked){
+ await cache722(blob,prefix+'.webm');
  started610=performance.now();meter610('转换 MP4',0);
  ui('status').textContent='正在本机转为 MP4，原片可随时下载。';
  try{const mp4=await convert610(blob,f=>meter610('转换 MP4',f),()=>stop610||ended);
@@ -2319,25 +2385,26 @@ function prepare(){
  }
  const name=prefix+'.'+ext;
  if(!a)a=link610(blob,name,'再次下载');
+ await cache722(blob,name);
  button.disabled=true;meter610('正在保存',.99,1);
  const note=partial?'仅保留了中断前的片段。':'';
  if(directory610){
  let stream;
  try{
- const handle=await directory610.getFileHandle(name,{create:true});stream=await handle.createWritable();
- await stream.write(blob);await stream.close();stream=null;
- const file=await handle.getFile();if(file.size!==blob.size)throw Error('文件大小不匹配');
- ui('status').textContent=note+'已保存至 '+directory610.name+' / '+name;meter610('保存完成',1);return
- }catch(e){if(stream)await stream.abort().catch(()=>{});ui('status').textContent=note+'目录写入失败，已改用浏览器下载。可点击下方链接重试。'}
+ const handle=await deadline722(directory610.getFileHandle(name,{create:true}),90000);stream=await deadline722(handle.createWritable(),90000);
+ await deadline722(stream.write(blob),90000);await deadline722(stream.close(),90000);stream=null;
+ const file=await deadline722(handle.getFile(),90000);if(file.size!==blob.size)throw Error('文件大小不匹配');
+ ui('status').textContent=note+'已保存至 '+directory610.name+' / '+name;meter610('保存完成',1);finish722(partial?'片段已写入':'已写入并核对大小');return
+ }catch(e){if(stream)await deadline722(stream.abort(),90000).catch(()=>{});ui('status').textContent=note+'目录写入失败，已改用浏览器下载。可点击下方链接重试。'}
  }else ui('status').textContent=note+'已请求下载 '+name+'。在浏览器下载记录中查看，未出现时点击下方链接。';
- a.click();meter610('文件已生成',1)
- }finally{done721();finishing610=false;button.disabled=false;button.textContent=oldLabel;if(!ended)ui('files').scrollIntoView({block:'nearest'})}
+ if(job722)job722.dir='浏览器下载目录';a.click();meter610('文件已生成',1);finish722(partial?'片段已生成 · 已请求下载':'已生成 · 已请求下载')
+ }catch(e){ui('status').textContent='输出异常 · '+e.message}finally{finish722(stop610?'转换取消':job722?.name.endsWith('.webm')?'仅生成 WebM':'输出异常');done721();finishing610=false;button.disabled=false;button.textContent=oldLabel;if(!ended)ui('files').scrollIntoView({block:'nearest'})}
  }
  ui('title').addEventListener('input',()=>{if(!ui('filename').dataset.edited)ui('filename').value=cfg.title});ui('filename').oninput=()=>ui('filename').dataset.edited='1';
  ui('existing').onchange=async()=>{
  const file=ui('existing').files[0];ui('existing').value='';
  if(!file||record||finishing610)return;
- pause();ui('mp4').checked=true;await deliver610(file,'webm',file.name.replace(/\.webm$/i,''))
+ pause();start722(file.name);ui('mp4').checked=true;await deliver610(file,'webm',file.name.replace(/\.webm$/i,''))
  };
  close610(()=>{setTimeout(()=>links610.forEach(u=>URL.revokeObjectURL(u)),60000)});
 
@@ -2350,7 +2417,7 @@ function prepare(){
  guard721();record={state:'encoding',stop(){cancelled=true}};ui('studio').classList.add('record60');
  try{
  status.textContent='正在试编码，检测当前分辨率和配乐支持…';
- const choice=await choose66(cv,+ui('mode').value,buffer,ui('mp4').checked);
+ const choice=await deadline722(choose66(cv,+ui('mode').value,buffer,ui('mp4').checked));
  if(cancelled||ended)return;
  if(!choice){
  ui('mode').value='0';
@@ -2375,9 +2442,9 @@ function prepare(){
  }catch(e){status.textContent=e.message||'编码失败，请改用兼容录制。'}
  finally{done721();if(ui('bar').value<1)ui('meter').hidden=true;atlas665=null;record=null;offline65=false;controls.forEach(b=>b.disabled=false);button.textContent=label;ui('studio').classList.remove('record60');t=old;if(!ended)draw()}
  }
- ui('export').onclick=async()=>{
+ ui('export').onclick=async()=>{try{await execute722()}catch(e){ui('status').textContent='导出失败 · '+e.message;finish722('失败')}finally{if(!record&&!finishing610)finish722(/取消/.test(ui('status').textContent)?'已取消':'未完成')}};async function execute722(){
  if(finishing610){stop610=true;return}if(!record&&!busy&&!ended){begin610();ui('meter').scrollIntoView({block:'nearest'})}
- if(offline65){record.stop();ui('meter').hidden=true;return}if(ended)return;if(!record&&+ui('mode').value)return render65();
+ if(offline65){ui('status').textContent='已取消生成';record.stop();ui('meter').hidden=true;return}if(ended)return;if(!record&&+ui('mode').value)return render65();
  if(record){held721=false;pause();wait61=0;if(record.state!=='inactive')record.stop();return}failed61=false;
  pause();t=-pre();manual=null;dragging=null;
  if(busy)return ui('status').textContent='请等配乐读取完毕。';if(!cv.captureStream||!window.MediaRecorder)return ui('status').textContent='当前浏览器不支持录制，请使用新版 Chrome 或 Edge。';
@@ -2404,10 +2471,10 @@ function prepare(){
  stream=stage.captureStream(60);if(buffer){dest=ac.createMediaStreamDestination();gain.connect(dest);stream.addTrack(dest.stream.getAudioTracks()[0])}record=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:cfg.hd&&cfg.tiles?20000000:12500000});
  record.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
  record.onerror=()=>{failed61=true;pause();ui('status').textContent='录制中断，正在检查可用片段。'};
- record.onstop=async()=>{
+ const active722=record;let settled722=false;const watch722=setInterval(()=>{if(active722.state==='inactive'){clearInterval(watch722);setTimeout(()=>{if(!settled722){failed61=true;active722.onstop()}},10000)}},1000);record.onstop=async()=>{if(settled722)return;settled722=true;clearInterval(watch722);
  const mime=chunks[0]?.type||record.mimeType||type,partial=failed61;
  unlock(chunks.length&&!ended);if(ended)return;
- if(!chunks.length){ui('meter').hidden=true;ui('status').textContent='录制器没有返回视频，请尝试逐帧导出。';return}
+ if(!chunks.length){ui('meter').hidden=true;ui('status').textContent='录制器没有返回视频，请尝试逐帧导出。';finish722('失败');return}
  await deliver610(new Blob(chunks,{type:mime}),mime.includes('mp4')?'mp4':'webm',ui('filename').value,partial)
  };
  record.start(2000);output662.drawImage(cv,0,0);ui('intro').disabled=true;ui('studio').classList.add('record60');ui('export').textContent='结束并导出当前片段';ui('status').textContent=(atlas665?(usedLower?'已锁定低分辨率底图 · ':'完整底图已锁定 · '):'')+'正在录制，请保持窗口在前台。';play();if(document.hidden)visibility721()
@@ -2469,6 +2536,9 @@ function movie610(samples,width,height,codec,config,channels=0,aac=null,fps=30){
 }
 
 // Read browser WebM recordings locally. Unsupported containers stay downloadable.
+async function deadline722(p,ms=60000){
+ let timer;try{return await Promise.race([p,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('等待超时，请检查存储空间或降低分辨率后重试。')),ms)})])}finally{clearTimeout(timer)}
+}
 async function convert610(blob,progress,cancel){
  if(blob.size>800*1024*1024)throw Error('原片较大，已保留 WebM，请分段转码。');
  const data=new Uint8Array(await blob.arrayBuffer());
@@ -2526,9 +2596,9 @@ async function convert610(blob,progress,cancel){
  if(error)throw error;
  dec.decode(new EncodedVideoChunk({type:s.key?'key':'delta',timestamp:Math.round(s.time*1000),data:s.data}));
  if(j%10===0)progress(j/frames.length);
- while(dec.decodeQueueSize>12||enc.encodeQueueSize>10){if(error)throw error;if(cancel())return;await new Promise(r=>setTimeout(r,8))}
+ const wait722=Date.now();while(dec.decodeQueueSize>12||enc.encodeQueueSize>10){if(Date.now()-wait722>60000)throw Error('编码器无响应，请降低帧率或改用兼容录制。');if(error)throw error;if(cancel())return;await new Promise(r=>setTimeout(r,8))}
  }
- await dec.flush();await enc.flush();if(error)throw error;
+ await deadline722(dec.flush());await deadline722(enc.flush());if(error)throw error;
  if(i!==frames.length)throw Error('帧数不符');
  out.sort((a,b)=>a.time-b.time);
  return movie610(out,w,h,'avc1',config,channels,null,fps)
@@ -2601,10 +2671,10 @@ async function encode65(canvas,seconds,fps,music,volume,paint,cancelled,choice){
  const a=new AudioData({format:'f32-planar',sampleRate:48000,numberOfFrames:960,numberOfChannels:channels,timestamp:Math.round(sample*1e6/48000),data});
  try{audio.encode(a)}finally{a.close()}sample+=960
  }
- while(video.encodeQueueSize>5||audio?.encodeQueueSize>16){if(error)throw error;if(cancelled())return;await new Promise(r=>setTimeout(r,5))}
+ const wait722=Date.now();while(video.encodeQueueSize>5||audio?.encodeQueueSize>16){if(Date.now()-wait722>60000)throw Error('编码器无响应，请降低帧率或改用兼容录制。');if(error)throw error;if(cancelled())return;await new Promise(r=>setTimeout(r,5))}
  if(i%6===0)await new Promise(r=>setTimeout(r,0));
  if((i+1)%(fps*2)===0||i===count-1){
- await video.flush();if(audio&&i===count-1)await audio.flush();if(error)throw error;
+ await deadline722(video.flush());if(audio&&i===count-1)await deadline722(audio.flush());if(error)throw error;
  if(avc)continue;const start=Math.floor(i/(fps*2))*2000;
  blocks.sort((a,b)=>a.time-b.time||a.track-b.track);
  clusters.push(el(0x1f43b675,el(0xe7,num(start)),...blocks.map(b=>{const d=b.time-start;return el(0xa3,bytes(128+b.track,d>>8,d,b.key?128:0),b.data)})));blocks=[]
